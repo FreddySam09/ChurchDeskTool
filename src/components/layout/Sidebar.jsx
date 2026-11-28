@@ -1,8 +1,9 @@
+
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   CalendarDays,
-  ChevronRight,
+  ChevronDown,
   CircleHelp,
   Settings2,
   Users,
@@ -13,320 +14,508 @@ import {
   Network,
   UsersRound,
   LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
-import { useAuth } from "../../features/auth/AuthContext";
 
-export default function Sidebar({ open = false, onClose }) {
+import { useAuth } from "../../features/auth/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
+
+export default function Sidebar({
+  open = false,
+  onClose,
+  collapsed = false,
+  onToggleCollapse,
+}) {
   const location = useLocation();
   const { canManageUsers, permissions } = useAuth();
+  const { theme } = useTheme();
 
   const canSee = (workspace) => permissions.canAccess(workspace);
 
   const membershipAccess = permissions.getAccess("membership");
+
   const canSeeFullMembership =
     membershipAccess === "full" || membershipAccess === "read";
 
   const canSeeAssignedMembers = membershipAccess === "assigned";
 
   const [membershipExpanded, setMembershipExpanded] = useState(true);
+
   const [eventsExpanded, setEventsExpanded] = useState(() =>
-    location.pathname.startsWith("/events"),
+    location.pathname.startsWith("/events")
   );
 
   useEffect(() => {
     if (location.pathname.startsWith("/events")) {
       setEventsExpanded(true);
     }
+
+    if (
+      location.pathname.startsWith("/membership") ||
+      location.pathname.startsWith("/members") ||
+      location.pathname.startsWith("/annual-register")
+    ) {
+      setMembershipExpanded(true);
+    }
   }, [location.pathname]);
 
-  const linkClass = ({ isActive }) =>
-    `flex items-center gap-2.5 rounded-r-lg border-l-2 px-3 py-[9px] text-[13px] transition ${
+  const closeMobile = () => onClose?.();
+
+  const activeGroup =
+    location.pathname === "/"
+      ? "dashboard"
+      : location.pathname.startsWith("/membership") ||
+          location.pathname.startsWith("/members") ||
+          location.pathname.startsWith("/annual-register")
+        ? "membership"
+        : location.pathname.startsWith("/events")
+          ? "events"
+          : location.pathname.startsWith("/groups")
+            ? "groups"
+            : location.pathname.startsWith("/leadership")
+              ? "leadership"
+              : location.pathname.startsWith("/communications")
+                ? "communications"
+                : location.pathname.startsWith("/reports")
+                  ? "reports"
+                  : location.pathname.startsWith("/users")
+                    ? "users"
+                    : "";
+
+  const accentRgb = theme.accent
+    .replace("#", "")
+    .match(/.{2}/g)
+    .map((value) => parseInt(value, 16))
+    .join(", ");
+
+  const activeStyle = {
+    backgroundColor: `rgba(${accentRgb}, 0.17)`,
+  };
+
+  const linkClass = (isActive) =>
+    `group relative flex min-h-[44px] w-full items-center ${
+      collapsed ? "justify-center px-2" : "gap-3 px-3"
+    } rounded-xl text-[13px] transition-all duration-200 ${
       isActive
-        ? "border-[#4f70e8] bg-white/[0.07] font-medium text-white"
-        : "border-transparent text-white/60 hover:bg-white/[0.05] hover:text-white"
+        ? "font-semibold text-white"
+        : "text-white/65 hover:bg-white/[0.055] hover:text-white"
     }`;
 
-  const standaloneLinkClass = ({ isActive }) =>
-    `flex items-center gap-3 rounded-[10px] px-3 py-[11px] text-[13px] transition ${
+  const nestedLinkClass = ({ isActive }) =>
+    `flex min-h-[37px] items-center rounded-lg px-3 text-[12px] transition-all ${
       isActive
-        ? "bg-white/[0.08] font-medium text-white"
-        : "text-white/60 hover:bg-white/[0.05] hover:text-white"
+        ? "font-semibold text-white"
+        : "text-white/60 hover:bg-white/[0.055] hover:text-white"
     }`;
+
+  function AccentMarker() {
+    return (
+      <span
+        className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full"
+        style={{ backgroundColor: theme.accent }}
+      />
+    );
+  }
+
+  function NavItem({ to, icon: Icon, label, end = false }) {
+    return (
+      <NavLink
+        to={to}
+        end={end}
+        onClick={closeMobile}
+        title={collapsed ? label : undefined}
+        className={({ isActive }) => linkClass(isActive)}
+        style={({ isActive }) => (isActive ? activeStyle : undefined)}
+      >
+        {({ isActive }) => (
+          <>
+            {isActive && <AccentMarker />}
+
+            <Icon
+              size={18}
+              strokeWidth={isActive ? 2 : 1.7}
+              className="shrink-0"
+              style={{
+                color: isActive ? theme.accent : undefined,
+              }}
+            />
+
+            {!collapsed && (
+              <span className="min-w-0 truncate">{label}</span>
+            )}
+          </>
+        )}
+      </NavLink>
+    );
+  }
+
+  function toggleMembership() {
+    if (collapsed) {
+      onToggleCollapse?.();
+      setMembershipExpanded(true);
+      return;
+    }
+
+    setMembershipExpanded((value) => !value);
+  }
+
+  function toggleEvents() {
+    if (collapsed) {
+      onToggleCollapse?.();
+      setEventsExpanded(true);
+      return;
+    }
+
+    setEventsExpanded((value) => !value);
+  }
 
   return (
     <>
+      {/* Mobile backdrop */}
       {open && (
         <button
           type="button"
           aria-label="Close navigation"
-          onClick={onClose}
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          onClick={closeMobile}
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[264px] shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-[#131418] to-[#0b0c0f] text-[#eef3ee] shadow-xl transition-transform duration-200 lg:sticky lg:top-0 lg:z-40 lg:col-start-1 lg:row-start-1 lg:translate-x-0 lg:self-start lg:shadow-none ${
+        style={{ backgroundColor: theme.sidebarBg }}
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[264px] flex-col overflow-hidden text-white shadow-2xl transition-all duration-300 ease-in-out lg:sticky lg:top-0 lg:z-30 lg:col-start-1 lg:row-start-1 lg:w-full lg:translate-x-0 lg:shadow-none ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Header */}
-        <div className="flex items-center gap-3 border-b border-white/[0.08] px-[22px] pb-5 pt-[26px]">
-          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-[10px]">
+        {/* Brand and sidebar controls */}
+        <div
+          className={`relative flex shrink-0 border-b border-white/[0.08] ${
+            collapsed
+              ? "min-h-[94px] flex-col items-center justify-center gap-2 px-2 py-3"
+              : "min-h-[82px] items-center gap-3 px-4"
+          }`}
+        >
+          <div
+            className={`flex shrink-0 items-center justify-center ${
+              collapsed ? "h-9 w-9" : "h-10 w-10"
+            }`}
+          >
             <img
               src="/favicon.svg"
-              alt="Church Desk logo"
+              alt="Church Desk"
               className="h-full w-full object-contain"
             />
           </div>
 
-          <div className="min-w-0 flex-1">
-            <p className="text-[15.5px] font-bold leading-tight text-white">
-              Church Desk
-            </p>
-            <p className="mt-1 truncate text-[11.5px] tracking-[0.2px] text-white/55">
-              ECI St. Stephen&apos;s Church
-            </p>
-          </div>
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-semibold tracking-[-0.45px] text-white">
+                Church Desk
+              </p>
 
+              <p className="mt-0.5 truncate text-[10px] tracking-[0.15px] text-white/45">
+                ECI St. Stephen&apos;s Church
+              </p>
+            </div>
+          )}
+
+          {/* Desktop collapse / expand control */}
           <button
             type="button"
-            onClick={onClose}
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/10 hover:text-white lg:flex ${
+              collapsed ? "" : "ml-auto"
+            }`}
+          >
+            {collapsed ? (
+              <PanelLeftOpen size={17} />
+            ) : (
+              <PanelLeftClose size={17} />
+            )}
+          </button>
+
+          {/* Mobile close control */}
+          <button
+            type="button"
+            onClick={closeMobile}
             aria-label="Close navigation"
-            className="rounded-lg p-1.5 text-white/60 hover:bg-white/10 lg:hidden"
+            className="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/10 hover:text-white lg:hidden"
           >
             <X size={18} />
           </button>
         </div>
 
-        <nav className="flex-1 px-3 pb-6 pt-4">
-          <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-white/35">
-            Workspace
-          </p>
-
-          <NavLink to="/" end onClick={onClose} className={standaloneLinkClass}>
-            <LayoutDashboard size={19} strokeWidth={1.8} />
-            <span>Dashboard</span>
-          </NavLink>
+        {/* Navigation */}
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-5 [scrollbar-color:rgba(255,255,255,0.12)_transparent] [scrollbar-width:thin]">
+          <NavItem
+            to="/"
+            icon={LayoutDashboard}
+            label="Dashboard"
+            end
+          />
 
           {/* Membership */}
           {(canSeeFullMembership || canSeeAssignedMembers) && (
-            <div className="mb-1">
+            <div>
               {canSeeFullMembership ? (
                 <>
                   <button
                     type="button"
-                    onClick={() => setMembershipExpanded((value) => !value)}
+                    onClick={toggleMembership}
                     aria-expanded={membershipExpanded}
-                    className="flex w-full items-center gap-3 rounded-[10px] bg-white/[0.10] px-3 py-[11px] text-left text-[14px] font-medium text-white transition hover:bg-white/[0.13]"
+                    aria-label="Membership navigation"
+                    title={collapsed ? "Membership" : undefined}
+                    className={linkClass(activeGroup === "membership")}
+                    style={
+                      activeGroup === "membership"
+                        ? activeStyle
+                        : undefined
+                    }
                   >
-                    <Users size={19} strokeWidth={1.8} />
-                    <span className="flex-1">Membership</span>
-                    <ChevronRight
-                      size={15}
-                      className={`text-white/60 transition-transform ${
-                        membershipExpanded ? "rotate-90" : ""
-                      }`}
+                    {activeGroup === "membership" && <AccentMarker />}
+
+                    <Users
+                      size={18}
+                      strokeWidth={1.7}
+                      className="shrink-0"
+                      style={{
+                        color:
+                          activeGroup === "membership"
+                            ? theme.accent
+                            : undefined,
+                      }}
                     />
+
+                    {!collapsed && (
+                      <>
+                        <span className="flex-1 text-left">
+                          Membership
+                        </span>
+
+                        <ChevronDown
+                          size={15}
+                          className={`text-white/40 transition-transform ${
+                            membershipExpanded ? "rotate-180" : ""
+                          }`}
+                        />
+                      </>
+                    )}
                   </button>
 
-                  <div
-                    className={`grid transition-[grid-template-rows] duration-200 ${
-                      membershipExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="ml-[22px] mt-1 space-y-0.5 border-l border-white/[0.10] pl-2">
-                        <NavLink
-                          to="/membership"
-                          onClick={onClose}
-                          className={linkClass}
-                        >
-                          Memberships
-                        </NavLink>
+                  {!collapsed && (
+                    <div
+                      className={`grid transition-[grid-template-rows] duration-200 ${
+                        membershipExpanded
+                          ? "grid-rows-[1fr]"
+                          : "grid-rows-[0fr]"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="ml-[21px] mt-1 space-y-0.5 border-l border-white/[0.12] pl-2.5">
+                          <NavLink
+                            to="/membership"
+                            onClick={closeMobile}
+                            className={nestedLinkClass}
+                          >
+                            Memberships
+                          </NavLink>
 
-                        <NavLink
-                          to="/members"
-                          onClick={onClose}
-                          className={linkClass}
-                        >
-                          Members
-                        </NavLink>
+                          <NavLink
+                            to="/members"
+                            onClick={closeMobile}
+                            className={nestedLinkClass}
+                          >
+                            Members
+                          </NavLink>
 
-                        <NavLink
-                          to="/annual-register"
-                          onClick={onClose}
-                          className={linkClass}
-                        >
-                          Annual Membership Register
-                        </NavLink>
+                          <NavLink
+                            to="/annual-register"
+                            onClick={closeMobile}
+                            className={nestedLinkClass}
+                          >
+                            Annual Membership Register
+                          </NavLink>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
                 </>
               ) : (
-                <NavLink
+                <NavItem
                   to="/members"
-                  onClick={onClose}
-                  className={standaloneLinkClass}
-                >
-                  <Users size={18} />
-                  <span>My Fellowship Members</span>
-                </NavLink>
+                  icon={Users}
+                  label="My Fellowship Members"
+                />
               )}
             </div>
           )}
-          {/* Groups - independent of Membership */}
+
+          {/* Groups */}
           {canSee("groups") && (
-            <NavLink
+            <NavItem
               to="/groups"
-              onClick={onClose}
-              className={standaloneLinkClass}
-            >
-              <UsersRound size={18} />
-              <span>Fellowships &amp; Groups</span>
-            </NavLink>
+              icon={UsersRound}
+              label="Fellowships & Groups"
+            />
           )}
 
-          {/* Leadership - independent of Membership */}
+          {/* Leadership */}
           {canSee("leadership") && (
-            <NavLink
+            <NavItem
               to="/leadership"
-              onClick={onClose}
-              className={standaloneLinkClass}
-            >
-              <Network size={18} />
-              <span>Leadership</span>
-            </NavLink>
+              icon={Network}
+              label="Leadership"
+            />
           )}
 
           {/* Events */}
           {canSee("events") && (
-            <div className="mb-1">
+            <div>
               <button
                 type="button"
-                onClick={() => setEventsExpanded((value) => !value)}
+                onClick={toggleEvents}
                 aria-expanded={eventsExpanded}
-                className="flex w-full items-center gap-3 rounded-[10px] px-3 py-[11px] text-left text-[14px] font-medium text-white/90 transition hover:bg-white/[0.07]"
+                aria-label="Events navigation"
+                title={collapsed ? "Events" : undefined}
+                className={linkClass(activeGroup === "events")}
+                style={
+                  activeGroup === "events" ? activeStyle : undefined
+                }
               >
+                {activeGroup === "events" && <AccentMarker />}
+
                 <CalendarDays
-                  size={19}
-                  strokeWidth={1.8}
-                  className="text-white/70"
+                  size={18}
+                  strokeWidth={1.7}
+                  className="shrink-0"
+                  style={{
+                    color:
+                      activeGroup === "events"
+                        ? theme.accent
+                        : undefined,
+                  }}
                 />
 
-                <span className="flex-1">Events</span>
+                {!collapsed && (
+                  <>
+                    <span className="flex-1 text-left">Events</span>
 
-                <ChevronRight
-                  size={15}
-                  className={`text-white/60 transition-transform ${
-                    eventsExpanded ? "rotate-90" : ""
-                  }`}
-                />
+                    <ChevronDown
+                      size={15}
+                      className={`text-white/40 transition-transform ${
+                        eventsExpanded ? "rotate-180" : ""
+                      }`}
+                    />
+                  </>
+                )}
               </button>
 
-              <div
-                className={`grid transition-[grid-template-rows] duration-200 ${
-                  eventsExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <div className="ml-[22px] mt-1 space-y-0.5 border-l border-white/[0.10] pl-2">
-                    <NavLink
-                      to="/events/church-calendar"
-                      onClick={onClose}
-                      className={linkClass}
-                    >
-                      Church Calendar
-                    </NavLink>
+              {!collapsed && (
+                <div
+                  className={`grid transition-[grid-template-rows] duration-200 ${
+                    eventsExpanded
+                      ? "grid-rows-[1fr]"
+                      : "grid-rows-[0fr]"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="ml-[21px] mt-1 space-y-0.5 border-l border-white/[0.12] pl-2.5">
+                      <NavLink
+                        to="/events/church-calendar"
+                        onClick={closeMobile}
+                        className={nestedLinkClass}
+                      >
+                        Church Calendar
+                      </NavLink>
 
-                    <NavLink
-                      to="/events/christmas-carols"
-                      onClick={onClose}
-                      className={linkClass}
-                    >
-                      Christmas Carols
-                    </NavLink>
+                      <NavLink
+                        to="/events/christmas-carols"
+                        onClick={closeMobile}
+                        className={nestedLinkClass}
+                      >
+                        Christmas Carols
+                      </NavLink>
 
-                    <NavLink
-                      to="/events/special-events"
-                      onClick={onClose}
-                      className={linkClass}
-                    >
-                      Special Events
-                    </NavLink>
+                      <NavLink
+                        to="/events/special-events"
+                        onClick={closeMobile}
+                        className={nestedLinkClass}
+                      >
+                        Special Events
+                      </NavLink>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 
           {/* Communications */}
           {canSee("communications") && (
-            <NavLink
+            <NavItem
               to="/communications"
-              onClick={onClose}
-              className={standaloneLinkClass}
-            >
-              <MessageCircle size={17} />
-              <span>Communications</span>
-            </NavLink>
+              icon={MessageCircle}
+              label="Communications"
+            />
           )}
 
           {/* Reports */}
           {canSee("reports") && (
-            <NavLink
+            <NavItem
               to="/reports"
-              onClick={onClose}
-              className={standaloneLinkClass}
-            >
-              <ChartNoAxesCombined size={17} />
-              <span>Reports</span>
-            </NavLink>
+              icon={ChartNoAxesCombined}
+              label="Reports"
+            />
           )}
 
           {/* User administration */}
           {canManageUsers && (
-            <NavLink
+            <NavItem
               to="/users"
-              onClick={onClose}
-              className={standaloneLinkClass}
-            >
-              <ShieldCheck size={17} />
-              <span>Users</span>
-            </NavLink>
+              icon={ShieldCheck}
+              label="Users"
+            />
           )}
         </nav>
 
-        {/* Footer */}
-        <div className="border-t border-white/[0.08] p-4">
-          <div className="mb-3 rounded-xl border border-white/[0.08] bg-white/[0.04] p-3.5">
-            <p className="text-xs font-medium text-white/80">
-              Private workspace
-            </p>
-            <p className="mt-2 text-[11px] leading-[1.65] text-white/40">
-              Access is restricted to authorised church personnel.
-            </p>
-          </div>
+        {/* Bottom actions */}
+        <div className="shrink-0 border-t border-white/[0.08] px-3 py-3">
+          {!collapsed && (
+            <div className="mb-3 px-2">
+              <p className="text-[10px] font-medium text-white/65">
+                ECI St. Stephen&apos;s Church
+              </p>
+
+              <p className="mt-0.5 text-[10px] text-white/35">
+                Church Desk · v1.0
+              </p>
+            </div>
+          )}
 
           <button
             type="button"
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs text-white/50 transition hover:bg-white/[0.06] hover:text-white/90"
+            title={collapsed ? "Help and support" : undefined}
+            className={`flex min-h-[38px] w-full items-center rounded-lg text-[11px] text-white/50 transition hover:bg-white/[0.06] hover:text-white ${
+              collapsed ? "justify-center px-2" : "gap-3 px-3"
+            }`}
           >
-            <CircleHelp size={16} />
-            Help and support
+            <CircleHelp size={16} className="shrink-0" />
+            {!collapsed && <span>Help and support</span>}
           </button>
 
           <button
             type="button"
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs text-white/50 transition hover:bg-white/[0.06] hover:text-white/90"
+            title={collapsed ? "Workspace settings" : undefined}
+            className={`flex min-h-[38px] w-full items-center rounded-lg text-[11px] text-white/50 transition hover:bg-white/[0.06] hover:text-white ${
+              collapsed ? "justify-center px-2" : "gap-3 px-3"
+            }`}
           >
-            <Settings2 size={16} />
-            Workspace settings
+            <Settings2 size={16} className="shrink-0" />
+            {!collapsed && <span>Workspace settings</span>}
           </button>
-
-          <p className="px-3 pb-1 pt-4 text-[10px] text-white/30">
-            Church Desk · v1.0
-          </p>
         </div>
       </aside>
     </>
