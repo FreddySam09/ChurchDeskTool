@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, UserRound, Users, Heart } from "lucide-react";
 import { addMemberToMembershipWithGroups } from "../../services/membershipService";
 import GroupMultiSelect from "./GroupMultiSelect";
@@ -16,9 +17,10 @@ const initialForm = {
 };
 
 const inputClass =
-  "mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2.5 text-[13px] text-[#131418] outline-none transition placeholder:text-[#a0a1a8] focus:border-[#4f70e8] focus:ring-2 focus:ring-[#4f70e8]/10";
+  "mt-1.5 w-full rounded-xl border border-[#E5E4DF] dark:border-[#41423C] bg-white dark:bg-[#20211F] px-3.5 py-3 text-[13px] text-[#20211F] dark:text-[#F1F1EC] outline-none transition placeholder:text-[#A09F98] dark:placeholder:text-[#77786F] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:bg-[#F4F3F0] dark:disabled:bg-[#292A26] disabled:text-[#929189] dark:disabled:text-[#77786F]";
 
-const labelClass = "block text-[12px] font-semibold text-[#53555e]";
+const labelClass =
+  "block text-[12px] font-semibold text-[#53564F] dark:text-[#C5C5BB]";
 
 function Field({
   label,
@@ -42,7 +44,7 @@ function Field({
         required={required}
         disabled={disabled}
         placeholder={placeholder}
-        className={`${inputClass} disabled:cursor-not-allowed disabled:bg-[#f4f4f5] disabled:text-[#777984]`}
+        className={inputClass}
       />
     </label>
   );
@@ -67,7 +69,7 @@ function SelectField({
         onChange={onChange}
         required={required}
         disabled={disabled}
-        className={`${inputClass} disabled:cursor-not-allowed disabled:bg-[#f4f4f5]`}
+        className={inputClass}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -81,15 +83,17 @@ function SelectField({
 
 function Section({ icon: Icon, title, subtitle, children }) {
   return (
-    <section className="min-w-0 rounded-xl border border-[#ececed] bg-white p-4 sm:p-5">
-      <div className="mb-4 flex items-start gap-2.5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#e9edfd] text-[#3457d5]">
-          <Icon size={16} />
+    <section className="min-w-0 rounded-[15px] border border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#20211F] p-4 sm:p-5">
+      <div className="mb-4 flex items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent-dark)]">
+          <Icon size={16} strokeWidth={1.7} />
         </span>
         <div>
-          <h3 className="text-[13px] font-bold text-[#131418]">{title}</h3>
+          <h3 className="text-[13px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
+            {title}
+          </h3>
           {subtitle && (
-            <p className="mt-1 text-[11.5px] leading-5 text-[#777984]">
+            <p className="mt-1 text-[11.5px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
               {subtitle}
             </p>
           )}
@@ -116,22 +120,18 @@ export default function AddMemberModal({
   const headMemberId = membership?.head_member_id ?? null;
 
   const headWeddingDate = useMemo(() => {
-  if (!headMemberId) return savedHeadMarriageDate || "";
+    if (!headMemberId) return savedHeadMarriageDate || "";
 
-  const relationship = relationships.find(
-    (item) =>
-      item.relationship_type === "Spouse" &&
-      item.date_of_marriage &&
-      (item.member_id === headMemberId ||
-        item.related_member_id === headMemberId),
-  );
+    const relationship = relationships.find(
+      (item) =>
+        item.relationship_type === "Spouse" &&
+        item.date_of_marriage &&
+        (item.member_id === headMemberId ||
+          item.related_member_id === headMemberId),
+    );
 
-  return (
-    relationship?.date_of_marriage ||
-    savedHeadMarriageDate ||
-    ""
-  );
-}, [relationships, headMemberId, savedHeadMarriageDate]);
+    return relationship?.date_of_marriage || savedHeadMarriageDate || "";
+  }, [relationships, headMemberId, savedHeadMarriageDate]);
 
   const [form, setForm] = useState(() => ({
     ...initialForm,
@@ -272,9 +272,9 @@ export default function AddMemberModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-black/45 p-1.5 backdrop-blur-[2px] sm:p-3 lg:p-4"
+      className="fixed inset-0 z-[10000] flex items-center justify-center overflow-y-auto bg-[#24251F]/40 p-2 backdrop-blur-[3px] sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) {
           onClose();
@@ -285,28 +285,28 @@ export default function AddMemberModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-member-title"
-        className="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-[1100px] overflow-y-auto rounded-2xl border border-[#ececed] bg-[#fafafa] shadow-[0_28px_80px_rgba(0,0,0,0.2)] sm:max-h-[calc(100dvh-2rem)]"
+        className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-[1000px] flex-col overflow-hidden rounded-[20px] border border-white/70 dark:border-[#41423C] bg-[#F7F6F2] dark:bg-[#1E1F1D] shadow-[0_18px_55px_rgba(25,25,20,0.20)] sm:max-h-[calc(100dvh-2rem)]"
       >
-        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#ececed] bg-white px-5 py-4 sm:px-7">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#242522] px-5 py-4 sm:px-7">
           <div>
             <h2
               id="add-member-title"
-              className="text-[17px] font-extrabold text-[#131418]"
+              className="text-[17px] font-semibold tracking-[-0.3px] text-[#292A26] dark:text-[#F1F1EC]"
             >
               Add member
             </h2>
-            <p className="mt-1 text-[12px] text-[#777984]">
+            <p className="mt-1 text-[12px] text-[#85857E] dark:text-[#A5A59D]">
               Add a person to this membership.
             </p>
-            <p className="mt-2 text-[11px] text-[#92939b]">
+            <p className="mt-2 text-[11px] text-[#929189] dark:text-[#929189]">
               Membership number:{" "}
-              <span className="font-semibold text-[#53555e]">
+              <span className="font-semibold text-[#53564F] dark:text-[#D0D0C7]">
                 {membership?.membership_number || "Not assigned"}
               </span>
               {membership?.membership_id && (
                 <>
-                  {" Â· "}Permanent ID:{" "}
-                  <span className="font-mono">
+                  {" · "}Permanent ID:{" "}
+                  <span className="font-mono text-[#53564F] dark:text-[#D0D0C7]">
                     {membership.membership_id}
                   </span>
                 </>
@@ -319,15 +319,15 @@ export default function AddMemberModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Close add member form"
-            className="rounded-lg border border-[#ececed] p-2 text-[#53555e] transition hover:bg-[#f4f4f5] disabled:opacity-50"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#2A2B28] text-[#686960] dark:text-[#C5C5BB] transition hover:bg-[#F4F3F0] dark:hover:bg-[#363731] disabled:opacity-50"
           >
-            <X size={17} />
+            <X size={16} />
           </button>
         </header>
 
         <form
           onSubmit={handleSubmit}
-          className="grid grid-cols-1 items-start gap-4 p-3 sm:p-5 xl:grid-cols-2"
+          className="grid min-h-0 grid-cols-1 items-start gap-4 overflow-y-auto p-3 sm:p-5 xl:grid-cols-2"
         >
           <Section
             icon={UserRound}
@@ -444,13 +444,13 @@ export default function AddMemberModal({
                 />
 
                 {isSpouse && headWeddingDate ? (
-                  <p className="mt-2 text-[11px] leading-5 text-emerald-700">
+                  <p className="mt-2 text-[11px] leading-5 text-[#54765D] dark:text-[#86C99B]">
                     <Heart size={12} className="mr-1 inline" />
                     Using the wedding date already recorded for the household
                     head.
                   </p>
                 ) : (
-                  <p className="mt-2 text-[11px] leading-5 text-[#777984]">
+                  <p className="mt-2 text-[11px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
                     Enter the wedding date. It is saved with the spouse
                     relationship.
                   </p>
@@ -466,41 +466,41 @@ export default function AddMemberModal({
               subtitle="Choose the main household or assign the person to a lettered branch."
             >
               <button
-                type="button"
-                onClick={() => {
-                  setAssignmentType("main");
-                  setBranchSuffix("");
-                }}
-                className={`rounded-xl border p-3.5 text-left transition ${
-                  assignmentType === "main"
-                    ? "border-[#6681ff] bg-[#f1f3ff] ring-1 ring-[#6681ff]"
-                    : "border-[#e9e9eb] bg-white hover:bg-[#f8f8f9]"
-                }`}
-              >
-                <span className="block text-[12px] font-bold text-[#131418]">
-                  Main household
-                </span>
-                <span className="mt-1 block text-[11px] text-[#777984]">
-                  No branch suffix
-                </span>
-              </button>
+  type="button"
+  onClick={() => {
+    setAssignmentType("main");
+    setBranchSuffix("");
+  }}
+  className={`rounded-xl border p-3.5 text-left transition ${
+    assignmentType === "main"
+      ? "border-[var(--accent-border)] bg-[var(--accent-light)] dark:border-[#776493] dark:bg-[#38313F]"
+      : "border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#242522] hover:bg-[#F8F7F4] dark:hover:bg-[#30312D]"
+  }`}
+>
+  <span className="block text-[12px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
+    Main household
+  </span>
+  <span className="mt-1 block text-[11px] text-[#85857E] dark:text-[#A5A59D]">
+    No branch suffix
+  </span>
+</button>
 
-              <button
-                type="button"
-                onClick={() => setAssignmentType("branch")}
-                className={`rounded-xl border p-3.5 text-left transition ${
-                  assignmentType === "branch"
-                    ? "border-[#6681ff] bg-[#f1f3ff] ring-1 ring-[#6681ff]"
-                    : "border-[#e9e9eb] bg-white hover:bg-[#f8f8f9]"
-                }`}
-              >
-                <span className="block text-[12px] font-bold text-[#131418]">
-                  Lettered branch
-                </span>
-                <span className="mt-1 block text-[11px] text-[#777984]">
-                  Example: Branch A
-                </span>
-              </button>
+<button
+  type="button"
+  onClick={() => setAssignmentType("branch")}
+  className={`rounded-xl border p-3.5 text-left transition ${
+    assignmentType === "branch"
+      ? "border-[var(--accent-border)] bg-[var(--accent-light)] dark:border-[#776493] dark:bg-[#38313F]"
+      : "border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#242522] hover:bg-[#F8F7F4] dark:hover:bg-[#30312D]"
+  }`}
+>
+  <span className="block text-[12px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
+    Lettered branch
+  </span>
+  <span className="mt-1 block text-[11px] text-[#85857E] dark:text-[#A5A59D]">
+    Example: Branch A
+  </span>
+</button>
 
               {assignmentType === "branch" && (
                 <div className="sm:col-span-2">
@@ -541,18 +541,18 @@ export default function AddMemberModal({
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[12px] leading-5 text-red-700 xl:col-span-2"
+              className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-4 py-3 text-[12px] leading-5 text-red-700 dark:text-red-300 xl:col-span-2"
             >
               {error}
             </p>
           )}
 
-          <footer className="flex flex-col-reverse gap-2 border-t border-[#ececed] pt-4 sm:flex-row sm:justify-end xl:col-span-2">
+          <footer className="flex flex-col-reverse gap-2 border-t border-[#E7E6E0] dark:border-[#41423C] pt-4 sm:flex-row sm:justify-end xl:col-span-2">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-[10px] border border-[#e5e5e7] bg-white px-5 py-3 text-[12px] font-semibold text-[#53555e] transition hover:bg-[#f4f4f5] disabled:opacity-50"
+              className="rounded-[10px] border border-[#E5E4DF] dark:border-[#41423C] bg-white dark:bg-[#292A26] px-5 py-3 text-[12px] font-semibold text-[#55564F] dark:text-[#D0D0C7] transition hover:bg-[#F4F3F0] dark:hover:bg-[#363731] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -560,13 +560,14 @@ export default function AddMemberModal({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-[10px] bg-[#191a1f] px-5 py-3 text-[12px] font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-[10px] border border-[var(--accent)] bg-[var(--accent)] px-5 py-3 text-[12px] font-semibold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {saving ? "Saving member…" : "Save member"}
+              {saving ? "Saving member..." : "Save member"}
             </button>
           </footer>
         </form>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -1,3 +1,4 @@
+
 export const ROLES = {
   SUPER_ADMIN: "Super Admin",
   ADMIN: "Admin",
@@ -119,6 +120,10 @@ export function isReadOnlyWorkspace(role, workspace) {
 export function canAccessAssignedGroups(role, workspace) {
   return (
     role === ROLES.FELLOWSHIP_LEADER &&
+    (
+      workspace === WORKSPACES.GROUPS ||
+      workspace === WORKSPACES.LEADERSHIP
+    ) &&
     getWorkspaceAccess(role, workspace) === "assigned"
   );
 }

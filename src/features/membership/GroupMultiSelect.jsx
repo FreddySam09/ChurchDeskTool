@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Check, Users } from "lucide-react";
+
+import { useEffect, useMemo, useState } from "react";
+import { Check, Users, LoaderCircle } from "lucide-react";
 import { getChurchGroups } from "../../services/membershipService";
 
 export default function GroupMultiSelect({
@@ -19,10 +20,14 @@ export default function GroupMultiSelect({
       setError("");
 
       try {
-        const result = await getChurchGroups({ activeOnly: false });
+        const result = await getChurchGroups({ activeOnly: true });
 
         if (!cancelled) {
-          setGroups(result);
+          const activeGroups = (Array.isArray(result) ? result : []).filter(
+            (group) => group.group_status === "Active",
+          );
+
+          setGroups(activeGroups);
         }
       } catch (err) {
         if (!cancelled) {
@@ -42,17 +47,17 @@ export default function GroupMultiSelect({
     };
   }, []);
 
+  const selectedGroups = useMemo(
+    () => groups.filter((group) => selectedIds.includes(group.id)),
+    [groups, selectedIds],
+  );
+
   function toggleGroup(groupId) {
     if (disabled) return;
 
     const selected = selectedIds.includes(groupId);
 
-    if (!selected) {
-      const group = groups.find((item) => item.id === groupId);
-      if (group?.group_status !== "Active") return;
-    }
-
-    onChange(
+    onChange?.(
       selected
         ? selectedIds.filter((id) => id !== groupId)
         : [...selectedIds, groupId],
@@ -60,88 +65,136 @@ export default function GroupMultiSelect({
   }
 
   return (
-    <section className="rounded-xl border border-[#ececed] bg-white p-4 sm:p-5">
-      <div className="mb-3 flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e9edfd] text-[#3457d5]">
-          <Users size={16} />
+    <section className="min-w-0 rounded-[15px] border border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#20211F] p-4 sm:p-5">
+      <div className="mb-4 flex items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent-dark)]">
+          <Users size={16} strokeWidth={1.7} />
         </span>
 
-        <div>
-          <h3 className="text-[13px] font-bold text-[#131418]">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[13px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
             Fellowships & Groups
           </h3>
-          <p className="mt-1 text-[11.5px] text-[#777984]">
-            Select every group this member currently belongs to.
+          <p className="mt-1 text-[11.5px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
+            Select every active fellowship or group this member belongs to.
           </p>
         </div>
+
+        {!loading && !error && (
+          <span className="shrink-0 rounded-full border border-[#E7E6E0] dark:border-[#41423C] bg-[#F7F6F2] dark:bg-[#292A26] px-2.5 py-1 text-[10px] font-medium tabular-nums text-[#777773] dark:text-[#C5C5BB]">
+            {selectedGroups.length} selected
+          </span>
+        )}
       </div>
 
       {loading ? (
-        <p className="text-[12px] text-[#777984]">Loading groups...</p>
+        <div className="flex items-center gap-2 rounded-xl border border-[#ECEBE5] dark:border-[#41423C] bg-[#F8F7F4] dark:bg-[#292A26] px-4 py-5 text-[12px] text-[#85857E] dark:text-[#A5A59D]">
+          <LoaderCircle size={15} className="animate-spin" />
+          Loading fellowships and groups...
+        </div>
       ) : error ? (
-        <p role="alert" className="text-[12px] text-red-600">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-4 py-3 text-[12px] leading-5 text-red-700 dark:text-red-300"
+        >
           {error}
-        </p>
+        </div>
       ) : groups.length === 0 ? (
-        <p className="text-[12px] text-[#777984]">
-          No groups have been created yet.
-        </p>
+        <div className="rounded-xl border border-dashed border-[#E5E4DE] dark:border-[#41423C] bg-[#F8F7F4] dark:bg-[#292A26] px-4 py-7 text-center">
+          <Users
+            size={21}
+            strokeWidth={1.5}
+            className="mx-auto mb-2 text-[#A5A49B] dark:text-[#85857E]"
+          />
+          <p className="text-[12px] font-medium text-[#55564F] dark:text-[#D0D0C7]">
+            No active groups available
+          </p>
+          <p className="mt-1 text-[11px] text-[#929189] dark:text-[#92928A]">
+            There are currently no active fellowships or groups to assign.
+          </p>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {groups.map((group) => {
-            const selected = selectedIds.includes(group.id);
-            const inactive = group.group_status !== "Active";
-            const unavailable = inactive && !selected;
+        <>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {groups.map((group) => {
+              const selected = selectedIds.includes(group.id);
 
-            return (
-              <button
-                key={group.id}
-                type="button"
-                disabled={disabled || unavailable}
-                aria-pressed={selected}
-                onClick={() => toggleGroup(group.id)}
-                className={`flex items-start gap-3 rounded-lg border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                  selected
-                    ? "border-[#6681ff] bg-[#f1f3ff]"
-                    : "border-[#e9e9eb] bg-white hover:bg-[#f8f8f9]"
-                }`}
-              >
-                <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={selected}
+                  onClick={() => toggleGroup(group.id)}
+                  className={`group flex min-w-0 items-start gap-3 rounded-xl border p-3 text-left transition duration-150 ${
                     selected
-                      ? "border-[#3457d5] bg-[#3457d5] text-white"
-                      : "border-[#d4d4d8] bg-white text-transparent"
+                      ? "border-[var(--accent-border)] bg-[var(--accent-light)] dark:border-[#776493] dark:bg-[#38313F]"
+                      : "border-[#E8E7E1] dark:border-[#41423C] bg-white dark:bg-[#252623] hover:border-[#D7D6CF] dark:hover:border-[#5B5C53] hover:bg-[#FAF9F6] dark:hover:bg-[#30312D]"
+                  } ${
+                    disabled
+                      ? "cursor-not-allowed opacity-60"
+                      : "cursor-pointer"
                   }`}
                 >
-                  <Check size={13} />
-                </span>
-
-                <span className="min-w-0">
-                  <span className="block text-[12px] font-semibold text-[#25262c]">
-                    {group.name}
+                  <span
+                    className={`mt-0.5 flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-[5px] border transition ${
+                      selected
+                        ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[#A58CC9] dark:bg-[#A58CC9] dark:text-[#211D27]"
+                        : "border-[#D8D7D0] dark:border-[#65665D] bg-white dark:bg-[#30312D] text-transparent group-hover:border-[#B8B7AE] dark:group-hover:border-[#96968A]"
+                    }`}
+                  >
+                    {selected && <Check size={12} strokeWidth={2.5} />}
                   </span>
 
-                  {group.description && (
-                    <span className="mt-0.5 block text-[11px] text-[#777984]">
-                      {group.description}
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className={`block break-words text-[12px] font-semibold ${
+                        selected
+                          ? "text-[var(--accent-dark)] dark:text-[#E5D9F5]"
+                          : "text-[#383933] dark:text-[#E2E2DA]"
+                      }`}
+                    >
+                      {group.name}
                     </span>
-                  )}
 
-                  {inactive && (
-                    <span className="mt-1 block text-[10px] font-medium text-amber-700">
-                      Inactive{selected ? " · can be removed" : ""}
+                    {group.description && (
+                      <span className="mt-1 block break-words text-[11px] leading-[1.5] text-[#85857E] dark:text-[#A5A59D]">
+                        {group.description}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 border-t border-[#EFEEE9] dark:border-[#41423C] pt-3">
+            {selectedGroups.length > 0 ? (
+              <>
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#929189] dark:text-[#92928A]">
+                  Selected groups
+                </p>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedGroups.map((group) => (
+                    <span
+                      key={group.id}
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-[var(--accent-border)] dark:border-[#776493] bg-[var(--accent-light)] dark:bg-[#38313F] px-2.5 py-1.5 text-[10.5px] font-medium text-[var(--accent-dark)] dark:text-[#E5D9F5]"
+                    >
+                      <Check size={11} strokeWidth={2.5} />
+                      <span className="break-words">{group.name}</span>
                     </span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="text-[11px] text-[#929189] dark:text-[#92928A]">
+                No fellowships or groups selected.
+              </p>
+            )}
+          </div>
+        </>
       )}
-
-      <p className="mt-3 text-[11px] text-[#777984]">
-        {selectedIds.length} group{selectedIds.length === 1 ? "" : "s"} selected
-      </p>
     </section>
   );
 }

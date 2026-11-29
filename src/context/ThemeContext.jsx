@@ -17,8 +17,8 @@ export const THEMES = {
     accentDark: "#426957",
     accentLight: "#E5EEE8",
     accentBorder: "#C9DCCF",
-    sidebarBg: "#202B26",
-    sidebarSurface: "#293831",
+    sidebarBg: "#101113",
+    sidebarSurface: "#292A2D",
   },
   ocean: {
     id: "ocean",
@@ -27,8 +27,8 @@ export const THEMES = {
     accentDark: "#426582",
     accentLight: "#E5EDF4",
     accentBorder: "#C8D9E8",
-    sidebarBg: "#202832",
-    sidebarSurface: "#293744",
+    sidebarBg: "#101113",
+    sidebarSurface: "#292A2D",
   },
   terracotta: {
     id: "terracotta",
@@ -37,8 +37,8 @@ export const THEMES = {
     accentDark: "#925C49",
     accentLight: "#F3E8E2",
     accentBorder: "#E8CFC3",
-    sidebarBg: "#302521",
-    sidebarSurface: "#3C2F29",
+    sidebarBg: "#101113",
+    sidebarSurface: "#292A2D",
   },
   lavender: {
     id: "lavender",
@@ -47,8 +47,8 @@ export const THEMES = {
     accentDark: "#6E608F",
     accentLight: "#EEEAF5",
     accentBorder: "#D9D0E9",
-    sidebarBg: "#282431",
-    sidebarSurface: "#342F40",
+    sidebarBg: "#101113",
+    sidebarSurface: "#292A2D",
   },
   olive: {
     id: "olive",
@@ -57,8 +57,8 @@ export const THEMES = {
     accentDark: "#6E7142",
     accentLight: "#EFF0E2",
     accentBorder: "#DADCC1",
-    sidebarBg: "#292A21",
-    sidebarSurface: "#37382B",
+    sidebarBg: "#101113",
+    sidebarSurface: "#292A2D",
   },
   rose: {
     id: "rose",
@@ -67,8 +67,8 @@ export const THEMES = {
     accentDark: "#92596D",
     accentLight: "#F3E8EC",
     accentBorder: "#E9CFD8",
-    sidebarBg: "#30242A",
-    sidebarSurface: "#3D2F36",
+    sidebarBg: "#101113",
+    sidebarSurface: "#292A2D",
   },
   teal: {
     id: "teal",
@@ -77,8 +77,8 @@ export const THEMES = {
     accentDark: "#36736D",
     accentLight: "#E1EFED",
     accentBorder: "#C4DFDC",
-    sidebarBg: "#202B2A",
-    sidebarSurface: "#293A38",
+    sidebarBg: "#101113",
+    sidebarSurface: "#292A2D",
   },
   amber: {
     id: "amber",
@@ -87,21 +87,33 @@ export const THEMES = {
     accentDark: "#87662F",
     accentLight: "#F4EDDF",
     accentBorder: "#E7D9BD",
-    sidebarBg: "#2D2921",
-    sidebarSurface: "#3A3429",
+    sidebarBg: "#101113",
+    sidebarSurface: "#292A2D",
   },
 };
 
-const STORAGE_KEY = "churchdesk-accent-theme";
+const ACCENT_STORAGE_KEY = "churchdesk-accent-theme";
+const MODE_STORAGE_KEY = "churchdesk-color-mode";
+
 const DEFAULT_THEME = "sage";
+const DEFAULT_MODE = "light";
+
+function readStorage(key, fallback) {
+  try {
+    return localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function getSavedTheme() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved && THEMES[saved] ? saved : DEFAULT_THEME;
-  } catch {
-    return DEFAULT_THEME;
-  }
+  const saved = readStorage(ACCENT_STORAGE_KEY, DEFAULT_THEME);
+  return THEMES[saved] ? saved : DEFAULT_THEME;
+}
+
+function getSavedMode() {
+  const saved = readStorage(MODE_STORAGE_KEY, DEFAULT_MODE);
+  return saved === "dark" ? "dark" : "light";
 }
 
 function hexToRgb(hex) {
@@ -126,17 +138,24 @@ function applyTheme(themeId) {
   root.style.setProperty("--accent-border", theme.accentBorder);
   root.style.setProperty("--accent-rgb", hexToRgb(theme.accent));
 
-  // Theme-aware sidebar colours
   root.style.setProperty("--sidebar-bg", theme.sidebarBg);
   root.style.setProperty("--sidebar-surface", theme.sidebarSurface);
 }
 
+function applyMode(mode) {
+  document.documentElement.dataset.mode = mode;
+  document.documentElement.style.colorScheme = mode;
+}
+
 const initialTheme = getSavedTheme();
+const initialMode = getSavedMode();
 
 applyTheme(initialTheme);
+applyMode(initialMode);
 
 export function ThemeProvider({ children }) {
   const [themeId, setThemeId] = useState(initialTheme);
+  const [mode, setMode] = useState(initialMode);
 
   const setTheme = useCallback((nextTheme) => {
     if (!THEMES[nextTheme]) return;
@@ -145,11 +164,28 @@ export function ThemeProvider({ children }) {
     applyTheme(nextTheme);
 
     try {
-      localStorage.setItem(STORAGE_KEY, nextTheme);
+      localStorage.setItem(ACCENT_STORAGE_KEY, nextTheme);
     } catch {
-      // Theme still works for the current session.
+      // The theme remains active for this session.
     }
   }, []);
+
+  const setColorMode = useCallback((nextMode) => {
+    if (nextMode !== "light" && nextMode !== "dark") return;
+
+    setMode(nextMode);
+    applyMode(nextMode);
+
+    try {
+      localStorage.setItem(MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // The mode remains active for this session.
+    }
+  }, []);
+
+  const toggleMode = useCallback(() => {
+    setColorMode(mode === "dark" ? "light" : "dark");
+  }, [mode, setColorMode]);
 
   const currentTheme = THEMES[themeId];
 
@@ -159,8 +195,15 @@ export function ThemeProvider({ children }) {
       theme: currentTheme,
       themes: Object.values(THEMES),
       setTheme,
+
+      mode,
+      colorMode: mode,
+      isDark: mode === "dark",
+      setColorMode,
+      setMode: setColorMode,
+      toggleMode,
     }),
-    [themeId, currentTheme, setTheme]
+    [themeId, currentTheme, setTheme, mode, setColorMode, toggleMode],
   );
 
   return (
@@ -174,7 +217,7 @@ export function useTheme() {
   const context = useContext(ThemeContext);
 
   if (!context) {
-    throw new Error("useTheme must be used inside ThemeProvider.");
+    throw new Error("useTheme must be used within a ThemeProvider.");
   }
 
   return context;

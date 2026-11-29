@@ -1,5 +1,5 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   useLocation,
   useNavigate,
@@ -8,12 +8,21 @@ import {
 } from "react-router-dom";
 import {
   ArrowLeft,
+  ArrowUpRight,
+  CalendarDays,
+  Check,
   ChevronRight,
+  Clock3,
   GitBranch,
+  History,
+  Mail,
   MapPin,
+  Network,
   Pencil,
+  Phone,
   Plus,
   RefreshCw,
+  Users,
   UserCog,
   UserRound,
   X,
@@ -25,6 +34,7 @@ import {
   getMembershipDetails,
   recordMemberRelationship,
 } from "../../services/membershipService";
+
 import { useAuth } from "../auth/AuthContext";
 import MembershipHistory from "./MembershipHistory";
 import AddMemberModal from "./AddMemberModal";
@@ -32,6 +42,9 @@ import EditMembershipModal from "./EditMembershipModal";
 import CreateBranchFromMemberModal from "./CreateBranchFromMemberModal";
 import { getMembershipHeadPhotoUrl } from "../../services/membership/membershipPhotoService";
 import MembershipStructure from "./MembershipStructure";
+
+const inputClass =
+  "mt-1.5 w-full rounded-xl border border-[#E5E4DF] dark:border-transparent bg-white dark:bg-[#1C1C1C] px-3.5 py-3 text-[13px] text-[#20211F] dark:text-[#F1F1EC] outline-none transition placeholder:text-[#A09F98] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10";
 
 function formatDate(value) {
   if (!value) return "Not recorded";
@@ -49,60 +62,93 @@ function formatDate(value) {
 
 function StatusBadge({ status }) {
   const styles = {
-    Active: "bg-[#e5f6ec] text-[#18794e]",
-    Inactive: "bg-[#eeeeef] text-[#53555e]",
-    Deceased: "bg-[#fbe9e6] text-[#aa382d]",
-    Transferred: "bg-[#fbf1dc] text-[#8a6108]",
-    Closed: "bg-[#fbe9e6] text-[#aa382d]",
-    "Left Church": "bg-[#fbf1dc] text-[#8a6108]",
-    Removed: "bg-[#fbe9e6] text-[#aa382d]",
+    Active: "border border-emerald-800/20 dark:border-emerald-300/20 bg-[#E7F1E9] dark:bg-[#173B2B] text-[#14532D] dark:text-[#86EFAC] membership-active-status",
+    Inactive: "bg-[#EFEEE9] dark:bg-[#30312D] text-[#77766F] dark:text-[#A6A69E]",
+    Deceased: "bg-[#F5E9E6] dark:bg-[#402A27] text-[#A65C50] dark:text-[#F0A69B]",
+    Transferred: "bg-[#F4EEDF] dark:bg-[#3C3524] text-[#98783B] dark:text-[#E5C77D]",
+    Closed: "bg-[#F5E9E6] dark:bg-[#402A27] text-[#A65C50] dark:text-[#F0A69B]",
+    "Left Church": "bg-[#F4EEDF] dark:bg-[#3C3524] text-[#98783B] dark:text-[#E5C77D]",
+    Removed: "bg-[#F5E9E6] dark:bg-[#402A27] text-[#A65C50] dark:text-[#F0A69B]",
   };
 
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${
-        styles[status] || "bg-[#eeeeef] text-[#53555e]"
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${
+        styles[status] || "bg-[#EFEEE9] dark:bg-[#30312D] text-[#77766F] dark:text-[#A6A69E]"
       }`}
     >
+      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
       {status || "Unknown"}
     </span>
   );
 }
 
-function Panel({ title, subtitle, action, children }) {
+function SectionHeading({ title, subtitle, action }) {
   return (
-    <section className="overflow-hidden rounded-[18px] border border-[#ececed] bg-white shadow-[0_1px_2px_rgba(15,15,20,0.04)]">
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#f2f2f3] px-5 py-4">
-        <div>
-          <h2 className="text-[14px] font-extrabold text-[#131418]">
-            {title}
-          </h2>
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 className="text-[15px] font-semibold tracking-[-0.3px] text-[#292A26] dark:text-[#F1F1EC]">
+          {title}
+        </h2>
+        {subtitle && (
+          <p className="mt-1 text-[12px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
+            {subtitle}
+          </p>
+        )}
+      </div>
+      {action}
+    </div>
+  );
+}
 
-          {subtitle && (
-            <p className="mt-1 text-[11.5px] leading-5 text-[#888a93]">
-              {subtitle}
-            </p>
-          )}
-        </div>
-
-        {action}
-      </header>
-
-      <div className="p-5">{children}</div>
+function Panel({ children, className = "" }) {
+  return (
+    <section
+      className={`min-w-0 rounded-xl border border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#1C1C1C] ${className}`}
+    >
+      {children}
     </section>
   );
 }
 
-function DetailField({ label, value }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-[10.5px] font-medium text-[#92939b]">{label}</p>
+function DetailItem({ icon: Icon, label, value, onClick }) {
+  const content = (
+    <>
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F1F0EC] dark:bg-[#2A2A2A] text-[#777970] dark:text-[#A5A59D]">
+        <Icon size={15} strokeWidth={1.7} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-medium text-[#929189] dark:text-[#A5A59D]">
+          {label}
+        </span>
+        <span className="mt-1 block break-words text-[13px] font-medium leading-[1.55] text-[#383933] dark:text-[#E1E1DA]">
+          {value || "Not recorded"}
+        </span>
+      </span>
+      {onClick && (
+        <ArrowUpRight
+          size={14}
+          className="mt-1 shrink-0 text-[#A09F98] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-dark)]"
+        />
+      )}
+    </>
+  );
 
-      <p className="mt-1 break-words text-[12px] font-medium text-[#2b2d34]">
-        {value === null || value === undefined || value === ""
-          ? "Not recorded"
-          : value}
-      </p>
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="group flex w-full min-w-0 items-start gap-3 rounded-xl p-2.5 text-left transition hover:bg-[#F8F7F4] dark:hover:bg-[#2A2A2A]"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex min-w-0 items-start gap-3 rounded-xl p-2.5">
+      {content}
     </div>
   );
 }
@@ -113,24 +159,40 @@ function ActionButton({
   disabled = false,
   primary = false,
   type = "button",
+  className = "",
 }) {
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[10px] border px-4 py-2.5 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-[12px] font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
         primary
-          ? "border-[#191a1f] bg-[#191a1f] text-white hover:bg-black"
-          : "border-[#e5e5e7] bg-white text-[#53555e] hover:bg-[#f7f7f8]"
-      }`}
+          ? "border-[var(--accent)] bg-[var(--accent)] text-white hover:brightness-[0.96]"
+          : "border-[#E5E4DE] dark:border-transparent bg-white dark:bg-[#242424] text-[#55564F] dark:text-[#D0D0C8] hover:border-[#D7D6CF] dark:hover:border-[#55564F] hover:bg-[#F8F7F4] dark:hover:bg-[#2A2A2A]"
+      } ${className}`}
     >
       {children}
     </button>
   );
 }
 
-function PersonCard({ member, membershipRowId }) {
+function IconButton({ children, onClick, label, disabled = false }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#242424] text-[#686960] dark:text-[#C4C5BC] transition hover:border-[#D7D6CF] dark:hover:border-[#55564F] hover:bg-[#F8F7F4] dark:hover:bg-[#2A2A2A] hover:text-[#292A26] dark:hover:text-[#F1F1EC] disabled:opacity-50"
+    >
+      {children}
+    </button>
+  );
+}
+
+function PersonRow({ member, membershipRowId }) {
   const navigate = useNavigate();
 
   function openMember() {
@@ -142,68 +204,52 @@ function PersonCard({ member, membershipRowId }) {
   }
 
   return (
-    <article
-      role="link"
-      tabIndex={0}
-      aria-label={`View details for ${member.name || "member"}`}
+    <button
+      type="button"
       onClick={openMember}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openMember();
-        }
-      }}
-      className="cursor-pointer rounded-xl border border-[#ececed] bg-white px-3.5 py-3 transition hover:border-[#d9dce6] hover:bg-[#fafafd] hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#3457d5]"
+      className="group flex w-full min-w-0 items-center gap-3 rounded-xl px-2.5 py-3 text-left transition hover:bg-[#F8F7F4] dark:hover:bg-[#2A2A2A]"
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eeeeef] text-[13px] font-bold text-[#53555e]">
-          {(member.name || "?").trim().charAt(0).toUpperCase()}
-        </div>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E8E7E1] dark:border-transparent bg-[#F0EFEB] dark:bg-[#2A2A2A] text-[13px] font-semibold text-[#686960] dark:text-[#C4C5BC]">
+        {(member.name || "?").trim().charAt(0).toUpperCase()}
+      </span>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <h3 className="break-words text-[12.5px] font-bold text-[#131418]">
-              {member.name || "Unnamed member"}
-            </h3>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="truncate text-[13px] font-semibold text-[#30312C] dark:text-[#E8E8E1]">
+            {member.name || "Unnamed member"}
+          </span>
+          {member.is_head && (
+            <span className="rounded-md bg-[var(--accent-light)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-dark)]">
+              Head
+            </span>
+          )}
+        </span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-[#85857E] dark:text-[#A5A59D]">
+          {member.relationship_to_head || "Member"}
+          {member.marital_status && (
+            <>
+              <span className="text-[#C4C3BC] dark:text-[#77786F]">·</span>
+              {member.marital_status}
+            </>
+          )}
+        </span>
+      </span>
 
-            {member.is_head && (
-              <span className="rounded-full bg-[#e9edfd] px-2 py-0.5 text-[9px] font-semibold text-[#3457d5]">
-                Head
-              </span>
-            )}
-          </div>
-
-          <p className="mt-0.5 truncate font-mono text-[10px] text-[#92939b]">
-            {member.person_id || "Person ID not assigned"}
-          </p>
-
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <StatusBadge status={member.status} />
-
-            {member.relationship_to_head && (
-              <span className="rounded-full bg-[#f2f2f3] px-2 py-0.5 text-[10px] font-medium text-[#53555e]">
-                {member.relationship_to_head}
-              </span>
-            )}
-
-            {member.marital_status && (
-              <span className="rounded-full bg-[#f2f2f3] px-2 py-0.5 text-[10px] font-medium text-[#53555e]">
-                {member.marital_status}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <ChevronRight size={16} className="shrink-0 text-[#92939b]" />
-      </div>
-    </article>
+      <span className="flex shrink-0 items-center gap-2">
+        <StatusBadge status={member.status} />
+        <ChevronRight
+          size={15}
+          className="text-[#B5B4AD] dark:text-[#85867D] transition group-hover:translate-x-0.5 group-hover:text-[#686960] dark:group-hover:text-[#C4C5BC]"
+        />
+      </span>
+    </button>
   );
 }
 
-function Dialog({ title, onClose, children }) {
-  return (
+function Dialog({ title, onClose, children, wide = false }) {
+  return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-[#24251F]/35 dark:bg-[#080908]/70 p-3 backdrop-blur-[2px] sm:p-5"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -212,29 +258,72 @@ function Dialog({ title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="membership-dialog-title"
-        className="my-auto w-full max-w-lg rounded-2xl border border-[#ececed] bg-white p-5 shadow-2xl sm:p-6"
+        className={`my-auto w-full ${
+          wide ? "max-w-2xl" : "max-w-lg"
+        } overflow-hidden rounded-xl border border-white/70 dark:border-transparent bg-[#FCFBF9]/95 dark:bg-[#1C1C1C]/95 shadow-[0_12px_32px_rgba(25,25,20,0.16)] backdrop-blur-xl`}
       >
-        <header className="mb-5 flex items-center justify-between gap-3">
+        <header className="flex items-center justify-between gap-3 border-b border-[#EAE9E3] dark:border-transparent px-5 py-4 sm:px-6">
           <h2
             id="membership-dialog-title"
-            className="text-[17px] font-bold text-[#131418]"
+            className="text-[16px] font-semibold tracking-[-0.3px] text-[#292A26] dark:text-[#F1F1EC]"
           >
             {title}
           </h2>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-[#ececed] p-2 text-[#53555e] hover:bg-[#f4f4f5]"
-            aria-label="Close"
-          >
+          <IconButton label="Close" onClick={onClose}>
             <X size={16} />
-          </button>
+          </IconButton>
         </header>
-
-        {children}
+        <div className="p-5 sm:p-6">{children}</div>
       </section>
-    </div>
+    </div>,
+    document.body,
+  );
+}
+
+function SideDrawer({ title, subtitle, onClose, children }) {
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[9998] flex justify-end bg-[#24251F]/30 dark:bg-[#080908]/70 backdrop-blur-[2px]"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="flex h-full w-full max-w-[600px] flex-col border-l border-white/70 dark:border-transparent bg-[#F7F6F2]/95 dark:bg-[#1C1C1C]/95 shadow-[-10px_0_30px_rgba(30,30,24,0.10)] backdrop-blur-xl"
+      >
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7E6E0] dark:border-transparent bg-white/75 dark:bg-[#242424]/75 px-5 py-5 sm:px-7">
+          <div>
+            <h2 className="text-[17px] font-semibold tracking-[-0.3px] text-[#292A26] dark:text-[#F1F1EC]">
+              {title}
+            </h2>
+            {subtitle && (
+              <p className="mt-1 text-[12px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
+                {subtitle}
+              </p>
+            )}
+          </div>
+          <IconButton label="Close panel" onClick={onClose}>
+            <X size={16} />
+          </IconButton>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+          {children}
+        </div>
+      </aside>
+    </div>,
+    document.body,
+  );
+}
+
+function MetaItem({ icon: Icon, children }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[12px] text-[#77786F] dark:text-[#A5A59D]">
+      <Icon size={14} strokeWidth={1.7} className="text-[#999990] dark:text-[#A5A59D]" />
+      {children}
+    </span>
   );
 }
 
@@ -257,6 +346,7 @@ export default function MembershipDetailsPage() {
 
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [editMembershipOpen, setEditMembershipOpen] = useState(false);
+  const [drawer, setDrawer] = useState(null);
 
   const [relationshipOpen, setRelationshipOpen] = useState(false);
   const [savingRelationship, setSavingRelationship] = useState(false);
@@ -351,6 +441,33 @@ export default function MembershipDetailsPage() {
     )
     .join(", ");
 
+  const eligibleHeads = useMemo(
+    () =>
+      allMembers.filter(
+        (member) =>
+          !member.branch_id && member.id !== membership?.head_member_id,
+      ),
+    [allMembers, membership?.head_member_id],
+  );
+
+  const membershipHeadName =
+    details?.membershipHead?.name ||
+    (membership?.head_member_id === head?.id ? head?.name : null);
+
+  function navigateBack() {
+    if (!isBranchView) {
+      navigate("/membership");
+      return;
+    }
+
+    if (location.state?.from === "membership-details") {
+      navigate(location.state.parentPath);
+      return;
+    }
+
+    navigate("/membership");
+  }
+
   function navigateToAddress() {
     const mapsLink = membership?.google_maps_link?.trim();
 
@@ -373,19 +490,6 @@ export default function MembershipDetailsPage() {
       window.alert("The Google Maps link for this membership is invalid.");
     }
   }
-
-  const eligibleHeads = useMemo(
-    () =>
-      allMembers.filter(
-        (member) =>
-          !member.branch_id && member.id !== membership?.head_member_id,
-      ),
-    [allMembers, membership?.head_member_id],
-  );
-
-  const membershipHeadName =
-    details?.membershipHead?.name ||
-    (membership?.head_member_id === head?.id ? head?.name : null);
 
   async function handleSaveRelationship(event) {
     event.preventDefault();
@@ -507,29 +611,25 @@ export default function MembershipDetailsPage() {
 
   if (isFellowshipLeader) {
     return (
-      <section className="rounded-[16px] border border-[#ececed] bg-white p-6">
-        <h1 className="text-[20px] font-extrabold text-[#131418]">
+      <section className="rounded-xl border border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#1C1C1C] p-6 shadow-none">
+        <h1 className="text-[20px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
           Membership profile unavailable
         </h1>
-        <p className="mt-2 text-[13px] leading-6 text-[#777984]">
+        <p className="mt-2 text-[13px] leading-6 text-[#777773] dark:text-[#A5A59D]">
           Fellowship Leaders do not have access to household membership
           profiles. You can view assigned members through the Members directory.
         </p>
-        <button
-          type="button"
-          onClick={() => navigate("/members")}
-          className="mt-4 rounded-xl bg-[#191a1f] px-4 py-3 text-[12px] font-semibold text-white"
-        >
+        <ActionButton primary onClick={() => navigate("/members")} className="mt-4">
           Open Members
-        </button>
+        </ActionButton>
       </section>
     );
   }
 
   if (loading && !details) {
     return (
-      <div className="flex min-h-[45vh] items-center justify-center text-sm text-[#777984]">
-        <RefreshCw className="mr-2 animate-spin" size={16} />
+      <div className="flex min-h-[45vh] items-center justify-center text-[13px] text-[#777773] dark:text-[#A5A59D]">
+        <RefreshCw className="mr-2 animate-spin" size={15} />
         Loading membership profile...
       </div>
     );
@@ -537,19 +637,16 @@ export default function MembershipDetailsPage() {
 
   if (error && !details) {
     return (
-      <div className="mx-auto max-w-3xl rounded-2xl border border-red-200 bg-white p-6">
-        <h1 className="text-lg font-bold text-[#131418]">
+      <div className="mx-auto max-w-3xl rounded-xl border border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#1C1C1C] p-6 shadow-none">
+        <h1 className="text-lg font-semibold text-[#292A26] dark:text-[#F1F1EC]">
           Could not open membership
         </h1>
-
-        <p className="mt-2 text-sm text-red-700">{error}</p>
-
+        <p className="mt-2 text-sm text-red-700 dark:text-red-300">{error}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <ActionButton onClick={() => navigate("/membership")}>
             <ArrowLeft size={15} />
             Back to memberships
           </ActionButton>
-
           <ActionButton onClick={loadDetails}>
             <RefreshCw size={15} />
             Retry
@@ -561,27 +658,33 @@ export default function MembershipDetailsPage() {
 
   if (!details || !membership) return null;
 
+  const photoUrl = getMembershipHeadPhotoUrl(membership.head_photo_path);
+  const displayName = isBranchView
+    ? selectedBranch?.branch_name || `Branch ${selectedBranch?.suffix || ""}`
+    : head?.name || "Membership profile";
+
+  const memberCount = allMembers.length;
+
   return (
-    <div className="mx-auto w-full max-w-[1500px]">
+    <div
+      className="membership-details-page relative mx-auto w-full max-w-[1500px] pb-8"
+    >
+      <style>{`
+  html[data-mode="dark"] .membership-active-status {
+    color: #86EFAC !important;
+  }
+
+  html:not([data-mode="dark"]) .membership-active-status {
+    color: #14532D !important;
+  }
+`}</style>
+
       <button
         type="button"
-        onClick={() => {
-          if (!isBranchView) {
-            navigate("/membership");
-            return;
-          }
-
-          if (location.state?.from === "membership-details") {
-            navigate(location.state.parentPath);
-            return;
-          }
-
-          navigate("/membership");
-        }}
-        className="mb-5 inline-flex items-center gap-2 text-[12px] font-semibold text-[#6b6d76] hover:text-[#131418]"
+        onClick={navigateBack}
+        className="mb-4 inline-flex items-center gap-2 rounded-lg py-1.5 pr-2 text-[12px] font-medium text-[#77786F] dark:text-[#A5A59D] transition hover:text-[#292A26] dark:hover:text-[#F1F1EC]"
       >
-        <ArrowLeft size={15} />
-
+        <ArrowLeft size={14} />
         {isBranchView && location.state?.from === "membership-details"
           ? "Back to parent membership"
           : "Back to memberships"}
@@ -590,331 +693,362 @@ export default function MembershipDetailsPage() {
       {error && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="mb-4 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-4 py-3 text-[12px] text-red-700 dark:text-red-300"
         >
           {error}
         </div>
       )}
 
       {!canManageMembership && (
-        <div className="mb-5 rounded-xl border border-[#e5e5e7] bg-[#f8f8f9] px-4 py-3">
-          <p className="text-[11.5px] leading-5 text-[#53555e]">
-            You are viewing this membership in read-only mode. Membership
-            details, member assignments, family relationships, and structure
-            cannot be changed with your current permissions.
+        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#E7E6E0] dark:border-transparent bg-white/65 dark:bg-[#242424] px-4 py-3">
+          <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#A5A49B] dark:bg-[#77786F]" />
+          <p className="text-[12px] leading-5 text-[#77786F] dark:text-[#A5A59D]">
+            Read-only view. Membership details, member assignments, family
+            relationships, and structure cannot be changed with your current
+            permissions.
           </p>
         </div>
       )}
 
-      <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="mb-2 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#ececed] bg-[#eeeeef] text-[#53555e]">
-              {getMembershipHeadPhotoUrl(membership.head_photo_path) ? (
-                <img
-                  src={getMembershipHeadPhotoUrl(membership.head_photo_path)}
-                  alt={`Head of membership: ${head?.name || "Unknown"}`}
-                  className="h-full w-full object-cover"
+      {/* Profile header */}
+      <Panel className="mb-5 overflow-hidden">
+        <div className="relative">
+          <div className="relative grid grid-cols-1 gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-8 lg:p-6">
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+              <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-[#E3E1DA] dark:border-transparent bg-[#EAE9E5] dark:bg-[#2A2A2A] sm:w-[250px] lg:w-[280px]">
+                {photoUrl ? (
+                  <img
+                    src={photoUrl}
+                    alt={`Head of membership: ${head?.name || "Unknown"}`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-[linear-gradient(135deg,#EAE9E5,#F5F4F0)] dark:bg-[#2A2A2A] text-[#929189] dark:text-[#A5A59D]">
+                    <UserRound size={42} strokeWidth={1.25} />
+                  </div>
+                )}
+                <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/[0.04]" />
+              </div>
+
+              <div className="min-w-0 flex-1 py-1">
+                <div className="mb-2.5 flex flex-wrap items-center gap-2">
+                  <StatusBadge status={membership.membership_status} />
+                  {!isBranchView && (
+                    <span className="text-[11px] font-medium text-[#77786F] dark:text-[#A5A59D]">
+                      Head of membership
+                    </span>
+                  )}
+                  {isBranchView && (
+                    <span className="text-[11px] font-medium text-[#8B7954] dark:text-[#D8C28D]">
+                      Branch membership
+                    </span>
+                  )}
+                </div>
+
+                <h1 className="break-words text-[25px] font-semibold leading-[1.15] tracking-[-0.9px] text-[#292A26] dark:text-[#F1F1EC] sm:text-[30px] lg:text-[34px]">
+                  {displayName}
+                </h1>
+
+                <div className="mt-3 inline-flex max-w-full flex-col rounded-lg border border-[var(--accent)]/20 bg-[var(--accent-light)] px-4 py-2.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77786F] dark:text-[#A5A59D]">
+                    Membership No.
+                  </span>
+                  <span className="mt-0.5 break-all text-[20px] font-bold leading-tight tracking-[-0.5px] text-[var(--accent-dark)] sm:text-[22px]">
+                    {isBranchView
+                      ? branchDisplayNumber
+                      : membership.membership_number || "Not assigned"}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E8E7E1]/80 dark:border-transparent pt-3">
+                  <MetaItem icon={Users}>
+                    {memberCount} {memberCount === 1 ? "member" : "members"}
+                  </MetaItem>
+                  {membership.year_joined && (
+                    <MetaItem icon={CalendarDays}>
+                      Joined {membership.year_joined}
+                    </MetaItem>
+                  )}
+                  {membership.area && (
+                    <MetaItem icon={MapPin}>{membership.area}</MetaItem>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-[#E8E7E1]/80 dark:border-transparent pt-4 lg:justify-end lg:border-0 lg:pt-0">
+              <IconButton
+                label="Refresh membership"
+                onClick={loadDetails}
+                disabled={loading}
+              >
+                <RefreshCw
+                  size={15}
+                  className={loading ? "animate-spin" : ""}
                 />
-              ) : (
-                <UserRound size={28} />
+              </IconButton>
+
+              {!isBranchView && (
+                <ActionButton onClick={navigateToAddress}>
+                  <MapPin size={14} />
+                  Navigate
+                </ActionButton>
+              )}
+
+              {canManageMembership && !isBranchView && (
+                <>
+                  <ActionButton onClick={() => setEditMembershipOpen(true)}>
+                    <Pencil size={13} />
+                    Edit
+                  </ActionButton>
+                  <ActionButton primary onClick={() => setAddMemberOpen(true)}>
+                    <Plus size={14} />
+                    Add member
+                  </ActionButton>
+                </>
+              )}
+
+              {canManageMembership && isBranchView && (
+                <ActionButton
+                  primary
+                  onClick={() => {
+                    setConversionError("");
+                    setConversionReason("");
+                    setConvertBranchOpen(true);
+                  }}
+                >
+                  <GitBranch size={14} />
+                  Convert branch
+                </ActionButton>
               )}
             </div>
-
-            <div className="flex flex-col gap-0">
-              <h1 className="text-[27px] font-extrabold leading-tight tracking-[-0.8px] text-[#131418] sm:text-[34px]">
-                {isBranchView
-                  ? selectedBranch?.branch_name ||
-                    `Branch ${selectedBranch?.suffix || ""}`
-                  : head?.name || "Membership profile"}
-              </h1>
-
-              <p className="mt-0 text-[13px] leading-tight text-[#777984]">
-                {isBranchView ? "Branch number: " : "Membership number: "}
-
-                <span className="font-semibold text-[#131418]">
-                  {isBranchView
-                    ? branchDisplayNumber
-                    : membership.membership_number || "Not assigned"}
-                </span>
-              </p>
-            </div>
-
-            <StatusBadge status={membership.membership_status} />
           </div>
         </div>
+      </Panel>
 
-        <div className="flex flex-wrap gap-2">
-          <ActionButton onClick={loadDetails} disabled={loading}>
-            <RefreshCw size={15} />
-            {loading ? "Refreshing..." : "Refresh"}
-          </ActionButton>
-
-          {!isBranchView && (
-            <ActionButton primary onClick={navigateToAddress}>
-              <MapPin size={15} />
-              Navigate
-            </ActionButton>
-          )}
-
-          {canManageMembership && !isBranchView && (
-            <ActionButton onClick={() => setCreateBranchOpen(true)}>
-              <GitBranch size={14} />
-              Branch
-            </ActionButton>
-          )}
-
-          {canManageMembership && isBranchView && (
-            <ActionButton
-              primary
-              onClick={() => {
-                setConversionError("");
-                setConversionReason("");
-                setConvertBranchOpen(true);
-              }}
-            >
-              <GitBranch size={14} />
-              Convert to independent membership
-            </ActionButton>
-          )}
-        </div>
-      </header>
-
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.85fr)]">
-        <div className="min-w-0">
-          <Panel
-            title={isBranchView ? "Parent membership" : "Membership details"}
+      {/* Main content */}
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(390px,0.95fr)]">
+        {/* Membership information */}
+        <Panel className="p-5 sm:p-6">
+          <SectionHeading
+            title={isBranchView ? "Parent membership details" : "Membership details"}
             subtitle={
               isBranchView
-                ? "The branch remains linked to its parent membership."
-                : "Household information and contact details"
+                ? "Contact and address information for the parent membership."
+                : "Household address and contact information."
             }
             action={
-              canManageMembership &&
-              !isBranchView && (
+              canManageMembership && !isBranchView ? (
                 <button
                   type="button"
                   onClick={() => setEditMembershipOpen(true)}
-                  className="rounded-lg border border-[#e5e5e7] p-2 text-[#53555e] hover:bg-[#f7f7f8]"
-                  aria-label="Edit membership"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-[var(--accent-dark)] transition hover:bg-[var(--accent-light)]"
                 >
-                  <div className="flex gap-4 px-2">
-                    <p className="text-md">Edit</p>
-                    <Pencil size={15} className="mt-[2px]" />
-                  </div>
+                  <Pencil size={12} />
+                  Edit
                 </button>
-              )
+              ) : null
             }
-          >
-            <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
-              <DetailField
-                label={
-                  isBranchView
-                    ? "Parent membership number"
-                    : "Membership number"
-                }
-                value={membership.membership_number}
-              />
+          />
 
-              {isBranchView && (
-                <DetailField
-                  label="Branch number"
-                  value={branchDisplayNumber}
-                />
-              )}
-
-              <DetailField
-                label="Permanent membership ID"
-                value={membership.membership_id}
-              />
-
-              <DetailField
-                label={
-                  isBranchView
-                    ? "Person assigned to branch"
-                    : "Head of membership"
-                }
-                value={
-                  isBranchView
-                    ? selectedBranch?.member?.name || head?.name
-                    : membershipHeadName
-                }
-              />
-
-              <DetailField label="Year joined" value={membership.year_joined} />
-              <DetailField label="Address" value={address} />
-
-              <DetailField
-                label="Primary phone"
-                value={membership.primary_phone_number}
-              />
-
-              <DetailField
-                label="Alternate phone"
-                value={membership.alternate_phone_number}
-              />
-
-              <DetailField label="Household email" value={membership.email} />
-            </div>
-
+          <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2">
+            <DetailItem
+              icon={MapPin}
+              label="Address"
+              value={address}
+              onClick={membership.google_maps_link ? navigateToAddress : null}
+            />
+            <DetailItem
+              icon={Phone}
+              label="Primary phone"
+              value={membership.primary_phone_number}
+            />
+            <DetailItem
+              icon={Phone}
+              label="Alternate phone"
+              value={membership.alternate_phone_number}
+            />
+            <DetailItem
+              icon={Mail}
+              label="Email address"
+              value={membership.email}
+            />
+            <DetailItem
+              icon={CalendarDays}
+              label="Year joined"
+              value={membership.year_joined}
+            />
             {isBranchView && (
-              <div className="mt-5">
-                <ActionButton
-                  onClick={() => navigate(`/memberships/${membershipRowId}`)}
-                >
-                  <ArrowLeft size={14} />
-                  Return to parent membership
-                </ActionButton>
-              </div>
+              <DetailItem
+                icon={GitBranch}
+                label="Branch number"
+                value={branchDisplayNumber}
+              />
             )}
-          </Panel>
-        </div>
+            <DetailItem
+              icon={UserRound}
+              label={isBranchView ? "Person assigned to branch" : "Head of membership"}
+              value={
+                isBranchView
+                  ? selectedBranch?.member?.name || head?.name
+                  : membershipHeadName
+              }
+            />
+          </div>
 
-        <div className="min-w-0">
-          <Panel
+          {isBranchView && (
+            <div className="mt-4 border-t border-[#EFEEE9] dark:border-transparent pt-4">
+              <ActionButton
+                onClick={() => navigate(`/memberships/${membershipRowId}`)}
+              >
+                <ArrowLeft size={14} />
+                Return to parent membership
+              </ActionButton>
+            </div>
+          )}
+        </Panel>
+
+        {/* Household members */}
+        <Panel className="p-5 sm:p-6">
+          <SectionHeading
             title={
               isBranchView
-                ? `Branch assignment (${allMembers.length})`
-                : `Members (${allMembers.length})`
+                ? `Branch assignment (${memberCount})`
+                : `Members (${memberCount})`
             }
             subtitle={
               isBranchView
                 ? "The person currently assigned to this branch."
-                : "Select a member to view their full details."
+                : "Select a person to view their full member profile."
             }
             action={
-              canManageMembership &&
-              !isBranchView && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHeadChangeError("");
-                      setChangeHeadOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5e5e7] bg-white px-3 py-2 text-[11px] font-semibold text-[#53555e] transition hover:bg-[#f7f7f8]"
-                  >
-                    <UserCog size={13} />
-                    Change head
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setAddMemberOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#191a1f] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-black"
-                  >
-                    <Plus size={13} />
-                    Add member
-                  </button>
-                </div>
-              )
+              canManageMembership && !isBranchView ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHeadChangeError("");
+                    setChangeHeadOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-[#696A62] dark:text-[#C4C5BC] transition hover:bg-[#F3F2EE] dark:hover:bg-[#2A2A2A]"
+                >
+                  <UserCog size={13} />
+                  Change head
+                </button>
+              ) : null
             }
-          >
-            {allMembers.length === 0 ? (
-              <p className="text-[12px] text-[#92939b]">
+          />
+
+          {memberCount === 0 ? (
+            <div className="py-8 text-center">
+              <Users size={23} className="mx-auto mb-2 text-[#B5B4AD] dark:text-[#85867D]" />
+              <p className="text-[12px] text-[#85857E] dark:text-[#A5A59D]">
                 {isBranchView
                   ? "No members are assigned to this branch."
                   : "No member assignments were found."}
               </p>
-            ) : (
-              <div className="grid grid-cols-1 gap-2">
-                {allMembers.map((member) => (
-                  <PersonCard
-                    key={member.id}
-                    member={member}
-                    membershipRowId={membershipRowId}
-                  />
-                ))}
-              </div>
-            )}
-          </Panel>
-        </div>
-      </div>
+              {canManageMembership && !isBranchView && (
+                <ActionButton
+                  primary
+                  onClick={() => setAddMemberOpen(true)}
+                  className="mt-4"
+                >
+                  <Plus size={14} />
+                  Add first member
+                </ActionButton>
+              )}
+            </div>
+          ) : (
+            <div className="divide-y divide-[#EFEEE9] dark:divide-transparent">
+              {allMembers.map((member) => (
+                <PersonRow
+                  key={member.id}
+                  member={member}
+                  membershipRowId={membershipRowId}
+                />
+              ))}
+            </div>
+          )}
 
-      {!isBranchView && (
-        <MembershipStructure
-          membership={membership}
-          membershipRowId={membershipRowId}
-          head={details?.membershipHead || head}
-          mainMembers={mainMembers}
-          branches={branches}
-        />
-      )}
-
-      <Panel
-        title="Family relationships"
-        subtitle="Person-to-person relationships. These are independent of membership and branch assignments."
-        action={
-          canManageMembership && (
+          {memberCount > 0 && canManageMembership && !isBranchView && (
             <button
               type="button"
-              onClick={() => {
-                setRelationshipError("");
-                setRelationshipForm({
-                  member_id: "",
-                  related_member_id: "",
-                  relationship_type: "Spouse",
-                  date_of_marriage: "",
-                  notes: "",
-                });
-                setRelationshipOpen(true);
-              }}
-              className="rounded-lg border border-[#e5e5e7] bg-white px-3 py-2 text-[11px] font-semibold text-[#53555e] hover:bg-[#f7f7f8]"
+              onClick={() => setAddMemberOpen(true)}
+              className="mt-3 inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-[var(--accent-dark)] transition hover:bg-[var(--accent-light)]"
             >
-              Add relationship
+              <Plus size={14} />
+              Add another member
             </button>
-          )
-        }
-      >
-        {displayedRelationships.length === 0 ? (
-          <p className="text-[12px] text-[#92939b]">
-            No family relationships are recorded for the people shown here.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {displayedRelationships.map((relationship) => (
-              <div
-                key={relationship.id}
-                className="flex flex-col gap-2 rounded-xl border border-[#ececed] bg-white px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0">
-                  <p className="break-words text-[12px] font-semibold text-[#25262c]">
-                    {relationship.member_name}
-                    <span className="mx-2 text-[#92939b]">↔</span>
-                    {relationship.related_member_name}
-                  </p>
+          )}
+        </Panel>
+      </div>
 
-                  <p className="mt-1 text-[11px] text-[#777984]">
-                    {relationship.relationship_type || "Relationship"}
-                    {relationship.date_of_marriage
-                      ? ` · Married ${formatDate(relationship.date_of_marriage)}`
-                      : ""}
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 flex-wrap gap-1.5">
-                  {relationship.member_person_id && (
-                    <span className="rounded-full bg-[#f3f3f4] px-2 py-1 font-mono text-[10px] text-[#777984]">
-                      {relationship.member_person_id}
-                    </span>
-                  )}
-
-                  {relationship.related_member_person_id && (
-                    <span className="rounded-full bg-[#f3f3f4] px-2 py-1 font-mono text-[10px] text-[#777984]">
-                      {relationship.related_member_person_id}
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Panel>
-
+      {/* Secondary actions */}
       {!isBranchView && (
-        <MembershipHistory membershipRowId={membershipRowId} />
+        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-[#E7E6E0] dark:border-transparent bg-white/65 dark:bg-[#242424] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F0EFEB] dark:bg-[#2A2A2A] text-[#77786F] dark:text-[#A5A59D]">
+              <Clock3 size={15} />
+            </span>
+            <div>
+              <p className="text-[12px] font-semibold text-[#44453F] dark:text-[#E1E1DA]">
+                Membership records
+              </p>
+              <p className="text-[11px] text-[#929189] dark:text-[#A5A59D]">
+                Additional information and activity
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setDrawer("relationships")}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 text-[11px] font-medium text-[#65665E] dark:text-[#C4C5BC] transition hover:bg-[#F1F0EC] dark:hover:bg-[#2A2A2A] hover:text-[#292A26] dark:hover:text-[#F1F1EC]"
+            >
+              <Network size={13} />
+              Relationships
+              {displayedRelationships.length > 0 && (
+                <span className="ml-0.5 text-[10px] text-[#929189] dark:text-[#A5A59D]">
+                  {displayedRelationships.length}
+                </span>
+              )}
+            </button>
+            <span className="hidden h-4 w-px bg-[#E6E5DF] dark:bg-[#3A3B35] sm:block" />
+            <button
+              type="button"
+              onClick={() => setDrawer("structure")}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 text-[11px] font-medium text-[#65665E] dark:text-[#C4C5BC] transition hover:bg-[#F1F0EC] dark:hover:bg-[#2A2A2A] hover:text-[#292A26] dark:hover:text-[#F1F1EC]"
+            >
+              <GitBranch size={13} />
+              Structure
+            </button>
+            <span className="hidden h-4 w-px bg-[#E6E5DF] dark:bg-[#3A3B35] sm:block" />
+            <button
+              type="button"
+              onClick={() => setDrawer("history")}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 text-[11px] font-medium text-[#65665E] dark:text-[#C4C5BC] transition hover:bg-[#F1F0EC] dark:hover:bg-[#2A2A2A] hover:text-[#292A26] dark:hover:text-[#F1F1EC]"
+            >
+              <History size={13} />
+              History
+            </button>
+            {canManageMembership && (
+              <>
+                <span className="hidden h-4 w-px bg-[#E6E5DF] dark:bg-[#3A3B35] sm:block" />
+                <button
+                  type="button"
+                  onClick={() => setCreateBranchOpen(true)}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 text-[11px] font-medium text-[var(--accent-dark)] transition hover:bg-[var(--accent-light)]"
+                >
+                  <Plus size={13} />
+                  Create branch
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       )}
 
+      {/* Add member */}
       {addMemberOpen && canManageMembership && !isBranchView && (
         <AddMemberModal
           membership={membership}
@@ -930,6 +1064,7 @@ export default function MembershipDetailsPage() {
         />
       )}
 
+      {/* Edit membership */}
       {editMembershipOpen && canManageMembership && !isBranchView && (
         <EditMembershipModal
           membership={membership}
@@ -941,6 +1076,7 @@ export default function MembershipDetailsPage() {
         />
       )}
 
+      {/* Create branch */}
       {createBranchOpen && canManageMembership && !isBranchView && (
         <CreateBranchFromMemberModal
           membership={membership}
@@ -954,6 +1090,103 @@ export default function MembershipDetailsPage() {
         />
       )}
 
+      {/* Relationships drawer */}
+      {drawer === "relationships" && !isBranchView && (
+        <SideDrawer
+          title="Family relationships"
+          subtitle="Relationships between people, independent of membership and branch assignments."
+          onClose={() => setDrawer(null)}
+        >
+          {canManageMembership && (
+            <div className="mb-4 flex justify-end">
+              <ActionButton
+                primary
+                onClick={() => {
+                  setRelationshipError("");
+                  setRelationshipForm({
+                    member_id: "",
+                    related_member_id: "",
+                    relationship_type: "Spouse",
+                    date_of_marriage: "",
+                    notes: "",
+                  });
+                  setRelationshipOpen(true);
+                }}
+              >
+                <Plus size={14} />
+                Add relationship
+              </ActionButton>
+            </div>
+          )}
+
+          {displayedRelationships.length === 0 ? (
+            <div className="rounded-xl border border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#1C1C1C] px-5 py-10 text-center">
+              <Network size={24} className="mx-auto mb-3 text-[#A8A79F] dark:text-[#898A81]" />
+              <p className="text-[13px] font-semibold text-[#45463F] dark:text-[#E1E1DA]">
+                No relationships recorded
+              </p>
+              <p className="mt-1 text-[12px] text-[#92928B] dark:text-[#A5A59D]">
+                Family relationships will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {displayedRelationships.map((relationship) => (
+                <article
+                  key={relationship.id}
+                  className="rounded-xl border border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#1C1C1C] p-4"
+                >
+                  <p className="break-words text-[13px] font-semibold text-[#30312D] dark:text-[#E8E8E1]">
+                    {relationship.member_name}
+                    <span className="mx-2 text-[#AAA99F] dark:text-[#898A81]">↔</span>
+                    {relationship.related_member_name}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-[var(--accent-light)] px-2 py-1 text-[10px] font-semibold text-[var(--accent-dark)]">
+                      {relationship.relationship_type || "Relationship"}
+                    </span>
+                    {relationship.date_of_marriage && (
+                      <span className="text-[11px] text-[#85857E] dark:text-[#A5A59D]">
+                        Married {formatDate(relationship.date_of_marriage)}
+                      </span>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </SideDrawer>
+      )}
+
+      {/* Structure drawer */}
+      {drawer === "structure" && !isBranchView && (
+        <SideDrawer
+          title="Membership structure"
+          subtitle="Main household members and linked branches."
+          onClose={() => setDrawer(null)}
+        >
+          <MembershipStructure
+            membership={membership}
+            membershipRowId={membershipRowId}
+            head={details?.membershipHead || head}
+            mainMembers={mainMembers}
+            branches={branches}
+          />
+        </SideDrawer>
+      )}
+
+      {/* History drawer */}
+      {drawer === "history" && !isBranchView && (
+        <SideDrawer
+          title="Membership history"
+          subtitle="Recorded events and changes for this membership."
+          onClose={() => setDrawer(null)}
+        >
+          <MembershipHistory membershipRowId={membershipRowId} />
+        </SideDrawer>
+      )}
+
+      {/* Change head */}
       {changeHeadOpen && canManageMembership && !isBranchView && (
         <Dialog
           title="Change head of membership"
@@ -962,57 +1195,55 @@ export default function MembershipDetailsPage() {
           }}
         >
           <form onSubmit={handleChangeHead} className="space-y-4">
-            <label className="block text-[12px] font-semibold text-[#53555e]">
+            <label className="block text-[12px] font-semibold text-[#53564F] dark:text-[#D0D0C8]">
               New head of membership *
               <select
                 required
                 value={newHeadId}
                 onChange={(event) => setNewHeadId(event.target.value)}
-                className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2.5 text-[13px]"
+                className={inputClass}
               >
                 <option value="">Select a main-household member</option>
-
                 {eligibleHeads.map((member) => (
                   <option key={member.id} value={member.id}>
-                    {member.name} · {member.person_id}
+                    {member.name}
                   </option>
                 ))}
               </select>
             </label>
 
-            <label className="block text-[12px] font-semibold text-[#53555e]">
+            <label className="block text-[12px] font-semibold text-[#53564F] dark:text-[#D0D0C8]">
               Reason (optional)
               <textarea
                 rows={3}
                 value={headReason}
                 onChange={(event) => setHeadReason(event.target.value)}
-                className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] px-3 py-2.5 text-[13px]"
+                className={inputClass}
               />
             </label>
 
-            <p className="rounded-lg border border-[#e5e5e7] bg-[#f8f8f9] p-3 text-[11px] leading-5 text-[#777984]">
-              Changing the membership head updates the household structure only.
-              It does not change spouse, parent, child, or other family
+            <p className="rounded-xl border border-[#EAE9E3] dark:border-transparent bg-[#F5F4F0] dark:bg-[#2A2A2A] p-3 text-[11px] leading-5 text-[#777773] dark:text-[#A5A59D]">
+              Changing the membership head updates the household structure
+              only. It does not change spouse, parent, child, or other family
               relationships.
             </p>
 
             {headChangeError && (
               <p
                 role="alert"
-                className="rounded-lg bg-red-50 p-3 text-[12px] text-red-700"
+                className="rounded-lg bg-red-50 dark:bg-red-950/30 p-3 text-[12px] text-red-700 dark:text-red-300"
               >
                 {headChangeError}
               </p>
             )}
 
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2 border-t border-[#ECEBE5] dark:border-transparent pt-4">
               <ActionButton
                 onClick={() => setChangeHeadOpen(false)}
                 disabled={savingHeadChange}
               >
                 Cancel
               </ActionButton>
-
               <ActionButton type="submit" primary disabled={savingHeadChange}>
                 {savingHeadChange ? "Saving..." : "Confirm change"}
               </ActionButton>
@@ -1021,15 +1252,16 @@ export default function MembershipDetailsPage() {
         </Dialog>
       )}
 
+      {/* Add relationship */}
       {relationshipOpen && canManageMembership && (
         <Dialog
-          title="Add relationship"
+          title="Add family relationship"
           onClose={() => {
             if (!savingRelationship) setRelationshipOpen(false);
           }}
         >
           <form onSubmit={handleSaveRelationship} className="space-y-4">
-            <label className="block text-[12px] font-semibold text-[#53555e]">
+            <label className="block text-[12px] font-semibold text-[#53564F] dark:text-[#D0D0C8]">
               First member *
               <select
                 required
@@ -1040,19 +1272,18 @@ export default function MembershipDetailsPage() {
                     member_id: event.target.value,
                   }))
                 }
-                className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2.5 text-[13px]"
+                className={inputClass}
               >
                 <option value="">Select member</option>
-
                 {people.map((member) => (
                   <option key={member.id} value={member.id}>
-                    {member.name} · {member.person_id}
+                    {member.name}
                   </option>
                 ))}
               </select>
             </label>
 
-            <label className="block text-[12px] font-semibold text-[#53555e]">
+            <label className="block text-[12px] font-semibold text-[#53564F] dark:text-[#D0D0C8]">
               Related member *
               <select
                 required
@@ -1063,22 +1294,18 @@ export default function MembershipDetailsPage() {
                     related_member_id: event.target.value,
                   }))
                 }
-                className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2.5 text-[13px]"
+                className={inputClass}
               >
                 <option value="">Select member</option>
-
                 {people.map((member) => (
                   <option key={member.id} value={member.id}>
-                    {member.name} · {member.person_id || "No Person ID"}
-                    {member.membership_number
-                      ? ` · Membership ${member.display_membership_number || member.membership_number}`
-                      : ""}
+                    {member.name}
                   </option>
                 ))}
               </select>
             </label>
 
-            <label className="block text-[12px] font-semibold text-[#53555e]">
+            <label className="block text-[12px] font-semibold text-[#53564F] dark:text-[#D0D0C8]">
               Relationship
               <select
                 value={relationshipForm.relationship_type}
@@ -1092,25 +1319,20 @@ export default function MembershipDetailsPage() {
                         : "",
                   }))
                 }
-                className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2.5 text-[13px]"
+                className={inputClass}
               >
-                {[
-                  "Spouse",
-                  "Parent",
-                  "Child",
-                  "Sibling",
-                  "Guardian",
-                  "Other",
-                ].map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
+                {["Spouse", "Parent", "Child", "Sibling", "Guardian", "Other"].map(
+                  (value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ),
+                )}
               </select>
             </label>
 
             {relationshipForm.relationship_type === "Spouse" && (
-              <label className="block text-[12px] font-semibold text-[#53555e]">
+              <label className="block text-[12px] font-semibold text-[#53564F] dark:text-[#D0D0C8]">
                 Wedding date *
                 <input
                   required
@@ -1122,12 +1344,12 @@ export default function MembershipDetailsPage() {
                       date_of_marriage: event.target.value,
                     }))
                   }
-                  className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2.5 text-[13px]"
+                  className={inputClass}
                 />
               </label>
             )}
 
-            <label className="block text-[12px] font-semibold text-[#53555e]">
+            <label className="block text-[12px] font-semibold text-[#53564F] dark:text-[#D0D0C8]">
               Notes (optional)
               <textarea
                 rows={3}
@@ -1138,32 +1360,27 @@ export default function MembershipDetailsPage() {
                     notes: event.target.value,
                   }))
                 }
-                className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] px-3 py-2.5 text-[13px]"
+                className={inputClass}
               />
             </label>
 
             {relationshipError && (
               <p
                 role="alert"
-                className="rounded-lg bg-red-50 p-3 text-[12px] text-red-700"
+                className="rounded-lg bg-red-50 dark:bg-red-950/30 p-3 text-[12px] text-red-700 dark:text-red-300"
               >
                 {relationshipError}
               </p>
             )}
 
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2 border-t border-[#ECEBE5] dark:border-transparent pt-4">
               <ActionButton
                 onClick={() => setRelationshipOpen(false)}
                 disabled={savingRelationship}
               >
                 Cancel
               </ActionButton>
-
-              <ActionButton
-                type="submit"
-                primary
-                disabled={savingRelationship}
-              >
+              <ActionButton type="submit" primary disabled={savingRelationship}>
                 {savingRelationship ? "Saving..." : "Save relationship"}
               </ActionButton>
             </div>
@@ -1171,6 +1388,7 @@ export default function MembershipDetailsPage() {
         </Dialog>
       )}
 
+      {/* Convert branch */}
       {convertBranchOpen &&
         canManageMembership &&
         isBranchView &&
@@ -1180,41 +1398,31 @@ export default function MembershipDetailsPage() {
             onClose={() => {
               if (!convertingBranch) setConvertBranchOpen(false);
             }}
+            wide
           >
             <form onSubmit={handleConvertBranch} className="space-y-4">
-              <div className="rounded-xl border border-[#ececed] bg-[#fafafa] p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#92939b]">
+              <div className="rounded-xl border border-[#E7E6E0] dark:border-transparent bg-[#F7F6F2] dark:bg-[#242424] p-4">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#929189] dark:text-[#A5A59D]">
                   Branch being converted
                 </p>
-
-                <p className="mt-1 text-[15px] font-bold text-[#131418]">
+                <p className="mt-1 text-[16px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
                   {selectedBranch.branch_name ||
                     `Branch ${selectedBranch.suffix}`}
                 </p>
-
-                <p className="mt-1 text-[12px] text-[#777984]">
+                <p className="mt-1 text-[12px] text-[#777773] dark:text-[#A5A59D]">
                   Membership number: {branchDisplayNumber}
                 </p>
-
-                <p className="mt-2 text-[12px] text-[#53555e]">
+                <p className="mt-2 text-[12px] text-[#53564F] dark:text-[#D0D0C8]">
                   Person:{" "}
                   {selectedBranch.member?.name || head?.name || "Not recorded"}
                 </p>
-
-                <p className="mt-1 text-[11px] text-[#777984]">
-                  Person ID:{" "}
-                  {selectedBranch.member?.person_id ||
-                    head?.person_id ||
-                    "Not recorded"}
-                </p>
               </div>
 
-              <div className="rounded-xl border border-[#dce8df] bg-[#f5faf6] p-4">
-                <p className="text-[12px] font-bold text-[#245b37]">
+              <div className="rounded-xl border border-[#DDE7DE] dark:border-[#355341] bg-[#F3F7F2] dark:bg-[#1B3024] p-4">
+                <p className="text-[12px] font-semibold text-[#376447] dark:text-[#A7D6B5]">
                   What this conversion does
                 </p>
-
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-[11.5px] leading-5 text-[#41634b]">
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-[11.5px] leading-5 text-[#55735E] dark:text-[#B4D1BC]">
                   <li>Creates a new independent membership.</li>
                   <li>Retains the existing permanent Person ID.</li>
                   <li>Uses the existing person as the new membership head.</li>
@@ -1226,43 +1434,36 @@ export default function MembershipDetailsPage() {
                 </ul>
               </div>
 
-              <label className="block text-[12px] font-semibold text-[#53555e]">
+              <label className="block text-[12px] font-semibold text-[#53564F] dark:text-[#D0D0C8]">
                 Reason for conversion (optional)
                 <textarea
                   rows={3}
                   maxLength={1000}
                   value={conversionReason}
-                  onChange={(event) =>
-                    setConversionReason(event.target.value)
-                  }
+                  onChange={(event) => setConversionReason(event.target.value)}
                   disabled={convertingBranch}
                   placeholder="Enter the reason for creating an independent membership."
-                  className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#9b9da5]"
+                  className={inputClass}
                 />
               </label>
 
               {conversionError && (
                 <p
                   role="alert"
-                  className="rounded-lg border border-red-200 bg-red-50 p-3 text-[12px] leading-5 text-red-700"
+                  className="rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 p-3 text-[12px] text-red-700 dark:text-red-300"
                 >
                   {conversionError}
                 </p>
               )}
 
-              <div className="flex flex-col-reverse gap-2 border-t border-[#ececed] pt-4 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-2 border-t border-[#E7E6E0] dark:border-transparent pt-4 sm:flex-row sm:justify-end">
                 <ActionButton
                   onClick={() => setConvertBranchOpen(false)}
                   disabled={convertingBranch}
                 >
                   Cancel
                 </ActionButton>
-
-                <ActionButton
-                  type="submit"
-                  primary
-                  disabled={convertingBranch}
-                >
+                <ActionButton type="submit" primary disabled={convertingBranch}>
                   {convertingBranch ? "Converting..." : "Confirm conversion"}
                 </ActionButton>
               </div>

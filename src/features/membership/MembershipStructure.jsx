@@ -1,34 +1,85 @@
 
 import { useNavigate } from "react-router-dom";
-import { GitBranch, Users, ChevronRight } from "lucide-react";
+import { GitBranch, Users, ChevronRight, Crown, UserRound } from "lucide-react";
+import { createPortal } from "react-dom";
 
-function PersonRow({ member, isHead = false }) {
-  if (!member) return null;
+function initials(name) {
+  return (name || "?")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
+function MemberNode({
+  member,
+  membershipRowId,
+  isHead = false,
+}) {
+  const navigate = useNavigate();
+
+  if (!member?.id) return null;
+
+  function openMember() {
+    navigate(`/members/${member.id}`, {
+      state: {
+        returnTo: `/memberships/${membershipRowId}`,
+      },
+    });
+  }
 
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#ececed] bg-white px-3 py-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eeeeef] text-[12px] font-bold text-[#53555e]">
-        {(member.name || "?").trim().charAt(0).toUpperCase()}
-      </div>
+    <button
+      type="button"
+      onClick={openMember}
+      title={`View ${member.name || "member"} details`}
+      className={`group relative z-[1] flex min-w-[190px] max-w-[240px] items-center gap-3 rounded-[15px] border px-3.5 py-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-[0_5px_14px_rgba(35,35,28,0.08)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25 ${
+        isHead
+          ? "border-[var(--accent-border)] bg-[linear-gradient(135deg,var(--accent-light),#fff_72%)]"
+          : "border-[#E7E6E0] bg-white hover:bg-[#FCFBF9]"
+      }`}
+    >
+      <span
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+          isHead
+            ? "bg-[var(--accent)] text-white"
+            : "bg-[#EEEDE8] text-[#66675F]"
+        }`}
+      >
+        {initials(member.name)}
+      </span>
 
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="break-words text-[12px] font-semibold text-[#25262c]">
-            {member.name || "Unnamed person"}
-          </p>
-
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
           {isHead && (
-            <span className="rounded-full bg-[#e9edfd] px-2 py-0.5 text-[9px] font-semibold text-[#3457d5]">
-              Membership head
-            </span>
+            <Crown
+              size={12}
+              className="shrink-0 text-[var(--accent-dark)]"
+            />
           )}
-        </div>
+          <span className="block truncate text-[12px] font-semibold text-[#292A26]">
+            {member.name || "Unnamed person"}
+          </span>
+        </span>
 
-        <p className="mt-0.5 font-mono text-[10px] text-[#92939b]">
+        <span className="mt-0.5 block truncate font-mono text-[9.5px] text-[#929189]">
           {member.person_id || "Person ID not assigned"}
-        </p>
-      </div>
-    </div>
+        </span>
+
+        {isHead && (
+          <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-dark)]">
+            Membership head
+          </span>
+        )}
+      </span>
+
+      <ChevronRight
+        size={13}
+        className="shrink-0 text-[#B5B4AD] opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+      />
+    </button>
   );
 }
 
@@ -43,181 +94,191 @@ export default function MembershipStructure({
 
   const mainPeople = [...mainMembers]
     .filter((member) => member.id !== head?.id)
-    .sort((a, b) =>
-      (a.name || "").localeCompare(b.name || ""),
-    );
+    .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 
   const activeBranches = branches.filter(
-    (branch) => branch.branch_status === "Active",
+    (branch) => branch.branch_status === "Active"
   );
 
   function openBranch(branch) {
     if (!branch?.id || !membershipRowId) return;
 
-    navigate(
-      `/memberships/${membershipRowId}?branchId=${branch.id}`,
-      {
-        state: {
-          from: "membership-details",
-          parentPath: `/memberships/${membershipRowId}`,
-        },
+    navigate(`/memberships/${membershipRowId}?branchId=${branch.id}`, {
+      state: {
+        from: "membership-details",
+        parentPath: `/memberships/${membershipRowId}`,
       },
-    );
+    });
   }
 
   return (
-    <section className="mt-5 overflow-hidden rounded-[18px] border border-[#ececed] bg-white shadow-[0_1px_2px_rgba(15,15,20,0.03)]">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0f0f1] px-5 py-4">
-        <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f1f2f5] text-[#53555e]">
+    <section className="overflow-hidden rounded-[18px] border border-[#E7E6E0] bg-white shadow-[0_2px_10px_rgba(35,35,28,0.045)]">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEAE4] bg-[linear-gradient(110deg,#F7F6F2_0%,#fff_75%)] px-5 py-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent-dark)]">
             <GitBranch size={17} />
           </span>
 
           <div>
-            <h2 className="text-[14px] font-bold text-[#131418]">
+            <h2 className="text-[14px] font-semibold tracking-[-0.2px] text-[#292A26]">
               Membership structure
             </h2>
-
-            <p className="mt-1 text-[11.5px] text-[#92939b]">
-              Main membership and its current branch assignments.
+            <p className="mt-0.5 text-[11px] text-[#85857E]">
+              How the household and its branches are connected
             </p>
           </div>
         </div>
 
-        <span className="rounded-full bg-[#f3f3f4] px-3 py-1.5 text-[10.5px] font-semibold text-[#53555e]">
-          {1 + activeBranches.length} structural record
-          {activeBranches.length === 0 ? "" : "s"}
+        <span className="rounded-lg border border-[#E7E6E0] bg-white px-3 py-1.5 text-[10px] font-medium text-[#77786F]">
+          {1 + activeBranches.length} membership record
+          {activeBranches.length === 0 ? "" : "s"} ·{" "}
+          {(mainMembers.length || (head ? 1 : 0)) + activeBranches.length} people
         </span>
       </header>
 
-      <div className="space-y-4 p-4 sm:p-5">
-        <div className="rounded-xl border border-[#dfe5fa] bg-[#f8f9ff] p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#777984]">
-                Main membership
-              </p>
+      <div className="p-4 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center gap-4 text-[10px] text-[#85857E]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+            Membership head
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full border border-[#D8D6CE] bg-white" />
+            Household member
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#EEEDE8]" />
+            Branch record
+          </span>
+        </div>
 
-              <p className="mt-1 text-[17px] font-extrabold text-[#191a1f]">
-                {membership?.membership_number || "Number not assigned"}
-              </p>
+        <div className="overflow-x-auto pb-3">
+          <div className="min-w-[560px]">
+            <div className="flex justify-center">
+              <MemberNode
+                member={head}
+                membershipRowId={membershipRowId}
+                isHead
+              />
             </div>
 
-            <span className="rounded-full bg-[#e9edfd] px-2.5 py-1 text-[10px] font-semibold text-[#3457d5]">
-              Main household
-            </span>
-          </div>
+            {(mainPeople.length > 0 || activeBranches.length > 0) && (
+              <>
+                <div className="mx-auto h-7 w-px bg-[#DAD8D0]" />
 
-          {head ? (
-            <PersonRow member={head} isHead />
-          ) : (
-            <p className="rounded-lg border border-dashed border-[#d9dce6] bg-white p-3 text-[12px] text-[#92939b]">
-              No membership head is assigned.
-            </p>
-          )}
+                <div className="relative grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-5 gap-y-7 border-t border-[#DAD8D0] px-2 pt-6">
+                  {mainPeople.map((member) => (
+                    <div
+                      key={member.id}
+                      className="relative flex justify-center"
+                    >
+                      <span className="absolute -top-6 left-1/2 h-6 w-px -translate-x-1/2 bg-[#DAD8D0]" />
 
-          {mainPeople.length > 0 && (
-            <div className="mt-2 space-y-2">
-              {mainPeople.map((member) => (
-                <PersonRow key={member.id} member={member} />
-              ))}
-            </div>
-          )}
+                      <MemberNode
+                        member={member}
+                        membershipRowId={membershipRowId}
+                      />
+                    </div>
+                  ))}
 
-          <div className="mt-3 flex items-center gap-2 text-[10.5px] text-[#777984]">
-            <Users size={13} />
-            {mainMembers.length || (head ? 1 : 0)} person
-            {(mainMembers.length || (head ? 1 : 0)) === 1 ? "" : "s"}
-            currently assigned to the main membership
+                  {activeBranches.map((branch) => {
+                    const branchPerson =
+                      branch.member ||
+                      branch.person ||
+                      branch.members?.[0] ||
+                      null;
+
+                    const displayNumber =
+                      branch.display_number ||
+                      `${membership?.membership_number || ""}${branch.suffix || ""}`;
+
+                    const count =
+                      branch.member_count ?? (branchPerson ? 1 : 0);
+
+                    return (
+                      <div
+                        key={branch.id}
+                        className="relative flex flex-col items-center"
+                      >
+                        <span className="absolute -top-6 left-1/2 h-6 w-px -translate-x-1/2 bg-[#DAD8D0]" />
+
+                        <button
+                          type="button"
+                          onClick={() => openBranch(branch)}
+                          className="group flex w-full max-w-[260px] items-center gap-3 rounded-[15px] border border-[#DCDAD2] bg-[#F5F4F0] p-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:bg-[var(--accent-light)] hover:shadow-[0_5px_14px_rgba(35,35,28,0.08)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25"
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E8E7E0] font-mono text-[12px] font-semibold text-[#55564F] group-hover:bg-white">
+                            {branch.suffix || "—"}
+                          </span>
+
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center gap-1.5">
+                              <span className="truncate text-[12px] font-semibold text-[#292A26]">
+                                {branch.branch_name ||
+                                  `Branch ${branch.suffix || ""}`}
+                              </span>
+                              <ChevronRight
+                                size={13}
+                                className="shrink-0 text-[#929189] transition group-hover:translate-x-0.5"
+                              />
+                            </span>
+
+                            <span className="mt-0.5 block truncate font-mono text-[9.5px] text-[#85857E]">
+                              {displayNumber}
+                            </span>
+
+                            <span className="mt-1 block truncate text-[10px] text-[#77786F]">
+                              {branchPerson?.name || "Person not assigned"} ·{" "}
+                              {count} {count === 1 ? "person" : "people"}
+                            </span>
+                          </span>
+                        </button>
+
+                        {branchPerson && (
+                          <>
+                            <span className="h-5 w-px bg-[#DAD8D0]" />
+
+                            <div className="relative w-full max-w-[240px]">
+                              <span className="absolute -top-1 left-1/2 h-1 w-px -translate-x-1/2 bg-[#DAD8D0]" />
+
+                              <MemberNode
+                                member={branchPerson}
+                                membershipRowId={membershipRowId}
+                              />
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+            {!head && (
+              <p className="mx-auto mt-4 max-w-sm rounded-xl border border-dashed border-[#DAD8D0] bg-[#F8F7F4] px-4 py-5 text-center text-[12px] text-[#85857E]">
+                No membership head is assigned to this record.
+              </p>
+            )}
           </div>
         </div>
 
-        {activeBranches.length > 0 ? (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wide text-[#777984]">
-                Branch assignments
-              </h3>
-
-              <span className="text-[10.5px] text-[#92939b]">
-                {activeBranches.length} active
-              </span>
-            </div>
-
-            {activeBranches.map((branch) => {
-              const branchPerson =
-                branch.member ||
-                branch.person ||
-                branch.members?.[0] ||
-                null;
-
-              const displayNumber =
-                branch.display_number ||
-                `${membership?.membership_number || ""}${branch.suffix || ""}`;
-
-              return (
-                <button
-                  key={branch.id}
-                  type="button"
-                  onClick={() => openBranch(branch)}
-                  className="group flex w-full min-w-0 items-center gap-3 rounded-xl border border-[#ececed] bg-white p-3 text-left transition hover:border-[#d9dce6] hover:bg-[#fafafd] focus:outline-none focus:ring-2 focus:ring-[#3457d5]"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f1f2f5] text-[12px] font-bold text-[#53555e]">
-                    {branch.suffix || "—"}
-                  </span>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-[12px] font-bold text-[#25262c]">
-                        {branch.branch_name ||
-                          `Branch ${branch.suffix || ""}`}
-                      </p>
-
-                      <span className="rounded-full bg-[#f3f3f4] px-2 py-0.5 font-mono text-[10px] text-[#777984]">
-                        {displayNumber}
-                      </span>
-                    </div>
-
-                    <p className="mt-1 truncate text-[11px] text-[#777984]">
-                      {branchPerson?.name || "Person not assigned"}
-                      {branchPerson?.person_id
-                        ? ` · ${branchPerson.person_id}`
-                        : ""}
-                    </p>
-
-                    <p className="mt-1 text-[10px] text-[#92939b]">
-                      {branch.member_count ?? (branchPerson ? 1 : 0)} person
-                      {(branch.member_count ?? (branchPerson ? 1 : 0)) === 1
-                        ? ""
-                        : "s"}{" "}
-                      assigned
-                    </p>
-                  </div>
-
-                  <ChevronRight
-                    size={16}
-                    className="shrink-0 text-[#92939b] transition group-hover:translate-x-0.5"
-                  />
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-[#e5e5e7] px-4 py-5 text-center">
-            <GitBranch
-              size={19}
-              className="mx-auto mb-2 text-[#b0b1b8]"
+        {mainPeople.length === 0 && activeBranches.length === 0 && head && (
+          <div className="mt-5 rounded-xl border border-dashed border-[#E7E6E0] px-4 py-5 text-center">
+            <UserRound
+              size={18}
+              className="mx-auto mb-2 text-[#A5A49B]"
             />
-
-            <p className="text-[12px] font-semibold text-[#53555e]">
-              No active branches
-            </p>
-
-            <p className="mt-1 text-[11px] text-[#92939b]">
-              People assigned to this membership's branches will appear here.
+            <p className="text-[11px] text-[#85857E]">
+              No other members or active branches are linked to this membership.
             </p>
           </div>
         )}
+
+        <div className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[#929189]">
+          <Users size={12} />
+          Select a member to view their details, or a branch to open its membership
+        </div>
       </div>
     </section>
   );

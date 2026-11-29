@@ -1,3 +1,4 @@
+
 import { Navigate, Outlet, useOutletContext } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
 
@@ -21,7 +22,7 @@ export default function ProtectedRoute({
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f5f6f8]">
-        <p className="text-sm text-gray-500">
+        <p className="text-sm font-semibold text-gray-500">
           Checking your session...
         </p>
       </div>
@@ -51,6 +52,8 @@ export default function ProtectedRoute({
       return <Navigate to="/access-denied" replace />;
     }
 
+    // Assigned access requires at least one valid assignment.
+    // The data query must populate this before the route is allowed.
     if (
       access === "assigned" &&
       !hasAssignedFellowships

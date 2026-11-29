@@ -1,9 +1,13 @@
+
 import { useMemo, useState } from "react";
 import { GitBranch, X } from "lucide-react";
 import { createBranchFromMember } from "../../services/membershipService";
 
 const inputClass =
-  "mt-1.5 w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2.5 text-[13px] text-[#131418] outline-none focus:border-[#4f70e8] focus:ring-2 focus:ring-[#4f70e8]/10";
+  "mt-1.5 w-full rounded-xl border border-[#e5e5e7] dark:border-[#41423c] bg-white dark:bg-[#20211f] px-3 py-2.5 text-[13px] text-[#202127] dark:text-[#f1f1ec] outline-none transition placeholder:text-[#a0a1a8] dark:placeholder:text-[#85867d] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:bg-[#f4f4f5] dark:disabled:bg-[#292a26]";
+
+const labelClass =
+  "block text-[12px] font-semibold text-[#53555e] dark:text-[#c5c5bb]";
 
 export default function CreateBranchFromMemberModal({
   membership,
@@ -112,7 +116,7 @@ export default function CreateBranchFromMemberModal({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/45 dark:bg-black/65 p-4 backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) {
           onClose();
@@ -123,26 +127,26 @@ export default function CreateBranchFromMemberModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-branch-title"
-        className="my-auto w-full max-w-lg overflow-hidden rounded-2xl border border-[#ececed] bg-white shadow-2xl"
+        className="my-auto w-full max-w-lg overflow-hidden rounded-xl border border-[#ececed] dark:border-[#41423c] bg-white dark:bg-[#20211f] shadow-2xl"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-[#ececed] px-5 py-4">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef1ff] text-[#536bd6]">
+        <header className="flex items-start justify-between gap-3 border-b border-[#ececed] dark:border-[#41423c] px-5 py-4">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent-dark)]">
               <GitBranch size={18} />
             </span>
 
-            <div>
+            <div className="min-w-0">
               <h2
                 id="create-branch-title"
-                className="text-[16px] font-bold text-[#131418]"
+                className="text-[16px] font-semibold text-[#202127] dark:text-[#f1f1ec]"
               >
                 Create branch
               </h2>
 
-              <p className="mt-1 text-[12px] leading-5 text-[#777984]">
+              <p className="mt-1 text-[12px] leading-5 text-[#777984] dark:text-[#a5a59d]">
                 Move one existing person from the main membership into a new
-                branch. Their permanent Person ID and family relationships will
-                be retained.
+                branch. Their permanent Person ID and family relationships
+                will be retained.
               </p>
             </div>
           </div>
@@ -152,30 +156,31 @@ export default function CreateBranchFromMemberModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Close"
-            className="rounded-lg border border-[#ececed] p-2 text-[#53555e] hover:bg-[#f4f4f5] disabled:opacity-50"
+            className="rounded-lg border border-[#ececed] dark:border-[#41423c] p-2 text-[#53555e] dark:text-[#c5c5bb] hover:bg-[#f4f4f5] dark:hover:bg-[#363731] disabled:opacity-50"
           >
             <X size={16} />
           </button>
         </header>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
-          <div className="rounded-xl border border-[#ececed] bg-[#fafafa] p-3.5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#92939b]">
+          <div className="rounded-xl border border-[#ececed] dark:border-[#41423c] bg-[#fafafa] dark:bg-[#292a26] p-3.5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#92939b] dark:text-[#a5a59d]">
               Parent membership
             </p>
 
-            <p className="mt-1 text-[15px] font-bold text-[#131418]">
+            <p className="mt-1 text-[15px] font-bold text-[#202127] dark:text-[#f1f1ec]">
               {membership?.membership_number || "Number not assigned"}
             </p>
 
-            <p className="mt-1 text-[11px] text-[#777984]">
+            <p className="mt-1 text-[11px] text-[#777984] dark:text-[#a5a59d]">
               New branch number: {membership?.membership_number || "—"}
               {suffix || "?"}
             </p>
           </div>
 
-          <label className="block text-[12px] font-semibold text-[#53555e]">
+          <label className={labelClass}>
             Person to move into the branch *
+
             <select
               required
               value={memberId}
@@ -194,8 +199,9 @@ export default function CreateBranchFromMemberModal({
                 </option>
               ))}
             </select>
+
             {eligibleMembers.length === 0 && (
-              <span className="mt-1.5 block font-normal leading-5 text-[#aa382d]">
+              <span className="mt-1.5 block font-normal leading-5 text-[#aa382d] dark:text-[#f0a69b]">
                 No eligible people are available. The current membership head
                 and people already assigned to branches are excluded.
               </span>
@@ -203,8 +209,9 @@ export default function CreateBranchFromMemberModal({
           </label>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="block text-[12px] font-semibold text-[#53555e]">
+            <label className={labelClass}>
               Branch suffix *
+
               <select
                 required
                 value={suffix}
@@ -227,8 +234,9 @@ export default function CreateBranchFromMemberModal({
               </select>
             </label>
 
-            <label className="block text-[12px] font-semibold text-[#53555e]">
+            <label className={labelClass}>
               Branch name (optional)
+
               <input
                 value={branchName}
                 onChange={(event) => setBranchName(event.target.value)}
@@ -240,7 +248,7 @@ export default function CreateBranchFromMemberModal({
             </label>
           </div>
 
-          <div className="rounded-xl border border-[#f3dfad] bg-[#fffaf0] p-3 text-[11px] leading-5 text-[#805d17]">
+          <div className="rounded-xl border border-[#e5e4df] dark:border-[#41423c] bg-[#f7f6f2] dark:bg-[#292a26] p-3 text-[11px] leading-5 text-[#686960] dark:text-[#c5c5bb]">
             This changes only the person's structural assignment. It does not
             create a new person, change the family relationship graph, or create
             a separate membership.
@@ -249,18 +257,18 @@ export default function CreateBranchFromMemberModal({
           {error && (
             <p
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-[12px] leading-5 text-red-700"
+              className="rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 p-3 text-[12px] leading-5 text-red-700 dark:text-red-300"
             >
               {error}
             </p>
           )}
 
-          <footer className="flex flex-col-reverse gap-2 border-t border-[#ececed] pt-4 sm:flex-row sm:justify-end">
+          <footer className="flex flex-col-reverse gap-2 border-t border-[#ececed] dark:border-[#41423c] pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-[10px] border border-[#e5e5e7] px-4 py-2.5 text-[12px] font-semibold text-[#53555e] hover:bg-[#f4f4f5] disabled:opacity-50"
+              className="rounded-lg border border-[#e5e5e7] dark:border-[#41423c] bg-white dark:bg-[#292a26] px-4 py-2.5 text-[12px] font-semibold text-[#53555e] dark:text-[#d0d0c8] hover:bg-[#f4f4f5] dark:hover:bg-[#363731] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -270,7 +278,7 @@ export default function CreateBranchFromMemberModal({
               disabled={
                 saving || !memberId || !suffix || eligibleMembers.length === 0
               }
-              className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#191a1f] px-4 py-2.5 text-[12px] font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-[12px] font-semibold text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? "Creating branch..." : "Create branch"}
             </button>

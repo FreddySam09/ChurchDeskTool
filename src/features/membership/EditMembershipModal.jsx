@@ -20,10 +20,10 @@ import {
 } from "../../services/membership/membershipPhotoService";
 
 const inputClass =
-  "mt-1.5 w-full rounded-xl border border-[#e5e5e7] bg-white px-3.5 py-3 text-[13px] text-[#202127] outline-none transition placeholder:text-[#a0a1a8] focus:border-[#6079df] focus:ring-2 focus:ring-[#6079df]/10 disabled:cursor-not-allowed disabled:bg-[#f4f4f5]";
+  "mt-1.5 w-full rounded-xl border border-[#e5e4df] dark:border-[#41423c] bg-white dark:bg-[#20211f] px-3.5 py-3 text-[13px] text-[#202127] dark:text-[#f1f1ec] outline-none transition placeholder:text-[#a0a1a8] dark:placeholder:text-[#85867d] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:bg-[#f4f4f5] dark:disabled:bg-[#292a26]";
 
 const labelClass =
-  "block w-full text-[12px] font-semibold text-[#53555e]";
+  "block w-full text-[12px] font-semibold text-[#53555e] dark:text-[#c5c5bb]";
 
 function Field({
   label,
@@ -57,7 +57,7 @@ function Field({
       />
 
       {hint && (
-        <span className="mt-1.5 block text-[11px] font-normal leading-5 text-[#858792]">
+        <span className="mt-1.5 block text-[11px] font-normal leading-5 text-[#858792] dark:text-[#a5a59d]">
           {hint}
         </span>
       )}
@@ -97,28 +97,26 @@ function SelectField({
 
 function Section({ icon: Icon, title, description, children }) {
   return (
-    <section className="rounded-2xl border border-[#e9e9ec] bg-white p-4 sm:p-5">
+    <section className="rounded-xl border border-[#e9e9ec] dark:border-[#41423c] bg-white dark:bg-[#20211f] p-4 sm:p-5">
       <div className="mb-5 flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eef0ff] text-[#526bd5]">
-          <Icon size={17} />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent-dark)]">
+          <Icon size={17} strokeWidth={1.7} />
         </span>
 
         <div className="min-w-0">
-          <h3 className="text-[13px] font-bold text-[#202127]">
+          <h3 className="text-[13px] font-semibold text-[#292a26] dark:text-[#f1f1ec]">
             {title}
           </h3>
 
           {description && (
-            <p className="mt-1 text-[11px] leading-5 text-[#858792]">
+            <p className="mt-1 text-[11px] leading-5 text-[#858792] dark:text-[#a5a59d]">
               {description}
             </p>
           )}
         </div>
       </div>
 
-      <div className="space-y-4">
-        {children}
-      </div>
+      <div className="space-y-4">{children}</div>
     </section>
   );
 }
@@ -185,6 +183,14 @@ export default function EditMembershipModal({
     );
     setError("");
   }, [membership]);
+
+  useEffect(() => {
+    return () => {
+      if (headPhotoPreview?.startsWith("blob:")) {
+        URL.revokeObjectURL(headPhotoPreview);
+      }
+    };
+  }, [headPhotoPreview]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -296,7 +302,8 @@ export default function EditMembershipModal({
         door_number: form.door_number.trim() || null,
         // floor_number: form.floor_number.trim() || null,
         // apartment_name: form.apartment_name.trim() || null,
-        // block_number: form.block_number.trim() || null, rpc needs to be updated before uncommenting these 3 lines
+        // block_number: form.block_number.trim() || null,
+        // RPC needs to be updated before uncommenting these 3 lines.
         street_name: form.street_name.trim() || null,
         area: form.area.trim() || null,
         city: form.city.trim() || null,
@@ -336,7 +343,6 @@ export default function EditMembershipModal({
       await onSaved?.();
       onClose();
     } catch (err) {
-      // Do not leave an uploaded but unreferenced image behind.
       if (uploadedPhotoPath) {
         await deleteMembershipHeadPhoto(
           uploadedPhotoPath,
@@ -353,7 +359,7 @@ export default function EditMembershipModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/45 p-2 backdrop-blur-[2px] sm:p-5"
+      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/45 dark:bg-black/65 p-2 backdrop-blur-[2px] sm:p-5"
       onMouseDown={(event) => {
         if (
           event.target === event.currentTarget &&
@@ -367,27 +373,27 @@ export default function EditMembershipModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-membership-title"
-        className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-[#e9e9ec] bg-[#f8f8fa] shadow-[0_28px_80px_rgba(0,0,0,0.22)] sm:max-h-[calc(100dvh-2.5rem)]"
+        className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-[620px] flex-col overflow-hidden rounded-xl border border-[#e9e9ec] dark:border-[#41423c] bg-[#f8f8fa] dark:bg-[#1e1f1d] shadow-[0_28px_80px_rgba(0,0,0,0.22)] sm:max-h-[calc(100dvh-2.5rem)]"
       >
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#ececed] bg-white px-5 py-5 sm:px-6">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#ececed] dark:border-[#41423c] bg-white dark:bg-[#242522] px-5 py-5 sm:px-6">
           <div className="min-w-0">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#6579d9]">
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--accent-dark)]">
               Membership management
             </p>
 
             <h2
               id="edit-membership-title"
-              className="text-[19px] font-extrabold tracking-tight text-[#202127]"
+              className="text-[19px] font-semibold tracking-tight text-[#202127] dark:text-[#f1f1ec]"
             >
               Edit membership
             </h2>
 
-            <p className="mt-1 text-[12px] leading-5 text-[#858792]">
+            <p className="mt-1 text-[12px] leading-5 text-[#858792] dark:text-[#a5a59d]">
               Update the household's register, address and contact
               information.
             </p>
 
-            <p className="mt-2 break-all font-mono text-[10px] text-[#92939b]">
+            <p className="mt-2 break-all font-mono text-[10px] text-[#92939b] dark:text-[#92928a]">
               Permanent ID: {membership?.membership_id || membership?.id}
             </p>
           </div>
@@ -397,7 +403,7 @@ export default function EditMembershipModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Close edit membership"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#ececed] text-[#666873] transition hover:bg-[#f4f4f5] disabled:opacity-50"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#ececed] dark:border-[#41423c] bg-white dark:bg-[#292a26] text-[#666873] dark:text-[#c5c5bb] transition hover:bg-[#f4f4f5] dark:hover:bg-[#363731] disabled:opacity-50"
           >
             <X size={17} />
           </button>
@@ -453,7 +459,7 @@ export default function EditMembershipModal({
             description="Upload or remove the photograph displayed on the membership profile."
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#e9e9ec] bg-[#f4f4f6]">
+              <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e9e9ec] dark:border-[#41423c] bg-[#f4f4f6] dark:bg-[#292a26]">
                 {headPhotoPreview ? (
                   <img
                     src={headPhotoPreview}
@@ -463,23 +469,23 @@ export default function EditMembershipModal({
                 ) : (
                   <UserRound
                     size={36}
-                    className="text-[#a0a1a8]"
+                    className="text-[#a0a1a8] dark:text-[#85867d]"
                   />
                 )}
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-semibold text-[#30313a]">
+                <p className="text-[12px] font-semibold text-[#30313a] dark:text-[#e1e1da]">
                   Membership photograph
                 </p>
 
-                <p className="mt-1 text-[11px] leading-5 text-[#858792]">
+                <p className="mt-1 text-[11px] leading-5 text-[#858792] dark:text-[#a5a59d]">
                   JPG, PNG or WebP. The existing photograph will
                   remain unchanged unless you select or remove it.
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e5e5e7] bg-white px-3.5 py-2.5 text-[11px] font-semibold text-[#30313a] transition hover:bg-[#f7f7f8]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e5e7] dark:border-[#41423c] bg-white dark:bg-[#292a26] px-3.5 py-2.5 text-[11px] font-semibold text-[#30313a] dark:text-[#e1e1da] transition hover:bg-[#f7f7f8] dark:hover:bg-[#363731]">
                     <Camera size={14} />
                     Choose photo
 
@@ -497,7 +503,7 @@ export default function EditMembershipModal({
                       type="button"
                       onClick={clearHeadPhoto}
                       disabled={saving}
-                      className="rounded-xl px-3 py-2.5 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                      className="rounded-lg px-3 py-2.5 text-[11px] font-semibold text-red-600 dark:text-red-400 transition hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-50"
                     >
                       Remove photo
                     </button>
@@ -616,16 +622,16 @@ export default function EditMembershipModal({
             title="Permanent record"
             description="Permanent identifiers are managed by the system and cannot be edited here."
           >
-            <div className="rounded-xl bg-[#f6f7fb] p-3.5">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#858792]">
+            <div className="rounded-xl border border-[#e7e6e0] dark:border-[#41423c] bg-[#f6f7fb] dark:bg-[#292a26] p-3.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#858792] dark:text-[#a5a59d]">
                 Permanent membership ID
               </p>
 
-              <p className="mt-1 break-all font-mono text-[13px] font-bold text-[#30313a]">
+              <p className="mt-1 break-all font-mono text-[13px] font-bold text-[#30313a] dark:text-[#e1e1da]">
                 {membership?.membership_id || "Not available"}
               </p>
 
-              <p className="mt-2 text-[11px] leading-5 text-[#858792]">
+              <p className="mt-2 text-[11px] leading-5 text-[#858792] dark:text-[#a5a59d]">
                 Changing the annual membership number will not
                 change this permanent ID or the head of membership.
               </p>
@@ -635,19 +641,19 @@ export default function EditMembershipModal({
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-[12px] leading-5 text-red-700"
+              className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 p-3.5 text-[12px] leading-5 text-red-700 dark:text-red-300"
             >
               {error}
             </div>
           )}
         </form>
 
-        <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[#ececed] bg-white p-4 sm:flex-row sm:justify-end sm:px-6">
+        <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[#ececed] dark:border-[#41423c] bg-white dark:bg-[#242522] p-4 sm:flex-row sm:justify-end sm:px-6">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="min-h-10 rounded-xl border border-[#e5e5e7] bg-white px-5 py-2.5 text-[12px] font-semibold text-[#53555e] transition hover:bg-[#f4f4f5] disabled:opacity-50"
+            className="min-h-10 rounded-lg border border-[#e5e5e7] dark:border-[#41423c] bg-white dark:bg-[#292a26] px-5 py-2.5 text-[12px] font-semibold text-[#53555e] dark:text-[#d0d0c8] transition hover:bg-[#f4f4f5] dark:hover:bg-[#363731] disabled:opacity-50"
           >
             Cancel
           </button>
@@ -656,7 +662,7 @@ export default function EditMembershipModal({
             type="submit"
             form="edit-membership-form"
             disabled={saving}
-            className="min-h-10 rounded-xl bg-[#202127] px-5 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-h-10 rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-5 py-2.5 text-[12px] font-semibold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? "Saving changes..." : "Save changes"}
           </button>

@@ -70,43 +70,30 @@ export function AuthProvider({ children }) {
 
       let loadedProfile = data.profile;
 
-      // Fellowship Leaders must receive their scope from
-      // user_group_access, not leadership appointments.
       if (loadedProfile.role?.name === "Fellowship Leader") {
+        /*
+         * Do not query user_group_access directly.
+         *
+         * Its current RLS policy only permits Admin and
+         * Super Admin to read that table.
+         *
+         * church_groups_read_authorized already allows a
+         * Fellowship Leader to SELECT only groups for which
+         * current_user_has_group_access(id) returns true.
+         *
+         * This means the database remains responsible for
+         * restricting the leader's assignments.
+         */
+
         const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser();
-
-        if (userError) throw userError;
-
-        if (!user?.id) {
-          throw new Error("Unable to identify the signed-in user.");
-        }
-
-        const today = new Date().toISOString().slice(0, 10);
-
-        const {
-          data: assignments,
+          data: assignedGroups,
           error: assignmentError,
         } = await supabase
-          .from("user_group_access")
-          .select(`
-            group_id,
-            valid_from,
-            valid_until,
-            fellowship:church_groups!inner (
-              id,
-              name,
-              group_type,
-              group_status
-            )
-          `)
-          .eq("auth_user_id", user.id)
-          .lte("valid_from", today)
-          .or(`valid_until.is.null,valid_until.gte.${today}`)
-          .eq("fellowship.group_type", "fellowship")
-          .eq("fellowship.group_status", "Active");
+          .from("church_groups")
+          .select("id, name, group_type, group_status")
+          .eq("group_type", "fellowship")
+          .eq("group_status", "Active")
+          .order("name", { ascending: true });
 
         if (assignmentError) {
           throw new Error(
@@ -115,16 +102,16 @@ export function AuthProvider({ children }) {
           );
         }
 
-        const assignedFellowships = (assignments ?? [])
+        const assignedFellowships = (assignedGroups ?? [])
           .filter(
-            (item) =>
-              item.group_id &&
-              item.fellowship?.group_type === "fellowship" &&
-              item.fellowship?.group_status === "Active",
+            (group) =>
+              group.id &&
+              group.group_type === "fellowship" &&
+              group.group_status === "Active",
           )
-          .map((item) => ({
-            id: item.group_id,
-            name: item.fellowship?.name ?? "",
+          .map((group) => ({
+            id: group.id,
+            name: group.name ?? "",
           }));
 
         loadedProfile = {
@@ -395,8 +382,6 @@ export function AuthProvider({ children }) {
     canEditAssignedFellowshipMember: (workspace) =>
       canEditAssignedFellowshipMember(role, workspace),
 
-    // Always check the target group before allowing a
-    // Fellowship Leader to manage its members.
     isAssignedFellowship: (groupId) =>
       isFellowshipLeader &&
       assignedFellowshipIds.includes(groupId),
@@ -474,7 +459,7 @@ export function useAuth() {
 
   if (!context) {
     throw new Error(
-      "useAuth must be used inside AuthProvider",
+      "useAuth must be used within an AuthProvider.",
     );
   }
 

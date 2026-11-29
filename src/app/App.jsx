@@ -22,41 +22,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import LeadershipPage from "../features/leadership/LeadershipPage";
 import ReportsPage from "../features/reports/ReportsPage";
 import UsersPage from "../features/users/UsersPage";
-
-function DashboardPage() {
-  return (
-    <div className="mx-auto w-full max-w-[1400px] p-5 sm:p-7 lg:p-9">
-      <div className="mb-8">
-        <p className="text-sm font-medium text-gray-500">
-          Church Desk / Overview
-        </p>
-
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-          Dashboard
-        </h1>
-
-        <p className="mt-2 text-sm text-gray-500">
-          Welcome to Church Desk. Your workspace overview will appear here.
-        </p>
-      </div>
-
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-xl">
-          <span>✦</span>
-        </div>
-
-        <h2 className="mt-5 text-lg font-semibold text-gray-900">
-          Your dashboard is getting ready
-        </h2>
-
-        <p className="mt-2 max-w-xl text-sm leading-6 text-gray-500">
-          This is the central dashboard for Church Desk. Updates, summaries,
-          and useful shortcuts will be added here.
-        </p>
-      </div>
-    </div>
-  );
-}
+import DashboardPage from "../features/dashboard/DashboardPage";
 
 function AccessDeniedPage() {
   return (

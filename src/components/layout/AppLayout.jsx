@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
+
 import { useAuth } from "../../features/auth/AuthContext";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
@@ -15,7 +16,9 @@ export default function AppLayout() {
 
   async function handleSignOut() {
     await signOut();
+
     setSidebarOpen(false);
+
     navigate("/login", { replace: true });
   }
 
@@ -25,11 +28,20 @@ export default function AppLayout() {
 
   return (
     <div
-      className={`grid min-h-screen w-full min-w-0 grid-cols-1 bg-[#F4F3F0] text-[#292A26] transition-[grid-template-columns] duration-300 ${
-        sidebarCollapsed
-          ? "lg:grid-cols-[76px_minmax(0,1fr)]"
-          : "lg:grid-cols-[264px_minmax(0,1fr)]"
-      }`}
+      className={`
+        grid min-h-screen w-full
+        bg-[var(--background)]
+        text-[var(--text-primary)]
+        transition-[background-color,color,grid-template-columns]
+        duration-300
+        ease-[cubic-bezier(0.22,1,0.36,1)]
+        lg:grid
+        ${
+          sidebarCollapsed
+            ? "lg:grid-cols-[76px_minmax(0,1fr)]"
+            : "lg:grid-cols-[264px_minmax(0,1fr)]"
+        }
+      `}
     >
       <Sidebar
         open={sidebarOpen}
@@ -47,8 +59,25 @@ export default function AppLayout() {
           onSignOut={handleSignOut}
         />
 
-        <main className="w-full min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-7 xl:px-9 xl:py-8">
-          <div className="mx-auto w-full min-w-0 max-w-[1800px]">
+        <main
+          className="
+            min-w-0 flex-1
+            px-3 pb-4 pt-3
+            sm:px-5 sm:pb-6 sm:pt-5
+            xl:px-7 xl:pb-7 xl:pt-6
+          "
+        >
+          <div
+            className="
+              mx-auto min-h-full w-full min-w-0
+              max-w-[1800px]
+              overflow-visible
+              rounded-[26px]
+              transition-[border-radius]
+              duration-300
+              sm:rounded-[32px]
+            "
+          >
             <Outlet
               context={{
                 searchValue,
@@ -58,11 +87,25 @@ export default function AppLayout() {
           </div>
         </main>
 
-        <footer className="w-full min-w-0 border-t border-[#e8e6e1] bg-white/70 px-5 py-3.5 sm:px-8">
-          <p className="text-[10px] tracking-[0.1px] text-[#999990]">
-            Church Desk
-            <span className="px-1.5">·</span>
+        <footer
+          className="
+            flex min-h-[48px] shrink-0
+            items-center justify-between
+            gap-3 px-5 py-3
+            text-[9px] text-[var(--text-muted)]
+            sm:px-8
+          "
+        >
+          <p>
+            <span className="font-extrabold text-[var(--text-secondary)]">
+              Church Desk
+            </span>
+            <span className="px-2">·</span>
             ECI St. Stephen&apos;s Church
+          </p>
+
+          <p className="hidden sm:block">
+            Private church workspace
           </p>
         </footer>
       </div>
