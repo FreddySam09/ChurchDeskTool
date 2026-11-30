@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   useLocation,
@@ -281,39 +281,118 @@ function Dialog({ title, onClose, children, wide = false }) {
 }
 
 function SideDrawer({ title, subtitle, onClose, children }) {
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimer.current) {
+        clearTimeout(closeTimer.current);
+      }
+    };
+  }, []);
+
+  const handleClose = () => {
+    if (closing) return;
+
+    setClosing(true);
+    closeTimer.current = setTimeout(() => {
+      onClose();
+    }, 260);
+  };
+
   return createPortal(
-    <div
-      className="fixed inset-0 z-[9998] flex justify-end bg-[#24251F]/30 dark:bg-[#080908]/70 backdrop-blur-[2px]"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="flex h-full w-full max-w-[600px] flex-col border-l border-white/70 dark:border-transparent bg-[#F7F6F2]/95 dark:bg-[#1C1C1C]/95 shadow-[-10px_0_30px_rgba(30,30,24,0.10)] backdrop-blur-xl"
+    <>
+      <style>
+        {`
+          @keyframes membership-drawer-overlay-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+          }
+
+          @keyframes membership-drawer-overlay-out {
+            from { opacity: 1; }
+            to { opacity: 0; }
+          }
+
+          @keyframes membership-drawer-panel-in {
+            from { transform: translateX(36px); opacity: 0.65; }
+            to { transform: translateX(0); opacity: 1; }
+          }
+
+          @keyframes membership-drawer-panel-out {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(36px); opacity: 0.65; }
+          }
+
+          .membership-drawer-overlay {
+            animation: membership-drawer-overlay-in 260ms ease-out both;
+          }
+
+          .membership-drawer-overlay.closing {
+            animation: membership-drawer-overlay-out 240ms ease-in both;
+          }
+
+          .membership-drawer-panel {
+            animation: membership-drawer-panel-in 300ms cubic-bezier(.22, 1, .36, 1) both;
+            will-change: transform, opacity;
+          }
+
+          .membership-drawer-panel.closing {
+            animation: membership-drawer-panel-out 240ms cubic-bezier(.4, 0, 1, 1) both;
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .membership-drawer-overlay,
+            .membership-drawer-overlay.closing,
+            .membership-drawer-panel,
+            .membership-drawer-panel.closing {
+              animation-duration: 1ms;
+            }
+          }
+        `}
+      </style>
+
+      <div
+        className={`membership-drawer-overlay fixed inset-0 z-[9998] flex justify-end bg-[#24251F]/30 backdrop-blur-[2px] dark:bg-[#080908]/70 ${
+          closing ? "closing" : ""
+        }`}
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) handleClose();
+        }}
       >
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7E6E0] dark:border-transparent bg-white/75 dark:bg-[#242424]/75 px-5 py-5 sm:px-7">
-          <div>
-            <h2 className="text-[17px] font-semibold tracking-[-0.3px] text-[#292A26] dark:text-[#F1F1EC]">
-              {title}
-            </h2>
-            {subtitle && (
-              <p className="mt-1 text-[12px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
-                {subtitle}
-              </p>
-            )}
+        <aside
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          className={`membership-drawer-panel flex h-full w-full max-w-[600px] flex-col border-l border-white/70 bg-[#F7F6F2]/95 shadow-[-10px_0_30px_rgba(30,30,24,0.10)] backdrop-blur-xl dark:border-transparent dark:bg-[#1C1C1C]/95 ${
+            closing ? "closing" : ""
+          }`}
+        >
+          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7E6E0] bg-white/75 px-5 py-5 dark:border-transparent dark:bg-[#242424]/75 sm:px-7">
+            <div>
+              <h2 className="text-[17px] font-semibold tracking-[-0.3px] text-[#292A26] dark:text-[#F1F1EC]">
+                {title}
+              </h2>
+
+              {subtitle && (
+                <p className="mt-1 text-[12px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+
+            <IconButton label="Close panel" onClick={handleClose}>
+              <X size={16} />
+            </IconButton>
+          </header>
+
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+            {children}
           </div>
-          <IconButton label="Close panel" onClick={onClose}>
-            <X size={16} />
-          </IconButton>
-        </header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-          {children}
-        </div>
-      </aside>
-    </div>,
+        </aside>
+      </div>
+    </>,
     document.body,
   );
 }
@@ -1166,12 +1245,13 @@ export default function MembershipDetailsPage() {
           onClose={() => setDrawer(null)}
         >
           <MembershipStructure
-            membership={membership}
-            membershipRowId={membershipRowId}
-            head={details?.membershipHead || head}
-            mainMembers={mainMembers}
-            branches={branches}
-          />
+  membership={membership}
+  membershipRowId={membershipRowId}
+  head={details?.membershipHead || head}
+  mainMembers={mainMembers}
+  branches={branches}
+  relationships={relationships}
+/>
         </SideDrawer>
       )}
 

@@ -6,7 +6,6 @@ import {
   ArrowRightLeft,
   Pencil,
   RefreshCw,
-  UserRound,
   Users,
 } from "lucide-react";
 import {
@@ -19,9 +18,10 @@ import GroupMultiSelect from "./GroupMultiSelect";
 import TransferMemberModal from "./TransferMemberModal";
 
 const inputClass =
-  "mt-1.5 min-h-[42px] w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2 text-[12px] text-[#25262c] outline-none focus:border-[#9b9da5]";
+  "mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E7E6E0] bg-white px-3 py-2 text-[12px] text-[#292A26] outline-none transition focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 dark:border-transparent dark:bg-[#252525] dark:text-[#F1F1EC] dark:focus:border-[var(--accent)]";
 
-const labelClass = "block text-[11.5px] font-semibold text-[#53555e]";
+const labelClass =
+  "block text-[11.5px] font-semibold text-[#66675F] dark:text-[#B5B5AE]";
 
 const STATUS_OPTIONS = ["Active", "Inactive", "Deceased", "Removed"];
 
@@ -68,9 +68,11 @@ function formatDate(value) {
 
 function Detail({ label, value }) {
   return (
-    <div className="min-w-0 border-b border-[#f2f2f3] py-3">
-      <p className="text-[11px] font-medium text-[#888a93]">{label}</p>
-      <p className="mt-1 break-words text-[12.5px] font-semibold text-[#25262c]">
+    <div className="min-w-0 border-b border-[#EFEEE9] py-3.5 last:border-0 dark:border-[#303030]">
+      <p className="text-[11px] font-medium text-[#929189] dark:text-[#999990]">
+        {label}
+      </p>
+      <p className="mt-1 break-words text-[12.5px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
         {displayValue(value)}
       </p>
     </div>
@@ -190,7 +192,7 @@ function EditMemberModal({ member, onClose, onSaved }) {
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/45 p-3 backdrop-blur-[2px] sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-[3px] sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) onClose();
       }}
@@ -199,22 +201,22 @@ function EditMemberModal({ member, onClose, onSaved }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-member-title"
-        className="my-auto max-h-[94vh] w-full max-w-[760px] overflow-y-auto rounded-2xl border border-[#ececed] bg-[#fafafa] shadow-2xl"
+        className="my-auto max-h-[94vh] w-full max-w-[760px] overflow-y-auto rounded-2xl bg-[#FAFAF7] shadow-2xl dark:bg-[#1C1C1C]"
       >
-        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#ececed] bg-white px-5 py-4 sm:px-7">
+        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#EAE9E3] bg-white px-5 py-4 dark:border-[#303030] dark:bg-[#202020] sm:px-7">
           <div>
             <h2
               id="edit-member-title"
-              className="text-[17px] font-extrabold text-[#131418]"
+              className="text-[17px] font-extrabold text-[#292A26] dark:text-[#F1F1EC]"
             >
               Edit Member
             </h2>
 
-            <p className="mt-1 text-[12px] text-[#777984]">
+            <p className="mt-1 text-[12px] text-[#85857E] dark:text-[#A5A59D]">
               Update this person's information and group assignments.
             </p>
 
-            <p className="mt-2 text-[11px] text-[#888a93]">
+            <p className="mt-2 text-[11px] text-[#929189] dark:text-[#999990]">
               Person ID: {displayValue(member.person_id)}
             </p>
           </div>
@@ -223,15 +225,15 @@ function EditMemberModal({ member, onClose, onSaved }) {
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-lg border border-[#ececed] px-3 py-2 text-[12px] text-[#53555e] hover:bg-[#f4f4f5] disabled:opacity-50"
+            className="rounded-lg px-3 py-2 text-[12px] font-semibold text-[#66675F] transition hover:bg-[#F1F0EC] disabled:opacity-50 dark:text-[#B5B5AE] dark:hover:bg-[#303030]"
           >
             Close
           </button>
         </header>
 
         <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-7">
-          <section className="rounded-xl border border-[#ececed] bg-white p-4 sm:p-5">
-            <h3 className="mb-4 text-[13px] font-bold text-[#131418]">
+          <section className="rounded-xl bg-white p-4 dark:bg-[#242424] sm:p-5">
+            <h3 className="mb-4 text-[13px] font-bold text-[#292A26] dark:text-[#F1F1EC]">
               Personal Information
             </h3>
 
@@ -326,12 +328,12 @@ function EditMemberModal({ member, onClose, onSaved }) {
             disabled={saving}
           />
 
-          <section className="rounded-xl border border-[#ececed] bg-white p-4 sm:p-5">
-            <h3 className="text-[13px] font-bold text-[#131418]">
+          <section className="rounded-xl bg-white p-4 dark:bg-[#242424] sm:p-5">
+            <h3 className="text-[13px] font-bold text-[#292A26] dark:text-[#F1F1EC]">
               Permanent Record
             </h3>
 
-            <p className="mt-2 text-[11.5px] leading-5 text-[#777984]">
+            <p className="mt-2 text-[11.5px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
               Person ID, membership ID, membership number, and household
               assignment are not editable here. Removing a group ends its
               current assignment; it does not delete the assignment history.
@@ -341,18 +343,18 @@ function EditMemberModal({ member, onClose, onSaved }) {
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700"
+              className="rounded-xl bg-[#F9EAE8] px-4 py-3 text-[12px] text-[#A64E43] dark:bg-[#392522] dark:text-[#E6A69B]"
             >
               {error}
             </p>
           )}
 
-          <footer className="flex flex-col-reverse gap-2 border-t border-[#ececed] pt-4 sm:flex-row sm:justify-end">
+          <footer className="flex flex-col-reverse gap-2 border-t border-[#EAE9E3] pt-4 dark:border-[#303030] sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-[10px] border border-[#e5e5e7] bg-white px-5 py-3 text-[12px] font-semibold text-[#53555e] disabled:opacity-50"
+              className="rounded-xl bg-[#F1F0EC] px-5 py-3 text-[12px] font-semibold text-[#66675F] transition hover:bg-[#E8E7E1] disabled:opacity-50 dark:bg-[#303030] dark:text-[#D0D0C8] dark:hover:bg-[#383838]"
             >
               Cancel
             </button>
@@ -360,7 +362,7 @@ function EditMemberModal({ member, onClose, onSaved }) {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-[10px] bg-[#191a1f] px-5 py-3 text-[12px] font-semibold text-white hover:bg-black disabled:opacity-60"
+              className="rounded-xl bg-[#292A26] px-5 py-3 text-[12px] font-semibold text-white transition hover:bg-[#41423D] disabled:opacity-60 dark:bg-[#E9E7E0] dark:text-[#25251F] dark:hover:bg-white"
             >
               {saving ? "Saving changes..." : "Save Changes"}
             </button>
@@ -443,7 +445,7 @@ export default function MemberDetails() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[250px] items-center justify-center gap-3 text-[12px] text-[#777984]">
+      <div className="flex min-h-[250px] items-center justify-center gap-3 text-[12px] text-[#77766F] dark:text-[#B5B5AE]">
         <RefreshCw size={16} className="animate-spin" />
         Loading member details...
       </div>
@@ -452,24 +454,24 @@ export default function MemberDetails() {
 
   if (error || !member) {
     return (
-      <section className="rounded-[16px] border border-[#ececed] bg-white p-6">
+      <section className="rounded-2xl bg-white p-6 dark:bg-[#1C1C1C]">
         <button
           type="button"
           onClick={() => navigate(location.state?.returnTo || "/members")}
-          className="mb-4 inline-flex items-center gap-2 text-[12px] font-semibold text-[#53555e]"
+          className="mb-4 inline-flex items-center gap-2 text-[12px] font-semibold text-[#66675F] transition hover:text-[#292A26] dark:text-[#B5B5AE] dark:hover:text-white"
         >
           <ArrowLeft size={16} />
           Back
         </button>
 
-        <p role="alert" className="text-[13px] font-semibold text-red-700">
+        <p role="alert" className="text-[13px] font-semibold text-red-600 dark:text-red-400">
           {error || "Member not found."}
         </p>
 
         <button
           type="button"
           onClick={loadMember}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#e5e5e7] px-3 py-2 text-[12px] font-semibold"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#F1F0EC] px-3 py-2 text-[12px] font-semibold text-[#53544E] transition hover:bg-[#E8E7E1] dark:bg-[#303030] dark:text-[#D0D0C8] dark:hover:bg-[#383838]"
         >
           <RefreshCw size={14} />
           Try again
@@ -483,32 +485,27 @@ export default function MemberDetails() {
       <button
         type="button"
         onClick={() => navigate(location.state?.returnTo || "/members")}
-        className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#53555e] hover:text-[#131418]"
+        className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#77766F] transition hover:text-[#292A26] dark:text-[#B5B5AE] dark:hover:text-white"
       >
         <ArrowLeft size={16} />
         Back
       </button>
 
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#eeeeef] text-[#53555e]">
-            <UserRound size={22} />
-          </div>
+      <header className="flex flex-wrap items-start justify-between gap-5">
+        <div className="min-w-0">
+          <h1 className="break-words text-[25px] font-semibold tracking-[-0.8px] text-[#292A26] dark:text-[#F1F1EC]">
+            {member.name}
+          </h1>
 
-          <div>
-            <h1 className="text-[24px] font-extrabold tracking-[-0.7px] text-[#131418]">
-              {member.name}
-            </h1>
+          <p className="mt-1.5 text-[12px] text-[#85857E] dark:text-[#A5A59D]">
+            Person ID: {displayValue(member.person_id)}
+          </p>
 
-            <p className="mt-1 text-[12px] text-[#777984]">
-              Person ID: {displayValue(member.person_id)}
-            </p>
-
-            <div className="mt-2">
-              <span className="rounded-full bg-[#eeeeef] px-2.5 py-1 text-[10.5px] font-semibold text-[#53555e]">
-                {member.status || "Unknown"}
-              </span>
-            </div>
+          <div className="mt-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E7F1E9] px-3 py-1 text-[10.5px] font-semibold text-[#28613F] dark:bg-[#26382D] dark:text-[#A5D5B2]">
+              <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+              {member.status || "Unknown"}
+            </span>
           </div>
         </div>
 
@@ -527,7 +524,7 @@ export default function MemberDetails() {
                   ? "Open associated membership"
                   : "No current membership is assigned"
               }
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] border border-[#e5e5e7] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#25262c] hover:bg-[#f7f7f8] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-semibold text-[#292A26] transition hover:bg-[#F1F0EC] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#292929] dark:text-[#E8E8E1] dark:hover:bg-[#343434]"
             >
               <Users size={15} />
               View Membership
@@ -538,7 +535,7 @@ export default function MemberDetails() {
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] bg-[#191a1f] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-black"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#292A26] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#41423D] dark:bg-[#E9E7E0] dark:text-[#25251F] dark:hover:bg-white"
             >
               <Pencil size={15} />
               Edit Member
@@ -557,7 +554,7 @@ export default function MemberDetails() {
                     ? "This person has no current membership assignment."
                     : "Transfer this person to another membership"
               }
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] border border-[#e5e5e7] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#25262c] hover:bg-[#f7f7f8] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-semibold text-[#292A26] transition hover:bg-[#F1F0EC] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#292929] dark:text-[#E8E8E1] dark:hover:bg-[#343434]"
             >
               <ArrowRightLeft size={15} />
               Transfer Membership
@@ -567,8 +564,8 @@ export default function MemberDetails() {
       </header>
 
       {isFellowshipLeader && (
-        <div className="rounded-xl border border-[#e5e5e7] bg-[#f8f8f9] px-4 py-3">
-          <p className="text-[11.5px] leading-5 text-[#53555e]">
+        <div className="rounded-xl bg-[#F1F0EC] px-4 py-3 dark:bg-[#242424]">
+          <p className="text-[11.5px] leading-5 text-[#66675F] dark:text-[#B5B5AE]">
             You are viewing this member through your assigned fellowship.
             Personal details and household membership records are read-only.
             Fellowship assignments can be managed from the Groups workspace.
@@ -577,14 +574,14 @@ export default function MemberDetails() {
       )}
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.5fr_1fr]">
-        <section className="overflow-hidden rounded-[16px] border border-[#ececed] bg-white">
-          <header className="border-b border-[#f2f2f3] px-5 py-4">
-            <h2 className="text-[13.5px] font-extrabold text-[#131418]">
+        <section className="overflow-hidden rounded-2xl bg-white dark:bg-[#1C1C1C]">
+          <header className="border-b border-[#EFEEE9] px-5 py-4 dark:border-[#303030]">
+            <h2 className="text-[13.5px] font-bold text-[#292A26] dark:text-[#F1F1EC]">
               Personal Information
             </h2>
           </header>
 
-          <div className="grid grid-cols-1 gap-x-6 px-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-7 px-5 sm:grid-cols-2">
             <Detail label="Full Name" value={member.name} />
             <Detail label="Permanent Person ID" value={member.person_id} />
 
@@ -619,9 +616,9 @@ export default function MemberDetails() {
 
         <div className="space-y-5">
           {!isFellowshipLeader && (
-            <section className="overflow-hidden rounded-[16px] border border-[#ececed] bg-white">
-              <header className="flex items-center justify-between gap-3 border-b border-[#f2f2f3] px-5 py-4">
-                <h2 className="text-[13.5px] font-extrabold text-[#131418]">
+            <section className="overflow-hidden rounded-2xl bg-white dark:bg-[#1C1C1C]">
+              <header className="flex items-center justify-between gap-3 border-b border-[#EFEEE9] px-5 py-4 dark:border-[#303030]">
+                <h2 className="text-[13.5px] font-bold text-[#292A26] dark:text-[#F1F1EC]">
                   Membership Information
                 </h2>
 
@@ -631,7 +628,7 @@ export default function MemberDetails() {
                     onClick={() =>
                       navigate(`/memberships/${member.membership_row_id}`)
                     }
-                    className="text-[11px] font-semibold text-[#53555e] hover:text-[#131418]"
+                    className="text-[11px] font-semibold text-[#77766F] transition hover:text-[#292A26] dark:text-[#B5B5AE] dark:hover:text-white"
                   >
                     Open
                   </button>
@@ -662,7 +659,7 @@ export default function MemberDetails() {
                 />
 
                 {!member.membership_row_id && (
-                  <p className="py-3 text-[11.5px] text-[#888a93]">
+                  <p className="py-3 text-[11.5px] text-[#929189] dark:text-[#999990]">
                     No current membership assignment is recorded.
                   </p>
                 )}
@@ -670,27 +667,27 @@ export default function MemberDetails() {
             </section>
           )}
 
-          <section className="overflow-hidden rounded-[16px] border border-[#ececed] bg-white">
-            <header className="border-b border-[#f2f2f3] px-5 py-4">
-              <h2 className="text-[13.5px] font-extrabold text-[#131418]">
+          <section className="overflow-hidden rounded-2xl bg-white dark:bg-[#1C1C1C]">
+            <header className="border-b border-[#EFEEE9] px-5 py-4 dark:border-[#303030]">
+              <h2 className="text-[13.5px] font-bold text-[#292A26] dark:text-[#F1F1EC]">
                 Fellowships / Groups
               </h2>
             </header>
 
             <div className="p-5">
               {(member.groups ?? []).length ? (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {member.groups.map((group) => (
                     <div
                       key={group.id}
-                      className="flex items-center justify-between gap-3 rounded-[10px] bg-[#f7f7f8] px-3 py-3"
+                      className="flex items-center justify-between gap-3 rounded-xl bg-[#F5F4F0] px-3.5 py-3 dark:bg-[#292929]"
                     >
-                      <span className="text-[12px] font-semibold text-[#25262c]">
+                      <span className="text-[12px] font-semibold text-[#292A26] dark:text-[#E8E8E1]">
                         {group.name}
                       </span>
 
                       {group.role && (
-                        <span className="text-right text-[10.5px] text-[#777984]">
+                        <span className="text-right text-[10.5px] text-[#85857E] dark:text-[#A5A59D]">
                           {group.role}
                         </span>
                       )}
@@ -698,7 +695,7 @@ export default function MemberDetails() {
                   ))}
                 </div>
               ) : (
-                <p className="text-[12px] text-[#888a93]">
+                <p className="text-[12px] text-[#929189] dark:text-[#999990]">
                   No fellowship assignments recorded.
                 </p>
               )}

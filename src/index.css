@@ -481,3 +481,176 @@ select,
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================================
+   CHURCH DESK — HIDDEN SCROLLBARS
+   Scrolling remains fully functional.
+   ========================================================= */
+
+.cd-hide-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.cd-hide-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* =========================================================
+   CHURCH DESK — GLOBAL TOOLTIP SYSTEM
+   Use data-tooltip="Tooltip text" on any element.
+   ========================================================= */
+
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 99999;
+
+  left: 50%;
+  bottom: calc(100% + 9px);
+  transform: translate(-50%, 4px);
+
+  width: max-content;
+  max-width: 240px;
+  padding: 7px 10px;
+
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+
+  background: #242424;
+  color: #F5F5F2;
+
+  font-family: "Telegraf", sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+
+  white-space: normal;
+  text-align: center;
+
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.16);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease,
+    visibility 150ms ease;
+}
+
+/* Show on hover and keyboard focus */
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* Light mode */
+html[data-mode="light"] [data-tooltip]::after,
+html:not([data-mode="dark"]) [data-tooltip]::after {
+  background: #252525;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Dark mode */
+html[data-mode="dark"] [data-tooltip]::after {
+  background: #303030;
+  color: #F5F5F2;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* Small screens */
+@media (max-width: 640px) {
+  [data-tooltip]::after {
+    max-width: 190px;
+    font-size: 10.5px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  [data-tooltip]::after {
+    transition: none;
+  }
+}
+
+
+
+
+/* =========================================================
+   CHURCH DESK — SIDEBAR TOOLTIP
+   Rendered through a React portal outside the sidebar.
+   ========================================================= */
+
+.cd-sidebar-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  pointer-events: none;
+
+  transform: translateY(-50%);
+
+  width: max-content;
+  max-width: 240px;
+
+  padding: 7px 11px;
+  border-radius: 8px;
+
+  background: #252525;
+  color: #FFFFFF;
+
+  font-family: "Telegraf", sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+
+  white-space: normal;
+  text-align: left;
+
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.22);
+
+  animation: cd-tooltip-in 120ms ease-out;
+}
+
+html[data-mode="dark"] .cd-sidebar-tooltip {
+  background: #303030;
+  color: #F5F5F2;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes cd-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translate(3px, -50%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+/* Keep sidebar scrolling functional while hiding its scrollbar. */
+.cd-hide-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.cd-hide-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

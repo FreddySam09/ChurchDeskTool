@@ -65,7 +65,7 @@ export default function GroupMultiSelect({
   }
 
   return (
-    <section className="min-w-0 rounded-[15px] border border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#20211F] p-4 sm:p-5">
+    <section className="min-w-0 rounded-[15px] border border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#1C1C1C] p-4 sm:p-5">
       <div className="mb-4 flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent-dark)]">
           <Users size={16} strokeWidth={1.7} />
@@ -81,14 +81,14 @@ export default function GroupMultiSelect({
         </div>
 
         {!loading && !error && (
-          <span className="shrink-0 rounded-full border border-[#E7E6E0] dark:border-[#41423C] bg-[#F7F6F2] dark:bg-[#292A26] px-2.5 py-1 text-[10px] font-medium tabular-nums text-[#777773] dark:text-[#C5C5BB]">
+          <span className="shrink-0 rounded-full border border-[#E7E6E0] dark:border-transparent bg-[#F7F6F2] dark:bg-[#292929] px-2.5 py-1 text-[10px] font-medium tabular-nums text-[#777773] dark:text-[#C5C5BB]">
             {selectedGroups.length} selected
           </span>
         )}
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 rounded-xl border border-[#ECEBE5] dark:border-[#41423C] bg-[#F8F7F4] dark:bg-[#292A26] px-4 py-5 text-[12px] text-[#85857E] dark:text-[#A5A59D]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#ECEBE5] dark:border-transparent bg-[#F8F7F4] dark:bg-[#292929] px-4 py-5 text-[12px] text-[#85857E] dark:text-[#A5A59D]">
           <LoaderCircle size={15} className="animate-spin" />
           Loading fellowships and groups...
         </div>
@@ -100,7 +100,7 @@ export default function GroupMultiSelect({
           {error}
         </div>
       ) : groups.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#E5E4DE] dark:border-[#41423C] bg-[#F8F7F4] dark:bg-[#292A26] px-4 py-7 text-center">
+        <div className="rounded-xl border border-dashed border-[#E5E4DE] dark:border-transparent bg-[#F8F7F4] dark:bg-[#292929] px-4 py-7 text-center">
           <Users
             size={21}
             strokeWidth={1.5}
@@ -128,8 +128,8 @@ export default function GroupMultiSelect({
                   onClick={() => toggleGroup(group.id)}
                   className={`group flex min-w-0 items-start gap-3 rounded-xl border p-3 text-left transition duration-150 ${
                     selected
-                      ? "border-[var(--accent-border)] bg-[var(--accent-light)] dark:border-[#776493] dark:bg-[#38313F]"
-                      : "border-[#E8E7E1] dark:border-[#41423C] bg-white dark:bg-[#252623] hover:border-[#D7D6CF] dark:hover:border-[#5B5C53] hover:bg-[#FAF9F6] dark:hover:bg-[#30312D]"
+                      ? "border-[var(--accent-border)] bg-[var(--accent-light)] dark:border-transparent dark:bg-[#303030]"
+                      : "border-[#E8E7E1] dark:border-transparent bg-white dark:bg-[#242424] hover:border-[#D7D6CF] dark:hover:border-transparent hover:bg-[#FAF9F6] dark:hover:bg-[#303030]"
                   } ${
                     disabled
                       ? "cursor-not-allowed opacity-60"
@@ -139,8 +139,8 @@ export default function GroupMultiSelect({
                   <span
                     className={`mt-0.5 flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-[5px] border transition ${
                       selected
-                        ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[#A58CC9] dark:bg-[#A58CC9] dark:text-[#211D27]"
-                        : "border-[#D8D7D0] dark:border-[#65665D] bg-white dark:bg-[#30312D] text-transparent group-hover:border-[#B8B7AE] dark:group-hover:border-[#96968A]"
+                        ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[#A5A5A5] dark:bg-[#A5A5A5] dark:text-[#1C1C1C]"
+                        : "border-[#D8D7D0] dark:border-transparent bg-white dark:bg-[#353535] text-transparent group-hover:border-[#B8B7AE] dark:group-hover:border-transparent"
                     }`}
                   >
                     {selected && <Check size={12} strokeWidth={2.5} />}
@@ -150,7 +150,7 @@ export default function GroupMultiSelect({
                     <span
                       className={`block break-words text-[12px] font-semibold ${
                         selected
-                          ? "text-[var(--accent-dark)] dark:text-[#E5D9F5]"
+                          ? "text-[var(--accent-dark)] dark:text-[#E5E5E5]"
                           : "text-[#383933] dark:text-[#E2E2DA]"
                       }`}
                     >
@@ -168,7 +168,7 @@ export default function GroupMultiSelect({
             })}
           </div>
 
-          <div className="mt-4 border-t border-[#EFEEE9] dark:border-[#41423C] pt-3">
+          <div className="mt-4 border-t border-[#EFEEE9] dark:border-transparent pt-3">
             {selectedGroups.length > 0 ? (
               <>
                 <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#929189] dark:text-[#92928A]">
@@ -179,7 +179,7 @@ export default function GroupMultiSelect({
                   {selectedGroups.map((group) => (
                     <span
                       key={group.id}
-                      className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-[var(--accent-border)] dark:border-[#776493] bg-[var(--accent-light)] dark:bg-[#38313F] px-2.5 py-1.5 text-[10.5px] font-medium text-[var(--accent-dark)] dark:text-[#E5D9F5]"
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-[var(--accent-border)] dark:border-transparent bg-[var(--accent-light)] dark:bg-[#303030] px-2.5 py-1.5 text-[10.5px] font-medium text-[var(--accent-dark)] dark:text-[#E5E5E5]"
                     >
                       <Check size={11} strokeWidth={2.5} />
                       <span className="break-words">{group.name}</span>

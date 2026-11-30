@@ -180,6 +180,7 @@ export async function getMembershipDirectory() {
  * assignments. A related person may belong to another membership.
  */
 
+
 export async function getMembershipDetails(membershipRowId, branchId = null) {
   if (!membershipRowId) {
     throw new Error("A membership record ID is required.");
@@ -199,6 +200,9 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
     branchResult,
     relationshipResult,
     groupAssignmentResult,
+    allAssignmentResult,
+    membershipDirectoryResult,
+    allBranchResult,
   ] = await Promise.all([
     supabase.from("members").select(MEMBER_FIELDS),
 
@@ -220,6 +224,19 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
       .from("member_group_assignments")
       .select("*, church_groups(id, name, group_status)")
       .is("valid_until", null),
+
+    supabase
+      .from("membership_structure_assignments")
+      .select("id, membership_id, member_id, branch_id, valid_until")
+      .is("valid_until", null),
+
+    supabase
+      .from("memberships")
+      .select("id, membership_number"),
+
+    supabase
+      .from("membership_branches")
+      .select("id, membership_id, suffix, branch_status"),
   ]);
 
   const allMembers = unwrap(memberResult) ?? [];
@@ -227,6 +244,9 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
   const allBranches = unwrap(branchResult) ?? [];
   const allRelationships = unwrap(relationshipResult) ?? [];
   const groupAssignments = unwrap(groupAssignmentResult) ?? [];
+  const allAssignments = unwrap(allAssignmentResult) ?? [];
+  const allMemberships = unwrap(membershipDirectoryResult) ?? [];
+  const allBranchRecords = unwrap(allBranchResult) ?? [];
 
   const branches = allBranches.filter(
     (branch) => branch.branch_status === "Active",
@@ -236,11 +256,19 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
     allMembers.map((member) => [member.id, member]),
   );
 
+  const membershipsById = new Map(
+    allMemberships.map((item) => [item.id, item]),
+  );
+
   const branchById = new Map(
+    allBranchRecords.map((branch) => [branch.id, branch]),
+  );
+
+  const branchByCurrentId = new Map(
     branches.map((branch) => [branch.id, branch]),
   );
 
-  // Build the currently assigned membership members.
+  // Build current membership assignments.
   const assignedMembers = assignments
     .map((assignment) => {
       const member = membersById.get(assignment.member_id);
@@ -250,22 +278,13 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
       return {
         ...member,
         assignment_id: assignment.id,
-
-        // Preserve the old value for compatibility and auditing.
         legacy_relationship_to_head: assignment.relationship_to_head,
-
         relationship_to_head: assignment.relationship_to_head,
-
         branch_id: assignment.branch_id,
         branch_suffix:
-          branchById.get(assignment.branch_id)?.suffix ?? null,
-
+          branchByCurrentId.get(assignment.branch_id)?.suffix ?? null,
         is_head: member.id === membership.head_member_id,
-
-        groups: mapGroupsForMember(
-          groupAssignments,
-          member.id,
-        ),
+        groups: mapGroupsForMember(groupAssignments, member.id),
       };
     })
     .filter(Boolean);
@@ -287,27 +306,116 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
         branch_id: null,
         branch_suffix: null,
         is_head: true,
-        groups: mapGroupsForMember(
-          groupAssignments,
-          headMember.id,
-        ),
+        groups: mapGroupsForMember(groupAssignments, headMember.id),
       });
     }
   }
 
-  const assignedMemberIds = new Set(
+  /*
+   * Resolve the complete connected family graph.
+   *
+   * Starting with everyone assigned to this membership, follow
+   * relationship records in both directions. This includes relatives
+   * who currently belong to a different membership.
+   */
+  const connectedMemberIds = new Set(
     assignedMembers.map((member) => member.id),
   );
 
-  // Resolve the actual family relationship graph.
+  let changed = true;
+
+  while (changed) {
+    changed = false;
+
+    for (const relationship of allRelationships) {
+      const firstId = relationship.member_id;
+      const secondId = relationship.related_member_id;
+
+      if (!firstId || !secondId) continue;
+
+      if (
+        connectedMemberIds.has(firstId) &&
+        !connectedMemberIds.has(secondId) &&
+        membersById.has(secondId)
+      ) {
+        connectedMemberIds.add(secondId);
+        changed = true;
+      }
+
+      if (
+        connectedMemberIds.has(secondId) &&
+        !connectedMemberIds.has(firstId) &&
+        membersById.has(firstId)
+      ) {
+        connectedMemberIds.add(firstId);
+        changed = true;
+      }
+    }
+  }
+
   const relationships = resolveRelationships(
     allRelationships,
     membersById,
-    assignedMemberIds,
+    connectedMemberIds,
   );
 
+  /*
+   * Determine the current membership assignment of every connected
+   * person. This is display metadata only; it does not alter ownership.
+   */
+  const assignmentByMemberId = new Map();
+
+  for (const assignment of allAssignments) {
+    if (!connectedMemberIds.has(assignment.member_id)) continue;
+
+    assignmentByMemberId.set(assignment.member_id, assignment);
+  }
+
+  const currentMembershipPeople = [...connectedMemberIds]
+    .map((memberId) => {
+      const member = membersById.get(memberId);
+      if (!member) return null;
+
+      const assignment = assignmentByMemberId.get(memberId);
+      const assignedMembershipId = assignment?.membership_id ?? null;
+      const assignedMembership = assignedMembershipId
+        ? membershipsById.get(assignedMembershipId)
+        : null;
+
+      const assignedBranch = assignment?.branch_id
+        ? branchById.get(assignment.branch_id)
+        : null;
+
+      const isCurrentMembership =
+        assignedMembershipId === membershipRowId ||
+        memberId === membership.head_member_id;
+
+      const membershipNumber = assignedMembership?.membership_number;
+      const membershipLabel = membershipNumber != null
+        ? `Membership ${membershipNumber}${assignedBranch?.suffix || ""}`
+        : "Membership not assigned";
+
+      return {
+        ...member,
+        assignment_id: assignment?.id ?? null,
+        branch_id: isCurrentMembership
+          ? assignment?.branch_id ?? null
+          : null,
+        branch_suffix: assignedBranch?.suffix ?? null,
+        is_head: memberId === membership.head_member_id,
+        is_external_membership: !isCurrentMembership,
+        current_membership_id: assignedMembershipId,
+        current_membership_number: membershipNumber ?? null,
+        current_membership_label: isCurrentMembership
+          ? null
+          : membershipLabel,
+        groups: mapGroupsForMember(groupAssignments, memberId),
+      };
+    })
+    .filter(Boolean);
+
   const membersWithSpouseDetails = attachSpouseDetails(
-    assignedMembers,
+    currentMembershipPeople,
     relationships,
     membersById,
   );
@@ -319,12 +427,6 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
     membersById.get(membership.head_member_id) ??
     null;
 
-  /*
-   * Calculate the relationship to the CURRENT head.
-   *
-   * This intentionally replaces the displayed relationship_to_head
-   * while preserving the original assignment label separately.
-   */
   const membersWithCurrentRelationships = membersWithSpouseDetails.map(
     (member) => {
       const displayRelationship = deriveRelationshipToHead({
@@ -336,20 +438,13 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
 
       return {
         ...member,
-
-        // The current, calculated display relationship.
         relationship_to_head: displayRelationship,
-
-        // Preserve the old assignment label.
-        legacy_relationship_to_head:
-          member.legacy_relationship_to_head ?? null,
-
         is_head: member.id === membership.head_member_id,
       };
     },
   );
 
-  // Branches remain structural placements, not separate households.
+  // Current membership branches remain structural placements.
   const branchesWithMembers = branches.map((branch) => {
     const branchMembers = membersWithCurrentRelationships.filter(
       (member) => member.branch_id === branch.id,
@@ -362,16 +457,12 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
       members: branchMembers,
       member: branchMember,
       person: branchMember,
-
-      // Compatibility alias only.
       head: branchMember,
     };
   });
 
   const selectedBranch = branchId
-    ? branchesWithMembers.find(
-        (branch) => branch.id === branchId,
-      ) ?? null
+    ? branchesWithMembers.find((branch) => branch.id === branchId) ?? null
     : null;
 
   if (branchId && !selectedBranch) {
@@ -406,8 +497,12 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
 
     members: displayedMembers,
 
+    // Includes connected relatives in other memberships.
+    // Branch people belonging to this membership retain branch placement.
     mainMembers: membersWithCurrentRelationships.filter(
-      (member) => !member.branch_id,
+      (member) =>
+        !member.branch_id ||
+        member.is_external_membership,
     ),
 
     people: allMembers,
@@ -422,6 +517,7 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
     isBranchView: Boolean(selectedBranch),
   };
 }
+
 
 
 

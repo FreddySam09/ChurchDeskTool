@@ -17,7 +17,7 @@ const initialForm = {
 };
 
 const inputClass =
-  "mt-1.5 w-full rounded-xl border border-[#E5E4DF] dark:border-[#41423C] bg-white dark:bg-[#20211F] px-3.5 py-3 text-[13px] text-[#20211F] dark:text-[#F1F1EC] outline-none transition placeholder:text-[#A09F98] dark:placeholder:text-[#77786F] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:bg-[#F4F3F0] dark:disabled:bg-[#292A26] disabled:text-[#929189] dark:disabled:text-[#77786F]";
+  "mt-1.5 w-full rounded-xl border border-[#E5E4DF] dark:border-transparent bg-white dark:bg-[#1C1C1C] px-3.5 py-3 text-[13px] text-[#20211F] dark:text-[#F1F1EC] outline-none transition placeholder:text-[#A09F98] dark:placeholder:text-[#77786F] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:bg-[#F4F3F0] dark:disabled:bg-[#292A26] disabled:text-[#929189] dark:disabled:text-[#77786F]";
 
 const labelClass =
   "block text-[12px] font-semibold text-[#53564F] dark:text-[#C5C5BB]";
@@ -83,7 +83,7 @@ function SelectField({
 
 function Section({ icon: Icon, title, subtitle, children }) {
   return (
-    <section className="min-w-0 rounded-[15px] border border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#20211F] p-4 sm:p-5">
+    <section className="min-w-0 rounded-[15px] border border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#1C1C1C] p-4 sm:p-5">
       <div className="mb-4 flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent-dark)]">
           <Icon size={16} strokeWidth={1.7} />
@@ -285,9 +285,9 @@ export default function AddMemberModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-member-title"
-        className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-[1000px] flex-col overflow-hidden rounded-[20px] border border-white/70 dark:border-[#41423C] bg-[#F7F6F2] dark:bg-[#1E1F1D] shadow-[0_18px_55px_rgba(25,25,20,0.20)] sm:max-h-[calc(100dvh-2rem)]"
+        className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-[1000px] flex-col overflow-hidden rounded-[20px] border border-white/70 dark:border-transparent bg-[#F7F6F2] dark:bg-[#1C1C1C] shadow-[0_18px_55px_rgba(25,25,20,0.20)] sm:max-h-[calc(100dvh-2rem)]"
       >
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#242522] px-5 py-4 sm:px-7">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#242424] px-5 py-4 sm:px-7">
           <div>
             <h2
               id="add-member-title"
@@ -319,7 +319,7 @@ export default function AddMemberModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Close add member form"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#2A2B28] text-[#686960] dark:text-[#C5C5BB] transition hover:bg-[#F4F3F0] dark:hover:bg-[#363731] disabled:opacity-50"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#2A2A2A] text-[#686960] dark:text-[#C5C5BB] transition hover:bg-[#F4F3F0] dark:hover:bg-[#353535] disabled:opacity-50"
           >
             <X size={16} />
           </button>
@@ -466,41 +466,41 @@ export default function AddMemberModal({
               subtitle="Choose the main household or assign the person to a lettered branch."
             >
               <button
-  type="button"
-  onClick={() => {
-    setAssignmentType("main");
-    setBranchSuffix("");
-  }}
-  className={`rounded-xl border p-3.5 text-left transition ${
-    assignmentType === "main"
-      ? "border-[var(--accent-border)] bg-[var(--accent-light)] dark:border-[#776493] dark:bg-[#38313F]"
-      : "border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#242522] hover:bg-[#F8F7F4] dark:hover:bg-[#30312D]"
-  }`}
->
-  <span className="block text-[12px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
-    Main household
-  </span>
-  <span className="mt-1 block text-[11px] text-[#85857E] dark:text-[#A5A59D]">
-    No branch suffix
-  </span>
-</button>
+                type="button"
+                onClick={() => {
+                  setAssignmentType("main");
+                  setBranchSuffix("");
+                }}
+                className={`rounded-xl border p-3.5 text-left transition ${
+                  assignmentType === "main"
+                    ? "border-[var(--accent-border)] bg-[var(--accent-light)] dark:border-transparent dark:bg-[#303030]"
+                    : "border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#242424] hover:bg-[#F8F7F4] dark:hover:bg-[#303030]"
+                }`}
+              >
+                <span className="block text-[12px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
+                  Main household
+                </span>
+                <span className="mt-1 block text-[11px] text-[#85857E] dark:text-[#A5A59D]">
+                  No branch suffix
+                </span>
+              </button>
 
-<button
-  type="button"
-  onClick={() => setAssignmentType("branch")}
-  className={`rounded-xl border p-3.5 text-left transition ${
-    assignmentType === "branch"
-      ? "border-[var(--accent-border)] bg-[var(--accent-light)] dark:border-[#776493] dark:bg-[#38313F]"
-      : "border-[#E7E6E0] dark:border-[#41423C] bg-white dark:bg-[#242522] hover:bg-[#F8F7F4] dark:hover:bg-[#30312D]"
-  }`}
->
-  <span className="block text-[12px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
-    Lettered branch
-  </span>
-  <span className="mt-1 block text-[11px] text-[#85857E] dark:text-[#A5A59D]">
-    Example: Branch A
-  </span>
-</button>
+              <button
+                type="button"
+                onClick={() => setAssignmentType("branch")}
+                className={`rounded-xl border p-3.5 text-left transition ${
+                  assignmentType === "branch"
+                    ? "border-[var(--accent-border)] bg-[var(--accent-light)] dark:border-transparent dark:bg-[#303030]"
+                    : "border-[#E7E6E0] dark:border-transparent bg-white dark:bg-[#242424] hover:bg-[#F8F7F4] dark:hover:bg-[#303030]"
+                }`}
+              >
+                <span className="block text-[12px] font-semibold text-[#292A26] dark:text-[#F1F1EC]">
+                  Lettered branch
+                </span>
+                <span className="mt-1 block text-[11px] text-[#85857E] dark:text-[#A5A59D]">
+                  Example: Branch A
+                </span>
+              </button>
 
               {assignmentType === "branch" && (
                 <div className="sm:col-span-2">
@@ -547,12 +547,12 @@ export default function AddMemberModal({
             </p>
           )}
 
-          <footer className="flex flex-col-reverse gap-2 border-t border-[#E7E6E0] dark:border-[#41423C] pt-4 sm:flex-row sm:justify-end xl:col-span-2">
+          <footer className="flex flex-col-reverse gap-2 border-t border-[#E7E6E0] dark:border-transparent pt-4 sm:flex-row sm:justify-end xl:col-span-2">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-[10px] border border-[#E5E4DF] dark:border-[#41423C] bg-white dark:bg-[#292A26] px-5 py-3 text-[12px] font-semibold text-[#55564F] dark:text-[#D0D0C7] transition hover:bg-[#F4F3F0] dark:hover:bg-[#363731] disabled:opacity-50"
+              className="rounded-[10px] border border-[#E5E4DF] dark:border-transparent bg-white dark:bg-[#292929] px-5 py-3 text-[12px] font-semibold text-[#55564F] dark:text-[#D0D0C7] transition hover:bg-[#F4F3F0] dark:hover:bg-[#353535] disabled:opacity-50"
             >
               Cancel
             </button>

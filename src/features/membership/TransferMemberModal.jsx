@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { ArrowRightLeft, RefreshCw, X } from "lucide-react";
 import {
@@ -6,9 +7,10 @@ import {
 } from "../../services/membershipService";
 
 const inputClass =
-  "mt-1.5 min-h-[42px] w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2 text-[12px] text-[#25262c] outline-none focus:border-[#9b9da5] disabled:cursor-not-allowed disabled:bg-[#f4f4f5]";
+  "mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E7E6E0] bg-white px-3 py-2 text-[12px] text-[#292A26] outline-none transition focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-transparent dark:bg-[#292929] dark:text-[#F1F1EC] dark:focus:border-[var(--accent)]";
 
-const labelClass = "block text-[11.5px] font-semibold text-[#53555e]";
+const labelClass =
+  "block text-[11.5px] font-semibold text-[#66675F] dark:text-[#B5B5AE]";
 
 function getToday() {
   const now = new Date();
@@ -156,7 +158,7 @@ export default function TransferMemberModal({
 
   return (
     <div
-      className="fixed inset-0 z-[130] flex items-center justify-center overflow-y-auto bg-black/45 p-3 backdrop-blur-[2px] sm:p-6"
+      className="fixed inset-0 z-[130] flex items-center justify-center overflow-y-auto bg-black/45 p-3 backdrop-blur-[3px] sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) onClose();
       }}
@@ -165,22 +167,42 @@ export default function TransferMemberModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="transfer-member-title"
-        className="my-auto max-h-[94vh] w-full max-w-[600px] overflow-y-auto rounded-2xl border border-[#ececed] bg-[#fafafa] shadow-2xl"
+        className="my-auto max-h-[94vh] w-full max-w-[600px] overflow-y-auto rounded-2xl bg-[#FAFAF7] shadow-2xl dark:bg-[#1C1C1C] motion-safe:animate-[transferModalIn_220ms_ease-out]"
       >
-        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#ececed] bg-white px-5 py-4 sm:px-7">
+        <style>
+          {`
+            @keyframes transferModalIn {
+              from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.985);
+              }
+              to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+              }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .transfer-modal-motion {
+                animation: none !important;
+              }
+            }
+          `}
+        </style>
+
+        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#EFEEE9] bg-white px-5 py-4 dark:border-[#303030] dark:bg-[#202020] sm:px-7">
           <div>
-            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#eeeeef] text-[#34353b]">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1F0EC] text-[#53544E] dark:bg-[#303030] dark:text-[#D0D0C8]">
               <ArrowRightLeft size={18} />
             </div>
 
             <h2
               id="transfer-member-title"
-              className="text-[17px] font-extrabold text-[#131418]"
+              className="text-[17px] font-extrabold text-[#292A26] dark:text-[#F1F1EC]"
             >
               Transfer Membership
             </h2>
 
-            <p className="mt-1 text-[12px] text-[#777984]">
+            <p className="mt-1 max-w-[430px] text-[12px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
               Move this person to another membership while retaining their
               permanent person record.
             </p>
@@ -191,15 +213,15 @@ export default function TransferMemberModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Close transfer dialog"
-            className="rounded-lg border border-[#ececed] p-2 text-[#53555e] hover:bg-[#f4f4f5] disabled:opacity-50"
+            className="rounded-lg p-2 text-[#77766F] transition hover:bg-[#F1F0EC] hover:text-[#292A26] disabled:opacity-50 dark:text-[#B5B5AE] dark:hover:bg-[#303030] dark:hover:text-white"
           >
-            <X size={16} />
+            <X size={17} />
           </button>
         </header>
 
         {member.is_head ? (
           <div className="space-y-4 p-5 sm:p-7">
-            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] leading-5 text-amber-800">
+            <p className="rounded-xl bg-[#F5F0E4] px-4 py-3 text-[12px] leading-5 text-[#80652E] dark:bg-[#352F21] dark:text-[#E5CD91]">
               This person is the head of their current membership. Use the
               existing Change Head workflow before transferring them.
             </p>
@@ -207,55 +229,55 @@ export default function TransferMemberModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-[10px] bg-[#191a1f] px-5 py-3 text-[12px] font-semibold text-white"
+              className="w-full rounded-xl bg-[#292A26] px-5 py-3 text-[12px] font-semibold text-white transition hover:bg-[#41423D] dark:bg-[#E9E7E0] dark:text-[#25251F] dark:hover:bg-white"
             >
               Close
             </button>
           </div>
         ) : !member.membership_row_id ? (
           <div className="space-y-4 p-5 sm:p-7">
-            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] leading-5 text-amber-800">
+            <p className="rounded-xl bg-[#F5F0E4] px-4 py-3 text-[12px] leading-5 text-[#80652E] dark:bg-[#352F21] dark:text-[#E5CD91]">
               This person has no current membership assignment to transfer.
             </p>
 
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-[10px] bg-[#191a1f] px-5 py-3 text-[12px] font-semibold text-white"
+              className="w-full rounded-xl bg-[#292A26] px-5 py-3 text-[12px] font-semibold text-white transition hover:bg-[#41423D] dark:bg-[#E9E7E0] dark:text-[#25251F] dark:hover:bg-white"
             >
               Close
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-7">
-            <section className="rounded-xl border border-[#ececed] bg-white p-4">
-              <p className="text-[10.5px] font-semibold uppercase tracking-wide text-[#888a93]">
+            <section className="rounded-xl bg-white p-4 dark:bg-[#242424]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#929189] dark:text-[#999990]">
                 Person being transferred
               </p>
 
-              <p className="mt-1 text-[15px] font-bold text-[#131418]">
+              <p className="mt-1.5 text-[15px] font-bold text-[#292A26] dark:text-[#F1F1EC]">
                 {member.name}
               </p>
 
-              <p className="mt-1 text-[11.5px] text-[#777984]">
+              <p className="mt-1 text-[11.5px] text-[#85857E] dark:text-[#A5A59D]">
                 Person ID: {member.person_id || "Not recorded"}
               </p>
 
-              <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#f2f2f3] pt-3">
+              <div className="mt-4 grid grid-cols-2 gap-4 border-t border-[#EFEEE9] pt-3 dark:border-[#353535]">
                 <div>
-                  <p className="text-[10.5px] text-[#888a93]">
+                  <p className="text-[10.5px] text-[#929189] dark:text-[#999990]">
                     Current membership
                   </p>
-                  <p className="mt-1 text-[12px] font-semibold text-[#25262c]">
+                  <p className="mt-1 text-[12px] font-semibold text-[#292A26] dark:text-[#E8E8E1]">
                     {sourceNumber}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-[10.5px] text-[#888a93]">
+                  <p className="text-[10.5px] text-[#929189] dark:text-[#999990]">
                     Current relationship
                   </p>
-                  <p className="mt-1 text-[12px] font-semibold text-[#25262c]">
+                  <p className="mt-1 text-[12px] font-semibold text-[#292A26] dark:text-[#E8E8E1]">
                     {member.relationship_to_head || "Not recorded"}
                   </p>
                 </div>
@@ -265,6 +287,7 @@ export default function TransferMemberModal({
             <label className={labelClass}>
               Destination Membership
               <span className="ml-1 text-red-500">*</span>
+
               <select
                 name="destinationMembershipId"
                 value={form.destinationMembershipId}
@@ -289,7 +312,7 @@ export default function TransferMemberModal({
             </label>
 
             {!loading && memberships.length === 0 && (
-              <p className="text-[11.5px] leading-5 text-[#777984]">
+              <p className="text-[11.5px] leading-5 text-[#85857E] dark:text-[#A5A59D]">
                 No other active main memberships are available. Branch
                 memberships are not supported by this transfer workflow.
               </p>
@@ -298,12 +321,14 @@ export default function TransferMemberModal({
             <label className={labelClass}>
               Legacy structural assignment label
               <span className="ml-1 text-red-500">*</span>
-              <p className="mt-1 text-[10.5px] font-normal leading-5 text-[#777984]">
+
+              <p className="mt-1 text-[10.5px] font-normal leading-5 text-[#85857E] dark:text-[#A5A59D]">
                 This field is retained for the current transfer workflow. It is
                 not the person-to-person family relationship graph. Use Add
                 Relationship to record spouse, parent, child, and other family
                 relationships.
               </p>
+
               <select
                 name="relationshipToHead"
                 value={form.relationshipToHead}
@@ -331,6 +356,7 @@ export default function TransferMemberModal({
             <label className={labelClass}>
               Effective Date
               <span className="ml-1 text-red-500">*</span>
+
               <input
                 type="date"
                 name="effectiveDate"
@@ -346,6 +372,7 @@ export default function TransferMemberModal({
             <label className={labelClass}>
               Reason for Transfer
               <span className="ml-1 text-red-500">*</span>
+
               <textarea
                 name="reason"
                 value={form.reason}
@@ -360,23 +387,23 @@ export default function TransferMemberModal({
               />
             </label>
 
-            <section className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <p className="text-[11.5px] font-bold text-amber-900">
+            <section className="rounded-xl bg-[#F5F0E4] p-4 dark:bg-[#302B20]">
+              <p className="text-[11.5px] font-bold text-[#80652E] dark:text-[#E5CD91]">
                 Before you confirm
               </p>
 
-              <p className="mt-1 text-[11.5px] leading-5 text-amber-800">
+              <p className="mt-1 text-[11.5px] leading-5 text-[#80652E] dark:text-[#D5C18F]">
                 The transfer should close the old assignment and create the new
                 assignment without deleting the person's record or existing
-                spouse relationships. Confirm the destination and effective date
-                carefully.
+                spouse relationships. Confirm the destination and effective
+                date carefully.
               </p>
             </section>
 
             {error && (
               <p
                 role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[12px] leading-5 text-red-700"
+                className="rounded-xl bg-[#F9EAE8] px-4 py-3 text-[12px] leading-5 text-[#A64E43] dark:bg-[#392522] dark:text-[#E6A69B]"
               >
                 {error}
               </p>
@@ -385,18 +412,18 @@ export default function TransferMemberModal({
             {success && (
               <p
                 role="status"
-                className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[12px] text-emerald-800"
+                className="rounded-xl bg-[#E8F2EA] px-4 py-3 text-[12px] text-[#28613F] dark:bg-[#26382D] dark:text-[#A5D5B2]"
               >
                 The transfer was completed.
               </p>
             )}
 
-            <footer className="flex flex-col-reverse gap-2 border-t border-[#ececed] pt-4 sm:flex-row sm:justify-end">
+            <footer className="flex flex-col-reverse gap-2 border-t border-[#EFEEE9] pt-4 dark:border-[#303030] sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="rounded-[10px] border border-[#e5e5e7] bg-white px-5 py-3 text-[12px] font-semibold text-[#53555e] disabled:opacity-50"
+                className="rounded-xl bg-[#F1F0EC] px-5 py-3 text-[12px] font-semibold text-[#66675F] transition hover:bg-[#E8E7E1] disabled:opacity-50 dark:bg-[#303030] dark:text-[#D0D0C8] dark:hover:bg-[#383838]"
               >
                 Cancel
               </button>
@@ -404,7 +431,7 @@ export default function TransferMemberModal({
               <button
                 type="submit"
                 disabled={saving || loading || memberships.length === 0}
-                className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#191a1f] px-5 py-3 text-[12px] font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#292A26] px-5 py-3 text-[12px] font-semibold text-white transition hover:bg-[#41423D] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#E9E7E0] dark:text-[#25251F] dark:hover:bg-white"
               >
                 {saving && <RefreshCw size={14} className="animate-spin" />}
                 {saving ? "Transferring..." : "Confirm Transfer"}

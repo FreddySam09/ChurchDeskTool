@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   X,
@@ -20,7 +19,7 @@ import {
 } from "../../services/membership/membershipPhotoService";
 
 const inputClass =
-  "mt-1.5 w-full rounded-xl border border-[#e5e4df] dark:border-[#41423c] bg-white dark:bg-[#20211f] px-3.5 py-3 text-[13px] text-[#202127] dark:text-[#f1f1ec] outline-none transition placeholder:text-[#a0a1a8] dark:placeholder:text-[#85867d] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:bg-[#f4f4f5] dark:disabled:bg-[#292a26]";
+  "mt-1.5 w-full rounded-xl border border-[#e5e4df] dark:border-transparent bg-white dark:bg-[#1C1C1C] px-3.5 py-3 text-[13px] text-[#202127] dark:text-[#f1f1ec] outline-none transition placeholder:text-[#a0a1a8] dark:placeholder:text-[#85867d] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:bg-[#f4f4f5] dark:disabled:bg-[#292a26]";
 
 const labelClass =
   "block w-full text-[12px] font-semibold text-[#53555e] dark:text-[#c5c5bb]";
@@ -97,7 +96,7 @@ function SelectField({
 
 function Section({ icon: Icon, title, description, children }) {
   return (
-    <section className="rounded-xl border border-[#e9e9ec] dark:border-[#41423c] bg-white dark:bg-[#20211f] p-4 sm:p-5">
+    <section className="rounded-xl border border-[#e9e9ec] dark:border-transparent bg-white dark:bg-[#1C1C1C] p-4 sm:p-5">
       <div className="mb-5 flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent-dark)]">
           <Icon size={17} strokeWidth={1.7} />
@@ -373,9 +372,9 @@ export default function EditMembershipModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-membership-title"
-        className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-[620px] flex-col overflow-hidden rounded-xl border border-[#e9e9ec] dark:border-[#41423c] bg-[#f8f8fa] dark:bg-[#1e1f1d] shadow-[0_28px_80px_rgba(0,0,0,0.22)] sm:max-h-[calc(100dvh-2.5rem)]"
+        className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-[620px] flex-col overflow-hidden rounded-xl border border-[#e9e9ec] dark:border-transparent bg-[#f8f8fa] dark:bg-[#1C1C1C] shadow-[0_28px_80px_rgba(0,0,0,0.22)] sm:max-h-[calc(100dvh-2.5rem)]"
       >
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#ececed] dark:border-[#41423c] bg-white dark:bg-[#242522] px-5 py-5 sm:px-6">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#ececed] dark:border-transparent bg-white dark:bg-[#242424] px-5 py-5 sm:px-6">
           <div className="min-w-0">
             <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--accent-dark)]">
               Membership management
@@ -403,7 +402,7 @@ export default function EditMembershipModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Close edit membership"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#ececed] dark:border-[#41423c] bg-white dark:bg-[#292a26] text-[#666873] dark:text-[#c5c5bb] transition hover:bg-[#f4f4f5] dark:hover:bg-[#363731] disabled:opacity-50"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#ececed] dark:border-transparent bg-white dark:bg-[#292929] text-[#666873] dark:text-[#c5c5bb] transition hover:bg-[#f4f4f5] dark:hover:bg-[#353535] disabled:opacity-50"
           >
             <X size={17} />
           </button>
@@ -459,7 +458,7 @@ export default function EditMembershipModal({
             description="Upload or remove the photograph displayed on the membership profile."
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e9e9ec] dark:border-[#41423c] bg-[#f4f4f6] dark:bg-[#292a26]">
+              <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e9e9ec] dark:border-transparent bg-[#f4f4f6] dark:bg-[#292929]">
                 {headPhotoPreview ? (
                   <img
                     src={headPhotoPreview}
@@ -485,7 +484,7 @@ export default function EditMembershipModal({
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e5e7] dark:border-[#41423c] bg-white dark:bg-[#292a26] px-3.5 py-2.5 text-[11px] font-semibold text-[#30313a] dark:text-[#e1e1da] transition hover:bg-[#f7f7f8] dark:hover:bg-[#363731]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e5e7] dark:border-transparent bg-white dark:bg-[#292929] px-3.5 py-2.5 text-[11px] font-semibold text-[#30313a] dark:text-[#e1e1da] transition hover:bg-[#f7f7f8] dark:hover:bg-[#353535]">
                     <Camera size={14} />
                     Choose photo
 
@@ -622,7 +621,7 @@ export default function EditMembershipModal({
             title="Permanent record"
             description="Permanent identifiers are managed by the system and cannot be edited here."
           >
-            <div className="rounded-xl border border-[#e7e6e0] dark:border-[#41423c] bg-[#f6f7fb] dark:bg-[#292a26] p-3.5">
+            <div className="rounded-xl border border-[#e7e6e0] dark:border-transparent bg-[#f6f7fb] dark:bg-[#292929] p-3.5">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-[#858792] dark:text-[#a5a59d]">
                 Permanent membership ID
               </p>
@@ -648,12 +647,12 @@ export default function EditMembershipModal({
           )}
         </form>
 
-        <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[#ececed] dark:border-[#41423c] bg-white dark:bg-[#242522] p-4 sm:flex-row sm:justify-end sm:px-6">
+        <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[#ececed] dark:border-transparent bg-white dark:bg-[#242424] p-4 sm:flex-row sm:justify-end sm:px-6">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="min-h-10 rounded-lg border border-[#e5e5e7] dark:border-[#41423c] bg-white dark:bg-[#292a26] px-5 py-2.5 text-[12px] font-semibold text-[#53555e] dark:text-[#d0d0c8] transition hover:bg-[#f4f4f5] dark:hover:bg-[#363731] disabled:opacity-50"
+            className="min-h-10 rounded-lg border border-[#e5e5e7] dark:border-transparent bg-white dark:bg-[#292929] px-5 py-2.5 text-[12px] font-semibold text-[#53555e] dark:text-[#d0d0c8] transition hover:bg-[#f4f4f5] dark:hover:bg-[#353535] disabled:opacity-50"
           >
             Cancel
           </button>
