@@ -88,6 +88,7 @@ function MembershipCard({ membership, onOpen }) {
 
   return (
     <article
+      data-membership-mode={isBranch ? "branch" : "household"}
       role="link"
       tabIndex={0}
       aria-label={`Open membership ${displayNumber}`}
@@ -98,148 +99,87 @@ function MembershipCard({ membership, onOpen }) {
           onOpen(membership);
         }
       }}
-      className="group relative isolate h-[290px] cursor-pointer
-        overflow-hidden rounded-[24px]
-        border border-white/60 bg-[#252525]
-        shadow-[0_4px_15px_rgba(15,15,20,0.08)]
-        transition-all duration-500 ease-out
-        hover:-translate-y-1
-        hover:border-white/80
-        hover:shadow-[0_18px_40px_rgba(15,15,20,0.20)]
-        focus-visible:outline-none
-        focus-visible:ring-2 focus-visible:ring-[#536bd6]
-        focus-visible:ring-offset-2"
+      className="group relative isolate h-[290px] cursor-pointer overflow-hidden rounded-[24px] border border-white/60 bg-[#252525] shadow-[0_4px_15px_rgba(15,15,20,0.08)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-white/80 hover:shadow-[0_14px_32px_rgba(15,15,20,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#536bd6] focus-visible:ring-offset-2"
     >
       {imageUrl ? (
         <img
           src={imageUrl}
-          alt={membership.card_head_name ||
-              membership.head_name ||
-              membership.head?.name ||
-              "Head not assigned"}
-          className="
-            absolute inset-0 h-full w-full
-            object-cover object-center
-            transition-transform duration-700 ease-out
-            group-hover:scale-110
-          "
+          alt={
+            membership.card_head_name ||
+            membership.head_name ||
+            membership.head?.name ||
+            "Head not assigned"
+          }
+          className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.035]"
         />
       ) : (
-        <div className="
-          absolute inset-0 flex items-center justify-center
-          bg-gradient-to-br from-[#777984] via-[#41434c] to-[#17181d]
-        ">
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#777984] via-[#41434c] to-[#17181d]">
           <img
-          src="https://csyylshgxedhvojaikph.supabase.co/storage/v1/object/sign/ChurchDeskBucket/membership-photos/WhatsApp%20Image%202026-11-18%20at%2018.54.41.jpeg?token=eyJraWQiOiI2YjYzNzg2Mi02MzQwLTQzODktOTFmMy0zNDllZWRjNjU4OTYiLCJhbGciOiJIUzUxMiJ9.eyJ1cmwiOiJDaHVyY2hEZXNrQnVja2V0L21lbWJlcnNoaXAtcGhvdG9zL1doYXRzQXBwIEltYWdlIDIwMjYtMTEtMTggYXQgMTguNTQuNDEuanBlZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTUwMjc4ODEsImV4cCI6MzE1NTM2MzQ5MTg4MX0.uHJAMw9R-W9xS-aitvBoZmIXSnJhESGBH1HvmBW0ySt6o2GWdmrzS06apQ3PSoChTkJrRKbu3U3moCQdT28dXw"
-          alt={membership.card_head_name ||
+            src="https://csyylshgxedhvojaikph.supabase.co/storage/v1/object/sign/ChurchDeskBucket/membership-photos/Minimalist%20Geometric%20Family%20Icon.jpg?token=eyJraWQiOiI2YjYzNzg2Mi02MzQwLTQzODktOTFmMy0zNDllZWRjNjU4OTYiLCJhbGciOiJIUzUxMiJ9.eyJ1cmwiOiJDaHVyY2hEZXNrQnVja2V0L21lbWJlcnNoaXAtcGhvdG9zL01pbmltYWxpc3QgR2VvbWV0cmljIEZhbWlseSBJY29uLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYwNjEzNzMsImV4cCI6MTgyNzU5NzM3M30.tCykejlpI5FIEIjnS39uePZjaVo3-p0LfVcMzQRQpWoV7VRIHpAYow-c01Rx91xS6_o-evX6KyvaMX-YLPDyEQ"
+            alt={
+              membership.card_head_name ||
               membership.head_name ||
               membership.head?.name ||
-              "Head not assigned"}
-          className="
-            absolute inset-0 h-full w-full
-            object-cover object-center
-            transition-transform duration-700 ease-out
-            group-hover:scale-110
-          "
-        />
+              "Head not assigned"
+            }
+            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+          />
         </div>
       )}
-      <div className={`absolute inset-0 bg-gradient-to-b 
-      ${imageUrl ? 'from-transparent via-transparent to-white/40 hover:to-white/40' : 'from-black/20 via-transparent to-black/80'}`}
-       />
 
-      {/* Glossy overlay */}
-      <div className="
-        pointer-events-none absolute inset-0 z-10
-        bg-gradient-to-br from-white/20 via-transparent to-transparent
-        opacity-40 transition-opacity duration-500
-        group-hover:opacity-80
-      " />
+      {/* Consistent dark lower gradient for readable text in both themes */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-b from-black/0 via-black/5 via-[38%] to-black/85"
+        aria-hidden="true"
+      />
 
-      {/* Shine sweep */}
-      <div className="
-        pointer-events-none absolute -inset-y-full -left-1/2 z-20
-        w-1/2 rotate-[25deg]
-        bg-gradient-to-r from-transparent via-white/20 to-transparent
-        transition-transform duration-1000 ease-in-out
-        group-hover:translate-x-[350%]
-      " />
+      {/* Subtle glass overlay */}
+      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-35 transition-opacity duration-300 group-hover:opacity-45" />
+
+      {/* Restrained shine effect */}
+      <div className="pointer-events-none absolute -inset-y-full -left-1/2 z-20 w-1/2 rotate-[25deg] bg-gradient-to-r from-transparent via-white/12 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-[350%]" />
+
+      {/* Membership number */}
       <div className="absolute right-4 top-4 z-30">
-        <span className="
-          inline-flex h-10 min-w-8 items-center justify-center
-          rounded-sm border border-white/30
-          bg-white/20 px-3
-          text-[20px] font-bold tracking-wide text-black
-          shadow-sm backdrop-blur-xl
-        ">
+        <span className="inline-flex h-10 min-w-8 items-center justify-center rounded-sm border border-white/30 bg-white/20 px-3 text-[20px] font-bold tracking-wide text-black shadow-sm backdrop-blur-xl">
           {displayNumber}
         </span>
       </div>
-      <div className="
-        absolute inset-x-0 bottom-0 z-30
-        p-5 sm:p-6
-      ">
-        {/* Always visible name */}
-        <div className="
-          transition-all duration-500 ease-out
-          group-hover:-translate-y-2
-        ">
+
+      {/* Card content */}
+      <div className="absolute inset-x-0 bottom-0 z-30 p-5 sm:p-6">
+        {/* Always visible name and location */}
+        <div className="transition-all duration-300 ease-out group-hover:-translate-y-1">
           {isBranch && (
-            <div className="
-              mb-2 inline-flex items-center gap-1.5
-              rounded-full border border-white/20
-              bg-white/15 px-2.5 py-1
-              text-[10px] font-semibold text-white
-              backdrop-blur-md
-            ">
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm">
               <GitBranch size={12} />
               Branch of {membership.membership_number || "—"}
             </div>
           )}
 
-          <h2 className={`
-            line-clamp-2 max-w-[90%]
-            text-[22px] font-bold leading-tight
-            tracking-[-0.5px] ${imageUrl ? 'text-black' : 'text-white'}
-            drop-shadow-lg sm:text-[25px]
-          `}>
-            {membership.card_head_name ||
-              membership.head_name ||
-              membership.head?.name ||
-              "Head not assigned"}
-          </h2>
+          <h2 className="!text-white line-clamp-2 max-w-[90%] text-[22px] font-bold leading-tight tracking-[-0.5px] drop-shadow-[0_2px_5px_rgba(0,0,0,0.75)] sm:text-[25px]">
+  {membership.card_head_name ||
+    membership.head_name ||
+    membership.head?.name ||
+    "Head not assigned"}
+</h2>
 
-          <p className="
-            mt-1 text-[12px] font-medium text-white/75
-          ">
+          <p className="mt-1 text-[12px] font-medium text-white/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
             {area || "Location not recorded"}
           </p>
+
           {displayNumber === "—" && (
-            <p className="mt-1 text-[11px] text-[#92939b]">
+            <p className="mt-1 text-[11px] text-white/80">
               Awaiting membership number
             </p>
           )}
         </div>
 
         {/* Details revealed on hover */}
-        <div className="
-          grid grid-rows-[0fr]
-          opacity-0 blur-[3px]
-          transition-all duration-500 ease-out
-          group-hover:mt-4
-          group-hover:grid-rows-[1fr]
-          group-hover:opacity-100
-          group-hover:blur-0
-          motion-reduce:transition-none
-        ">
+        <div className="grid grid-rows-[0fr] opacity-0 blur-[2px] transition-all duration-300 ease-out group-hover:mt-4 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-hover:blur-0 motion-reduce:transition-none">
           <div className="overflow-hidden">
-            <div className="
-              border-t border-white/25 pt-3
-            ">
-              <div className="
-                flex flex-wrap items-center
-                justify-between gap-3
-              ">
+            <div className="border-t border-white/25 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-[12px] font-medium text-white/90">
                     {membership.member_count ?? 0}{" "}
@@ -258,27 +198,15 @@ function MembershipCard({ membership, onOpen }) {
                   )}
                 </div>
 
-                <span className="
-                  rounded-full border border-white/30
-                  bg-white/15 px-2.5 py-1
-                  text-[10px] font-semibold text-white
-                  backdrop-blur-lg
-                ">
+                <span className="rounded-full border border-white/30 bg-black/40 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm">
                   {membership.membership_status || "Unknown"}
                 </span>
               </div>
 
-              <div className="
-                mt-4 flex items-center justify-between
-                text-[12px] font-semibold text-white
-              ">
+              <div className="mt-4 flex items-center justify-between text-[12px] font-semibold text-white">
                 <span>Membership Profile</span>
 
-                <span className="
-                  inline-flex items-center gap-1
-                  transition-transform duration-300
-                  group-hover:translate-x-1
-                ">
+                <span className="inline-flex items-center gap-1 transition-transform duration-300 group-hover:translate-x-1">
                   View Profile
                   <ChevronRight size={16} />
                 </span>
@@ -287,14 +215,9 @@ function MembershipCard({ membership, onOpen }) {
           </div>
         </div>
       </div>
-      <div 
-        className="
-          pointer-events-none absolute inset-0 z-20
-          rounded-[24px] border border-white/10
-          transition-all duration-500
-          group-hover:border-white/40
-          group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
-      />
+
+      {/* Subtle card edge */}
+      <div className="pointer-events-none absolute inset-0 z-20 rounded-[24px] border border-white/10 transition-colors duration-300 group-hover:border-white/30" />
     </article>
   );
 }
@@ -729,9 +652,7 @@ export default function MembershipPage() {
       )}
 
       {importModalOpen && canManageMemberships && (
-        <MembershipImportModal
-          onClose={() => setImportModalOpen(false)}
-        />
+        <MembershipImportModal onClose={() => setImportModalOpen(false)} />
       )}
     </div>
   );

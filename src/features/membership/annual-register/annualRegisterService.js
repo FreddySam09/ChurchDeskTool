@@ -1,5 +1,8 @@
 import { supabase } from "../../../lib/supabase";
-import { compareMembershipNumbers } from "./annualRegisterUtils";
+import {
+  compareMembershipNumbers,
+  buildOrderedEntries,
+} from "./annualRegisterUtils";
 
 const TODAY = () => new Date().toISOString().slice(0, 10);
 
@@ -248,7 +251,7 @@ export async function createRegisterSnapshot(registerId) {
       .from("membership_structure_assignments")
       .select("membership_id, member_id, branch_id, relationship_to_head")
       .lte("valid_from", today)
-      .or(`valid_until.is.null,valid_until.gte.${today}`),
+      .or(`valid_until.is.null,valid_until.gt.${today}`),
   ]);
 
   if (membershipResult.error) throw membershipResult.error;
@@ -405,6 +408,7 @@ export async function createRegisterSnapshot(registerId) {
 
 
 
+
 export async function setEntryIncluded(entry, included) {
   if (!entry?.id || !entry?.annual_register_id) {
     throw new Error("The register entry is missing its ID.");
@@ -441,9 +445,6 @@ export async function setEntryIncluded(entry, included) {
     currentEntry.entry_type !== "Independent Split";
 
   if (!included) {
-    // When removing a parent, convert its attached branches into
-    // independent entries in this draft. Preserve their parent links
-    // so the original structure can be restored later.
     if (isParent) {
       const { error: branchesError } = await supabase
         .from("annual_membership_entries")
@@ -458,8 +459,6 @@ export async function setEntryIncluded(entry, included) {
       if (branchesError) throw branchesError;
     }
 
-    // Do not set membership_number to null.
-    // The database requires this field even for excluded entries.
     const { error } = await supabase
       .from("annual_membership_entries")
       .update({
@@ -486,12 +485,6 @@ export async function setEntryIncluded(entry, included) {
 
     if (error) throw error;
 
-    // Restore branches attached to this parent that were automatically
-    // converted to independent entries. Intentionally split branches
-    // have a null parent_entry_id and remain independent.
-    
-    // Restore branches that were automatically converted to independent
-    // splits when this parent was removed. Keep excluded branches excluded.
     if (isParent) {
       const { data: convertedBranches, error: branchesError } =
         await supabase
@@ -513,7 +506,6 @@ export async function setEntryIncluded(entry, included) {
 
         if (restoreError) throw restoreError;
 
-        // A branch containing exactly one person has that person as its head.
         const { data: assignments, error: assignmentError } =
           await supabase
             .from("annual_member_assignments")
@@ -526,28 +518,23 @@ export async function setEntryIncluded(entry, included) {
           const { error: headError } = await supabase
             .from("annual_member_assignments")
             .update({
-  is_head: true,
-  relationship_to_head: "Branch Head",
-})
+              is_head: true,
+              relationship_to_head: "Branch Head",
+            })
             .eq("id", assignments[0].id);
 
           if (headError) throw headError;
         }
       }
     }
-
   }
 
-  // Re-read the draft so renumbering uses the latest saved structure.
-  const { data: entries, error: entriesError } = await supabase
-    .from("annual_membership_entries")
-    .select("*")
-    .eq("annual_register_id", registerId)
-    .order("sort_order", { ascending: true });
+  // IMPORTANT:
+  // Use listRegisterEntries(), not select("*").
+  // This loads the branch relationship, including its suffix.
+  const freshEntries = await listRegisterEntries(registerId);
 
-  if (entriesError) throw entriesError;
-
-  await saveEntryOrder(registerId, entries ?? []);
+  await saveEntryOrder(registerId, freshEntries);
 
   await recordRegisterHistory(
     registerId,
@@ -562,6 +549,7 @@ export async function setEntryIncluded(entry, included) {
     },
   );
 }
+
 
 
 
@@ -588,22 +576,26 @@ export async function setEntryHead(entry, memberId) {
 
 
 export async function setEntryNumber(entry, value) {
-  const proposed = String(value ?? "").trim();
+  if (!entry?.id || !entry?.annual_register_id) {
+    throw new Error("The register entry is missing its ID.");
+  }
+
+  const proposed = String(value ?? "").trim().toUpperCase();
 
   if (!proposed) {
     throw new Error("Enter a proposed membership number.");
   }
 
-  if (!/^[A-Za-z0-9]+$/.test(proposed)) {
-    throw new Error(
-      "Membership numbers can contain only letters and numbers.",
-    );
+  if (!/^[A-Z0-9]+$/.test(proposed)) {
+    throw new Error("Membership numbers can contain only letters and numbers.");
   }
+
+  const registerId = entry.annual_register_id;
 
   const { data: register, error: registerError } = await supabase
     .from("annual_registers")
     .select("id, status")
-    .eq("id", entry.annual_register_id)
+    .eq("id", registerId)
     .single();
 
   if (registerError) throw registerError;
@@ -612,106 +604,76 @@ export async function setEntryNumber(entry, value) {
     throw new Error("Finalised registers are read-only.");
   }
 
-  const { error } = await supabase
+  const { data: currentEntry, error: entryError } = await supabase
     .from("annual_membership_entries")
-    .update({ membership_number: proposed })
+    .select("id, membership_number, entry_type, branch_id")
     .eq("id", entry.id)
-    .eq("annual_register_id", entry.annual_register_id);
+    .eq("annual_register_id", registerId)
+    .single();
 
-  if (error) throw error;
+  if (entryError) throw entryError;
 
-  // When changing a main membership number, update its attached branches.
-  if (!entry.branch_id && entry.entry_type !== "Branch") {
+  const previousNumber = currentEntry.membership_number ?? "";
+
+  if (previousNumber === proposed) return;
+
+  const updates = [
+    supabase
+      .from("annual_membership_entries")
+      .update({ membership_number: proposed })
+      .eq("id", entry.id)
+      .eq("annual_register_id", registerId),
+  ];
+
+  // A parent number change updates its attached branch numbers,
+  // preserving the actual suffix stored in membership_branches.
+  if (!currentEntry.branch_id && currentEntry.entry_type === "Membership") {
     const { data: children, error: childrenError } = await supabase
       .from("annual_membership_entries")
       .select(`
         id,
-        membership_number,
+        branch_id,
         branch:membership_branches!annual_membership_entries_branch_id_fkey (
           suffix
         )
       `)
-      .eq("annual_register_id", entry.annual_register_id)
+      .eq("annual_register_id", registerId)
       .eq("parent_entry_id", entry.id)
       .eq("entry_type", "Branch");
 
     if (childrenError) throw childrenError;
 
     for (const child of children ?? []) {
-      const suffix =
-        child.branch?.suffix ||
-        String(child.membership_number ?? "").replace(
-          String(entry.membership_number ?? ""),
-          "",
+      const suffix = child.branch?.suffix;
+
+      if (!suffix) {
+        throw new Error(
+          "A branch suffix is missing. Correct the branch before changing this number.",
         );
+      }
 
-      const { error: childError } = await supabase
-        .from("annual_membership_entries")
-        .update({ membership_number: `${proposed}${suffix}` })
-        .eq("id", child.id)
-        .eq("annual_register_id", entry.annual_register_id);
-
-      if (childError) throw childError;
+      updates.push(
+        supabase
+          .from("annual_membership_entries")
+          .update({ membership_number: `${proposed}${suffix}` })
+          .eq("id", child.id)
+          .eq("annual_register_id", registerId),
+      );
     }
   }
 
-  // Reload the latest entries after saving the proposed number.
-  const { data: entries, error: entriesError } = await supabase
-    .from("annual_membership_entries")
-    .select("*")
-    .eq("annual_register_id", entry.annual_register_id)
-    .order("sort_order", { ascending: true });
+  // Each update is checked. The database RPC version will make this
+  // multi-row operation atomic; this prevents silent partial success.
+  const results = await Promise.all(updates);
 
-  if (entriesError) throw entriesError;
+  const failed = results.find((result) => result.error);
+  if (failed?.error) throw failed.error;
 
-  const allEntries = entries ?? [];
-
-  // Sort included entries naturally by their proposed numbers.
-  // A parent stays before its attached branches: 2, 2A, 2B, 3.
-  const includedEntries = allEntries
-    .filter((item) => item.is_included)
-    .sort((a, b) => {
-      const numberA = String(a.membership_number ?? "");
-      const numberB = String(b.membership_number ?? "");
-
-      const numberComparison = numberA.localeCompare(
-        numberB,
-        undefined,
-        {
-          numeric: true,
-          sensitivity: "base",
-        },
-      );
-
-      if (numberComparison !== 0) return numberComparison;
-
-      // If numbers tie, put the main membership before its branch.
-      if (!a.branch_id && b.branch_id) return -1;
-      if (a.branch_id && !b.branch_id) return 1;
-
-      return (a.sort_order ?? 0) - (b.sort_order ?? 0);
-    });
-
-  // Keep removed entries at the end, preserving their existing order.
-  const removedEntries = allEntries
-    .filter((item) => !item.is_included)
-    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-
-  // Persist the new order and recalculate the proposed numbers.
-  await saveEntryOrder(entry.annual_register_id, [
-    ...includedEntries,
-    ...removedEntries,
-  ]);
-
-  await recordRegisterHistory(
-    entry.annual_register_id,
-    "PROPOSED_NUMBER_CHANGED",
-    {
-      entry_id: entry.id,
-      previous_number: entry.membership_number ?? null,
-      proposed_number: proposed,
-    },
-  );
+  await recordRegisterHistory(registerId, "PROPOSED_NUMBER_CHANGED", {
+    entry_id: entry.id,
+    previous_number: previousNumber,
+    proposed_number: proposed,
+  });
 }
 
 
@@ -759,161 +721,29 @@ export async function undoBranchSplitInDraft(entry) {
 
 
 
+
+
 export async function saveEntryOrder(registerId, entries) {
-  const activeEntries = entries.filter((entry) => entry.is_included);
-  const removedEntries = entries.filter((entry) => !entry.is_included);
-
-  // Fetch the actual suffixes because raw annual-register entries
-  // do not necessarily contain a `suffix` property.
-  const branchIds = [
-    ...new Set(
-      entries
-        .map((entry) => entry.branch_id)
-        .filter(Boolean),
-    ),
-  ];
-
-  const suffixByBranchId = new Map();
-
-  if (branchIds.length > 0) {
-    const { data: branches, error: branchError } = await supabase
-      .from("membership_branches")
-      .select("id, suffix")
-      .in("id", branchIds);
-
-    if (branchError) throw branchError;
-
-    for (const branch of branches ?? []) {
-      suffixByBranchId.set(branch.id, branch.suffix ?? "");
-    }
+  if (!registerId) {
+    throw new Error("No register was selected.");
   }
 
-  // Assign numbers to included main memberships and independent splits.
-  const mainNumbers = new Map();
-  let number = 0;
+  const orderedEntries = buildOrderedEntries(entries);
 
-  for (const entry of activeEntries) {
-    const isIndependent = entry.entry_type === "Independent Split";
-    const isMainMembership =
-      !entry.branch_id && entry.entry_type !== "Branch";
+  const updates = orderedEntries.map((entry) => ({
+    id: entry.id,
+    sort_order: entry.sort_order,
+    membership_number: entry.membership_number,
+  }));
 
-    if (isIndependent || isMainMembership) {
-      number += 1;
-      mainNumbers.set(entry.id, String(number));
-    }
-  }
-
-  const updates = entries.map((entry, index) => {
-    // Never clear the number of a removed entry.
-    if (!entry.is_included) {
-      return {
-        id: entry.id,
-        sort_order: index + 1,
-        membership_number: String(entry.membership_number ?? ""),
-      };
-    }
-
-    let membershipNumber = "";
-
-    if (mainNumbers.has(entry.id)) {
-      membershipNumber = mainNumbers.get(entry.id);
-    } else if (
-      entry.entry_type === "Branch" &&
-      entry.branch_id &&
-      entry.parent_entry_id
-    ) {
-      const parentNumber = mainNumbers.get(entry.parent_entry_id);
-      const suffix =
-        suffixByBranchId.get(entry.branch_id) ??
-        entry.suffix ??
-        "";
-
-      if (!parentNumber) {
-        throw new Error(
-          `Cannot number branch "${entry.membership_id ?? entry.id}": ` +
-          "its parent has no active register number. Restore the parent " +
-          "or split the branch into an independent membership.",
-        );
-      }
-
-      membershipNumber = `${parentNumber}${suffix}`;
-    } else {
-      // Preserve an existing number if this entry isn't renumbered here.
-      membershipNumber = String(entry.membership_number ?? "");
-    }
-
-    if (!membershipNumber.trim()) {
-      throw new Error(
-        `No proposed membership number could be assigned to entry ${entry.id}.`,
-      );
-    }
-
-    return {
-      id: entry.id,
-      sort_order: index + 1,
-      membership_number: membershipNumber,
-    };
+  const { error } = await supabase.rpc("save_annual_register_order", {
+    p_register_id: registerId,
+    p_updates: updates,
   });
 
-  // Validate numbers among included entries only.
-  // Removed entries may retain their historical numbers.
-  const numberOwners = new Map();
+  if (error) throw error;
 
-  for (const entry of updates) {
-    const source = entries.find((item) => item.id === entry.id);
-
-    if (!source?.is_included) continue;
-
-    const normalizedNumber = entry.membership_number
-      .trim()
-      .toUpperCase();
-
-    if (numberOwners.has(normalizedNumber)) {
-      throw new Error(
-        `Duplicate proposed membership number "${entry.membership_number}". ` +
-        "Each included membership must have a unique number.",
-      );
-    }
-
-    numberOwners.set(normalizedNumber, entry.id);
-  }
-
-  // Persist only after all proposed numbers have passed validation.
-  
-  // Pass 1: temporarily give every entry a unique number.
-  // This prevents collisions while numbers are being reassigned.
-  for (const update of updates) {
-    const temporaryNumber =
-      `TMP${update.id.replace(/-/g, "").toUpperCase()}`;
-
-    const { error } = await supabase
-      .from("annual_membership_entries")
-      .update({ membership_number: temporaryNumber })
-      .eq("id", update.id)
-      .eq("annual_register_id", registerId);
-
-    if (error) throw error;
-  }
-
-  // Pass 2: persist the validated final numbers and order.
-  for (const update of updates) {
-    const { error } = await supabase
-      .from("annual_membership_entries")
-      .update({
-        sort_order: update.sort_order,
-        membership_number: update.membership_number,
-      })
-      .eq("id", update.id)
-      .eq("annual_register_id", registerId);
-
-    if (error) throw error;
-  }
-
-  await recordRegisterHistory(registerId, "ENTRIES_REORDERED", {
-    included_count: activeEntries.length,
-    removed_count: removedEntries.length,
-  });
-
+  return orderedEntries;
 }
 
 
@@ -1028,7 +858,7 @@ export async function resyncAnnualRegisterDraft(registerId) {
       .from("membership_structure_assignments")
       .select("membership_id, member_id, branch_id, relationship_to_head")
       .lte("valid_from", today)
-      .or(`valid_until.is.null,valid_until.gte.${today}`),
+      .or(`valid_until.is.null,valid_until.gt.${today}`),
   ]);
 
   if (entriesResult.error) throw entriesResult.error;

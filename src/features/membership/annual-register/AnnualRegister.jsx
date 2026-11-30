@@ -40,6 +40,7 @@ export default function AnnualRegister() {
     deleteDraft,
     resyncDraft,
     finaliseSelectedRegister,
+    savingOrder,
   } = useAnnualRegister();
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -51,8 +52,6 @@ export default function AnnualRegister() {
   );
   const [populateSnapshot, setPopulateSnapshot] = useState(true);
 
-  // A register is read-only if it is finalised OR the current user
-  // does not have permission to write to the Membership workspace.
   const readOnly =
     !canManageRegister || selectedRegister?.status === "Finalised";
 
@@ -91,7 +90,7 @@ export default function AnnualRegister() {
     try {
       await changeStatus(status);
     } catch {
-      // Error is shown in the page alert.
+      // Error is displayed by the hook.
     }
   }
 
@@ -101,7 +100,7 @@ export default function AnnualRegister() {
     try {
       await toggleEntryIncluded(entry, included);
     } catch {
-      // Error is shown in the page alert.
+      // Error is displayed by the hook.
     }
   }
 
@@ -111,7 +110,7 @@ export default function AnnualRegister() {
     try {
       await designateHead(entry, memberId);
     } catch {
-      // Error is shown in the page alert.
+      // Error is displayed by the hook.
     }
   }
 
@@ -127,7 +126,7 @@ export default function AnnualRegister() {
     try {
       await splitBranch(entry);
     } catch {
-      // Error is shown in the page alert.
+      // Error is displayed by the hook.
     }
   }
 
@@ -137,7 +136,7 @@ export default function AnnualRegister() {
     try {
       await reorderEntries(nextEntries);
     } catch {
-      // Error is shown in the page alert.
+      // Error is displayed by the hook.
     }
   }
 
@@ -147,7 +146,7 @@ export default function AnnualRegister() {
     try {
       await updateEntryNumber(entry, value);
     } catch {
-      // Error is shown in the page alert.
+      // Error is displayed by the hook.
     }
   }
 
@@ -163,7 +162,7 @@ export default function AnnualRegister() {
     try {
       await undoSplitBranch(entry);
     } catch {
-      // Error is shown in the page alert.
+      // Error is displayed by the hook.
     }
   }
 
@@ -184,7 +183,7 @@ export default function AnnualRegister() {
 
       await refresh();
     } catch {
-      // Error is shown in the page alert.
+      // Error is displayed by the hook.
     }
   }
 
@@ -215,7 +214,6 @@ export default function AnnualRegister() {
         "Failed to delete annual register draft:",
         deleteError,
       );
-      // useAnnualRegister sets the error displayed on the page.
     }
   }
 
@@ -239,18 +237,18 @@ export default function AnnualRegister() {
       await finaliseSelectedRegister();
       await refresh();
     } catch {
-      // The hook already stores and displays the database error.
+      // Error is displayed by the hook.
     }
   }
 
   if (isFellowshipLeader) {
     return (
-      <section className="rounded-[16px] border border-[#ececed] bg-white p-6">
-        <h1 className="text-[20px] font-extrabold text-[#131418]">
+      <section className="rounded-2xl border border-[#e5e5e7] bg-white p-5 dark:border-[#383838] dark:bg-[#1c1c1c]">
+        <h1 className="text-lg font-bold text-[#202124] dark:text-[#f1f1ec]">
           Annual Register unavailable
         </h1>
 
-        <p className="mt-2 text-[13px] leading-6 text-[#777984]">
+        <p className="mt-2 max-w-xl text-sm leading-6 text-[#777984] dark:text-[#a5a59d]">
           Annual household registers are not available to Fellowship Leaders.
           You can manage members in your assigned fellowships through the
           Groups workspace.
@@ -259,7 +257,7 @@ export default function AnnualRegister() {
         <button
           type="button"
           onClick={() => navigate("/groups")}
-          className="mt-4 rounded-xl bg-[#191a1f] px-4 py-3 text-[12px] font-semibold text-white"
+          className="mt-4 rounded-xl bg-[#1e1e1e] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-85 dark:bg-white dark:text-[#1e1e1e]"
         >
           Open Groups
         </button>
@@ -268,20 +266,16 @@ export default function AnnualRegister() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f4f5] p-4 text-[#131418] sm:p-6 lg:p-8">
+    <main className="min-h-screen bg-none p-4 text-[#202124] dark:bg-none dark:text-[#f1f1ec] sm:p-5 lg:p-6">
       <div className="mx-auto w-full max-w-[1900px]">
         {/* Page heading */}
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#92939b]">
-              Church Desk
-            </p>
-
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-[#202124] dark:text-[#f1f1ec]">
               Annual Membership Register
             </h1>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#777984]">
+            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#777984] dark:text-[#a5a59d]">
               Prepare yearly membership records, review branch structures,
               manage numbering, and check assigned household heads.
             </p>
@@ -291,7 +285,7 @@ export default function AnnualRegister() {
             type="button"
             onClick={refresh}
             disabled={loading || working}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-[#e9e9eb] bg-white px-4 py-2.5 text-sm font-medium text-[#25262c] transition hover:bg-[#f7f7f8] disabled:cursor-not-allowed disabled:opacity-50 sm:self-center"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-[#e5e5e7] bg-white px-4 py-2.5 text-sm font-medium text-[#33343a] transition hover:bg-[#f8f8f9] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#383838] dark:bg-[#242424] dark:text-[#e5e5e0] dark:hover:bg-[#2c2c2c] sm:self-center"
           >
             <span aria-hidden="true">↻</span>
             Refresh
@@ -299,8 +293,8 @@ export default function AnnualRegister() {
         </div>
 
         {!canManageRegister && (
-          <div className="mb-5 rounded-xl border border-[#e5e5e7] bg-white px-4 py-3">
-            <p className="text-[12px] leading-5 text-[#53555e]">
+          <div className="mb-4 rounded-xl border border-[#e5e5e7] bg-white px-4 py-3 dark:border-[#383838] dark:bg-[#1c1c1c]">
+            <p className="text-xs leading-5 text-[#53555e] dark:text-[#c0c0b8]">
               You have read-only access to the Annual Membership Register.
               You can view register entries and activity history, but cannot
               create or modify register records.
@@ -312,58 +306,64 @@ export default function AnnualRegister() {
         {error && (
           <div
             role="alert"
-            className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center"
+            className="mb-4 flex flex-col justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 dark:border-rose-900/60 dark:bg-rose-950/30 sm:flex-row sm:items-center"
           >
-            <p className="text-sm leading-6 text-rose-700">{error}</p>
+            <p className="text-sm leading-6 text-rose-700 dark:text-rose-300">
+              {error}
+            </p>
 
             <button
               type="button"
               onClick={() => setError("")}
-              className="self-start text-xs font-medium text-rose-700 underline underline-offset-4 sm:self-center"
+              className="self-start text-xs font-semibold text-rose-700 underline underline-offset-4 dark:text-rose-300 sm:self-center"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* Register navigation and selected register summary */}
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
-          <RegisterSidebar
-            registers={registers}
-            selectedRegisterId={selectedRegisterId}
-            onSelect={selectRegister}
-            onCreate={
-              canManageRegister
-                ? () => setCreateDialogOpen(true)
-                : undefined
-            }
-            onDelete={
-              canManageRegister
-                ? handleDeleteRegisterDraft
-                : undefined
-            }
-            loading={loading}
-            working={working}
-          />
+        {/* Register navigation and editor */}
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
+          {/* Register sidebar */}
+          <div className="min-w-0">
+            <RegisterSidebar
+              registers={registers}
+              selectedRegisterId={selectedRegisterId}
+              onSelect={selectRegister}
+              onCreate={
+                canManageRegister
+                  ? () => setCreateDialogOpen(true)
+                  : undefined
+              }
+              onDelete={
+                canManageRegister
+                  ? handleDeleteRegisterDraft
+                  : undefined
+              }
+              loading={loading}
+              working={working}
+            />
+          </div>
 
-          <div className="min-w-0 space-y-5">
+          {/* Selected register content */}
+          <div className="min-w-0 space-y-4">
             {loading && !selectedRegister ? (
-              <div className="rounded-2xl border border-[#e9e9eb] bg-white p-10 text-center text-sm text-[#777984]">
+              <div className="rounded-2xl border border-[#e5e5e7] bg-white p-8 text-center text-sm text-[#777984] dark:border-[#383838] dark:bg-[#1c1c1c] dark:text-[#a5a59d]">
                 Loading annual register...
               </div>
             ) : !selectedRegister ? (
-              <section className="flex min-h-[244px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#e9e9eb] bg-white px-6 py-10 text-center sm:px-10">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f4f4f5] text-xl text-[#53555e]">
+              <section className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#d9dadd] bg-white px-6 py-8 text-center dark:border-[#414141] dark:bg-[#1c1c1c]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-light)] text-lg font-semibold text-[var(--accent-dark)]">
                   +
                 </div>
 
-                <h2 className="mt-4 text-lg font-semibold text-[#131418]">
+                <h2 className="mt-3 text-base font-semibold text-[#202124] dark:text-[#f1f1ec]">
                   {canManageRegister
                     ? "Start an annual register"
                     : "No annual register selected"}
                 </h2>
 
-                <p className="mt-2 max-w-lg text-sm leading-6 text-[#777984]">
+                <p className="mt-1.5 max-w-lg text-sm leading-6 text-[#777984] dark:text-[#a5a59d]">
                   {canManageRegister
                     ? "Create a draft and optionally copy the current membership structure into it."
                     : "There are no annual registers available to display."}
@@ -373,50 +373,48 @@ export default function AnnualRegister() {
                   <button
                     type="button"
                     onClick={() => setCreateDialogOpen(true)}
-                    className="mt-5 rounded-xl bg-[#191a1f] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#33343a]"
+                    className="mt-4 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
                   >
                     Create first draft
                   </button>
                 )}
               </section>
             ) : (
-              <RegisterHeader
-                register={selectedRegister}
-                entries={entries}
-                working={working}
-                onStatusChange={handleStatusChange}
-                onFinalise={handleFinaliseRegister}
-              />
+              <>
+                <RegisterHeader
+                  register={selectedRegister}
+                  entries={entries}
+                  working={working}
+                  onStatusChange={handleStatusChange}
+                  onFinalise={handleFinaliseRegister}
+                />
+
+                <RegisterEntries
+                  entries={entries}
+                  loading={loading}
+                  working={working}
+                  savingOrder={savingOrder}
+                  readOnly={readOnly}
+                  onResync={handleResyncDraft}
+                  onToggleIncluded={handleToggleIncluded}
+                  onDesignateHead={handleDesignateHead}
+                  onSplitBranch={handleSplitBranch}
+                  onUndoSplit={handleUndoSplit}
+                  onReorder={handleReorder}
+                  onNumberChange={handleNumberChange}
+                />
+
+                <RegisterHistory history={history} loading={loading} />
+              </>
             )}
           </div>
         </div>
-
-        {/* Full-width register editor */}
-        {selectedRegister && (
-          <div className="mt-5 min-w-0 space-y-5">
-            <RegisterEntries
-              entries={entries}
-              loading={loading}
-              working={working}
-              readOnly={readOnly}
-              onResync={handleResyncDraft}
-              onToggleIncluded={handleToggleIncluded}
-              onDesignateHead={handleDesignateHead}
-              onSplitBranch={handleSplitBranch}
-              onUndoSplit={handleUndoSplit}
-              onReorder={handleReorder}
-              onNumberChange={handleNumberChange}
-            />
-
-            <RegisterHistory history={history} loading={loading} />
-          </div>
-        )}
       </div>
 
       {/* Create register dialog */}
       {createDialogOpen && canManageRegister && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !working) {
               setCreateDialogOpen(false);
@@ -427,18 +425,18 @@ export default function AnnualRegister() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-register-title"
-            className="my-auto w-full max-w-lg rounded-2xl border border-[#e9e9eb] bg-white p-5 shadow-2xl sm:p-6"
+            className="my-auto w-full max-w-md rounded-2xl border border-[#e5e5e7] bg-white p-5 shadow-xl dark:border-[#383838] dark:bg-[#222222] sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2
                   id="create-register-title"
-                  className="text-lg font-semibold text-[#131418]"
+                  className="text-lg font-bold text-[#202124] dark:text-[#f1f1ec]"
                 >
                   Create annual register
                 </h2>
 
-                <p className="mt-2 text-sm leading-6 text-[#777984]">
+                <p className="mt-1.5 text-sm leading-5 text-[#777984] dark:text-[#a5a59d]">
                   Create a draft for the selected year.
                 </p>
               </div>
@@ -448,17 +446,17 @@ export default function AnnualRegister() {
                 aria-label="Close dialog"
                 disabled={working}
                 onClick={() => setCreateDialogOpen(false)}
-                className="rounded-lg px-2 py-1 text-[#777984] transition hover:bg-[#f7f7f8] hover:text-[#131418] disabled:opacity-50"
+                className="rounded-lg px-2 py-1 text-lg leading-none text-[#777984] transition hover:bg-[#f1f1f2] hover:text-[#202124] disabled:opacity-50 dark:hover:bg-[#333333] dark:hover:text-white"
               >
                 ×
               </button>
             </div>
 
-            <form onSubmit={handleCreateDraft} className="mt-6 space-y-5">
+            <form onSubmit={handleCreateDraft} className="mt-5 space-y-4">
               <div>
                 <label
                   htmlFor="register-name"
-                  className="mb-2 block text-sm font-medium text-[#53555e]"
+                  className="mb-1.5 block text-xs font-semibold text-[#53555e] dark:text-[#c0c0b8]"
                 >
                   Register name
                 </label>
@@ -468,7 +466,7 @@ export default function AnnualRegister() {
                   required
                   value={draftName}
                   onChange={(event) => setDraftName(event.target.value)}
-                  className="w-full rounded-xl border border-[#e5e5e7] bg-white px-4 py-3 text-sm text-[#131418] outline-none focus:border-[#7b88c9] focus:ring-2 focus:ring-[#7b88c9]/10"
+                  className="w-full rounded-xl border border-[#e5e5e7] bg-white px-3.5 py-2.5 text-sm text-[#202124] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10 dark:border-[#414141] dark:bg-[#292929] dark:text-[#f1f1ec]"
                   placeholder="Annual Membership Register 2027"
                 />
               </div>
@@ -476,7 +474,7 @@ export default function AnnualRegister() {
               <div>
                 <label
                   htmlFor="register-year"
-                  className="mb-2 block text-sm font-medium text-[#53555e]"
+                  className="mb-1.5 block text-xs font-semibold text-[#53555e] dark:text-[#c0c0b8]"
                 >
                   Register year
                 </label>
@@ -489,38 +487,38 @@ export default function AnnualRegister() {
                   max="9999"
                   value={draftYear}
                   onChange={(event) => setDraftYear(event.target.value)}
-                  className="w-full rounded-xl border border-[#e5e5e7] bg-white px-4 py-3 text-sm text-[#131418] outline-none focus:border-[#7b88c9] focus:ring-2 focus:ring-[#7b88c9]/10"
+                  className="w-full rounded-xl border border-[#e5e5e7] bg-white px-3.5 py-2.5 text-sm text-[#202124] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10 dark:border-[#414141] dark:bg-[#292929] dark:text-[#f1f1ec]"
                 />
               </div>
 
-              <label className="flex items-start gap-3 rounded-xl border border-[#e9e9eb] bg-[#f8f8f9] p-4">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e5e5e7] bg-[#f8f8f9] p-3.5 dark:border-[#414141] dark:bg-[#292929]">
                 <input
                   type="checkbox"
                   checked={populateSnapshot}
                   onChange={(event) =>
                     setPopulateSnapshot(event.target.checked)
                   }
-                  className="mt-1 accent-[#25262c]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
                 />
 
                 <span>
-                  <span className="block text-sm font-medium text-[#25262c]">
+                  <span className="block text-sm font-semibold text-[#33343a] dark:text-[#e5e5e0]">
                     Copy current memberships
                   </span>
 
-                  <span className="mt-1 block text-xs leading-5 text-[#777984]">
+                  <span className="mt-1 block text-xs leading-5 text-[#777984] dark:text-[#a5a59d]">
                     Populate the draft with current memberships, active
                     branches, and their assigned people.
                   </span>
                 </span>
               </label>
 
-              <div className="flex flex-col-reverse gap-2 border-t border-[#e9e9eb] pt-5 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-2 border-t border-[#e9e9eb] pt-4 dark:border-[#383838] sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   disabled={working}
                   onClick={() => setCreateDialogOpen(false)}
-                  className="rounded-xl border border-[#e9e9eb] px-4 py-2.5 text-sm font-medium text-[#53555e] transition hover:bg-[#f7f7f8] disabled:opacity-50"
+                  className="rounded-xl border border-[#e5e5e7] px-4 py-2.5 text-sm font-medium text-[#53555e] transition hover:bg-[#f7f7f8] disabled:opacity-50 dark:border-[#414141] dark:text-[#c0c0b8] dark:hover:bg-[#303030]"
                 >
                   Cancel
                 </button>
@@ -528,7 +526,7 @@ export default function AnnualRegister() {
                 <button
                   type="submit"
                   disabled={working || !draftName.trim() || !draftYear}
-                  className="rounded-xl bg-[#191a1f] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#33343a] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {working ? "Creating..." : "Create draft"}
                 </button>

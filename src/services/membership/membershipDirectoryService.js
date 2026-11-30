@@ -472,8 +472,10 @@ export async function getMembershipDetails(membershipRowId, branchId = null) {
   }
 
   const displayedMembers = selectedBranch
-    ? selectedBranch.members
-    : membersWithCurrentRelationships;
+  ? selectedBranch.members
+  : membersWithCurrentRelationships.filter(
+      (member) => !member.is_external_membership,
+    );
 
   const displayedMemberIds = new Set(
     displayedMembers.map((member) => member.id),

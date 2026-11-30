@@ -105,7 +105,7 @@ export async function getManagedUsers() {
           )
         `)
         .lte("valid_from", today)
-        .or(`valid_until.is.null,valid_until.gte.${today}`)
+        .or(`valid_until.is.null,valid_until.gt.${today}`)
         .eq("fellowship.group_type", "fellowship")
         .eq("fellowship.group_status", "Active")
         .in("auth_user_id", userIds),

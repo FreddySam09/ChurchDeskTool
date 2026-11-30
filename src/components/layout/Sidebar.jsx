@@ -1,6 +1,4 @@
-
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   CalendarDays,
@@ -32,9 +30,6 @@ export default function Sidebar({
 
   const isDark = mode === "dark";
 
-  const sidebarRef = useRef(null);
-  const [tooltip, setTooltip] = useState(null);
-
   const canSee = (workspace) => permissions.canAccess(workspace);
 
   const membershipAccess = permissions.getAccess("membership");
@@ -64,44 +59,7 @@ export default function Sidebar({
     }
   }, [location.pathname]);
 
-  useEffect(() => {
-    setTooltip(null);
-  }, [collapsed, location.pathname]);
-
-  const closeMobile = () => {
-    setTooltip(null);
-    onClose?.();
-  };
-
-  const showTooltip = (label, element) => {
-    if (!collapsed || !label || !element) return;
-
-    const itemRect = element.getBoundingClientRect();
-    const sidebarRect = sidebarRef.current?.getBoundingClientRect();
-
-    setTooltip({
-      label,
-      top: itemRect.top + itemRect.height / 2,
-      left: sidebarRect
-        ? sidebarRect.right + 10
-        : itemRect.right + 10,
-    });
-  };
-
-  const hideTooltip = () => {
-    setTooltip(null);
-  };
-
-  const tooltipProps = (label) => ({
-    onMouseEnter: (event) => {
-      showTooltip(label, event.currentTarget);
-    },
-    onMouseLeave: hideTooltip,
-    onFocus: (event) => {
-      showTooltip(label, event.currentTarget);
-    },
-    onBlur: hideTooltip,
-  });
+  const closeMobile = () => onClose?.();
 
   const activeGroup =
     location.pathname === "/"
@@ -183,8 +141,7 @@ export default function Sidebar({
         to={to}
         end={end}
         onClick={closeMobile}
-        aria-label={collapsed ? label : undefined}
-        {...tooltipProps(label)}
+        title={collapsed ? label : undefined}
         className={({ isActive }) => linkClass(isActive)}
         style={({ isActive }) => (isActive ? activeStyle : undefined)}
       >
@@ -241,7 +198,6 @@ export default function Sidebar({
       )}
 
       <aside
-        ref={sidebarRef}
         style={{ backgroundColor: theme.sidebarBg }}
         className={`
           fixed inset-y-0 left-0 z-50
@@ -316,7 +272,8 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* Desktop collapse control — intentionally unchanged */}
+        {/* Desktop collapse control */}
+        {/* Centred vertically against the entire sidebar */}
         <button
           type="button"
           onClick={onToggleCollapse}
@@ -347,7 +304,7 @@ export default function Sidebar({
               pr-[4px]
             "
           >
-            {collapsed ? "»" : "«"}
+            {collapsed ?  "»" :  "«"}
           </span>
         </button>
 
@@ -356,11 +313,11 @@ export default function Sidebar({
           className={`
             relative min-h-0 flex-1
             space-y-1 overflow-y-auto overflow-x-hidden
-            cd-hide-scrollbar
             px-3 pb-4
             ${collapsed ? "pt-3" : "pt-5"}
             transition-all duration-300
             ease-[cubic-bezier(0.22,1,0.36,1)]
+            cd-hide-scrollbar
           `}
         >
           <NavItem
@@ -380,7 +337,7 @@ export default function Sidebar({
                     onClick={toggleMembership}
                     aria-expanded={membershipExpanded}
                     aria-label="Membership navigation"
-                    {...tooltipProps("Membership")}
+                    title={collapsed ? "Membership" : undefined}
                     className={linkClass(activeGroup === "membership")}
                     style={
                       activeGroup === "membership"
@@ -499,7 +456,7 @@ export default function Sidebar({
                 onClick={toggleEvents}
                 aria-expanded={eventsExpanded}
                 aria-label="Events navigation"
-                {...tooltipProps("Events")}
+                title={collapsed ? "Events" : undefined}
                 className={linkClass(activeGroup === "events")}
                 style={
                   activeGroup === "events" ? activeStyle : undefined
@@ -635,14 +592,13 @@ export default function Sidebar({
             </p>
 
             <p className="mt-0.5 whitespace-nowrap text-[10px] text-white/35">
-              Church Desk · v1.0
+              Church Desk "· v1.0
             </p>
           </div>
 
           <button
             type="button"
-            aria-label="Help and support"
-            {...tooltipProps("Help and support")}
+            title={collapsed ? "Help and support" : undefined}
             className={`
               flex min-h-[38px] w-full items-center rounded-lg
               text-[11px] text-white/50
@@ -661,8 +617,7 @@ export default function Sidebar({
 
           <button
             type="button"
-            aria-label="Workspace settings"
-            {...tooltipProps("Workspace settings")}
+            title={collapsed ? "Workspace settings" : undefined}
             className={`
               flex min-h-[38px] w-full items-center rounded-lg
               text-[11px] text-white/50
@@ -680,24 +635,6 @@ export default function Sidebar({
           </button>
         </div>
       </aside>
-
-      {/* Tooltip is rendered outside the sidebar, so overflow and page
-          stacking contexts cannot clip or cover it. */}
-      {tooltip &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            role="tooltip"
-            className="cd-sidebar-tooltip"
-            style={{
-              top: `${tooltip.top}px`,
-              left: `${tooltip.left}px`,
-            }}
-          >
-            {tooltip.label}
-          </div>,
-          document.body
-        )}
     </>
   );
 }
