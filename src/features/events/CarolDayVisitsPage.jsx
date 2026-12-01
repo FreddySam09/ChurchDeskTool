@@ -59,29 +59,37 @@ function getMembershipNumber(membership) {
 
 function statusClasses(status) {
   if (status === "Visited") {
-    return "border-emerald-200 bg-emerald-50 text-emerald-700";
+    return "border-[var(--success)]/30 bg-[var(--success)]/10 text-[var(--success)]";
   }
 
   if (status === "Missed") {
-    return "border-rose-200 bg-rose-50 text-rose-700";
+    return "border-[var(--danger)]/30 bg-[var(--danger)]/10 text-[var(--danger)]";
   }
 
-  return "border-amber-200 bg-amber-50 text-amber-700";
+  return "border-[var(--border-strong)] bg-[var(--surface-muted)] text-[var(--text-secondary)]";
 }
 
 function StatCard({ label, value, icon: Icon }) {
   return (
-    <div className="rounded-xl border border-[#e9e9ed] bg-white p-3">
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-[#777985]">{label}</p>
-        <Icon size={16} className="shrink-0 text-[#92939b]" />
+        <p className="text-xs font-medium text-[var(--text-secondary)]">
+          {label}
+        </p>
+        <Icon size={17} className="shrink-0 text-[var(--text-muted)]" />
       </div>
-      <p className="mt-2 text-xl font-semibold tracking-tight text-[#1e1e1e]">
+      <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
         {value}
       </p>
     </div>
   );
 }
+
+const secondaryButton =
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--surface-subtle)] disabled:cursor-not-allowed disabled:opacity-50";
+
+const primaryButton =
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--background)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function CarolDayVisitsPage() {
   const { dayId } = useParams();
@@ -442,11 +450,11 @@ export default function CarolDayVisitsPage() {
 
   if (loading && !day) {
     return (
-      <div className="mx-auto w-full max-w-375 p-6">
-        <div className="animate-pulse rounded-2xl border border-[#e9e9ed] bg-white p-8">
-          <div className="h-5 w-48 rounded bg-gray-200" />
-          <div className="mt-4 h-4 w-72 max-w-full rounded bg-gray-100" />
-          <div className="mt-8 h-32 rounded-lg bg-gray-100" />
+      <div className="mx-auto w-full max-w-[1500px] p-4 sm:p-6">
+        <div className="animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+          <div className="h-5 w-48 rounded bg-[var(--surface-muted)]" />
+          <div className="mt-4 h-4 w-72 max-w-full rounded bg-[var(--surface-muted)]" />
+          <div className="mt-8 h-32 rounded-xl bg-[var(--surface-muted)]" />
         </div>
       </div>
     );
@@ -454,22 +462,22 @@ export default function CarolDayVisitsPage() {
 
   if (!day && error) {
     return (
-      <div className="mx-auto w-full max-w-375 p-6">
+      <div className="mx-auto w-full max-w-[1500px] p-4 sm:p-6">
         <button
           type="button"
           onClick={() => navigate("/events/christmas-carols")}
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-[#626575] transition hover:text-[#1e1e1e]"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
         >
           <ArrowLeft size={16} />
           Back to Christmas Carols
         </button>
 
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <div className="rounded-xl border border-[var(--danger)]/30 bg-[var(--danger)]/10 p-4 text-sm text-[var(--danger)]">
           {error}
           <button
             type="button"
             onClick={loadPage}
-            className="ml-2 font-semibold underline"
+            className="ml-2 font-semibold underline underline-offset-2"
           >
             Try again
           </button>
@@ -479,23 +487,23 @@ export default function CarolDayVisitsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-375 space-y-6">
+    <div className="mx-auto w-full max-w-[1500px] space-y-5">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <button
             type="button"
             onClick={() => navigate("/events/christmas-carols")}
-            className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-[#626575] transition hover:text-[#1e1e1e]"
+            className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
           >
             <ArrowLeft size={16} />
             Back to Christmas Carols
           </button>
 
-          <h1 className="text-2xl font-semibold tracking-tight text-[#1e1e1e]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Manage Carol Visits
           </h1>
 
-          <p className="mt-1.5 text-sm text-[#777985]">
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
             {day?.name} · {formatDate(day?.visit_date)}
             {day?.start_time
               ? ` · ${String(day.start_time).slice(0, 5)}`
@@ -507,7 +515,7 @@ export default function CarolDayVisitsPage() {
           type="button"
           onClick={loadPage}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-[#e4e4e8] bg-white px-3.5 py-2 text-sm font-medium text-[#34353d] transition hover:bg-[#f8f8f9] disabled:opacity-50"
+          className={`${secondaryButton} self-start`}
         >
           <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
           Refresh
@@ -515,7 +523,7 @@ export default function CarolDayVisitsPage() {
       </header>
 
       {!canManage && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 text-sm text-[var(--text-secondary)]">
           You have read-only access to this Carol Day. Visit assignments,
           statuses, offerings, and downloads cannot be changed.
         </div>
@@ -524,13 +532,14 @@ export default function CarolDayVisitsPage() {
       {error && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="flex items-start justify-between gap-3 rounded-xl border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-sm text-[var(--danger)]"
         >
           <span>{error}</span>
           <button
             type="button"
             onClick={() => setError("")}
             aria-label="Dismiss error"
+            className="shrink-0 rounded-md p-1 transition hover:bg-[var(--danger)]/10"
           >
             <X size={16} />
           </button>
@@ -540,13 +549,14 @@ export default function CarolDayVisitsPage() {
       {notice && (
         <div
           role="status"
-          className="flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          className="flex items-start justify-between gap-3 rounded-xl border border-[var(--success)]/30 bg-[var(--success)]/10 px-4 py-3 text-sm text-[var(--success)]"
         >
           <span>{notice}</span>
           <button
             type="button"
             onClick={() => setNotice("")}
             aria-label="Dismiss notification"
+            className="shrink-0 rounded-md p-1 transition hover:bg-[var(--success)]/10"
           >
             <X size={16} />
           </button>
@@ -561,22 +571,22 @@ export default function CarolDayVisitsPage() {
       </section>
 
       {canManage && (
-        <section className="overflow-hidden rounded-2xl border border-[#e8e8ec] bg-white">
-          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg font-bold text-[#1e1e1e]">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 Find memberships
               </h2>
-              <p className="mt-1 text-sm text-[#777985]">
-                Search and filter households in a popup, then select the ones
-                to assign.
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                Search and filter households, then select the ones to assign to
+                this Carol Day.
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => setMembershipPickerOpen(true)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black"
+              className={`${primaryButton} shrink-0`}
             >
               <Plus size={16} />
               Find memberships
@@ -609,13 +619,13 @@ export default function CarolDayVisitsPage() {
         />
       )}
 
-      <section className="overflow-hidden rounded-xl border border-[#e8e8ec] bg-white">
-        <div className="flex flex-col gap-3 border-b border-[#ededf0] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
+      <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+        <div className="flex flex-col gap-3 border-b border-[var(--border)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
           <div>
-            <h2 className="text-base font-semibold text-[#1e1e1e]">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Assigned visit list
             </h2>
-            <p className="mt-1 text-sm text-[#777985]">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               {canManage
                 ? "Update each household's visit status or remove its assignment."
                 : "View the households assigned to this Carol Day and their visit status."}
@@ -623,7 +633,7 @@ export default function CarolDayVisitsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="self-start rounded-lg bg-[#f2f2f4] px-3 py-1.5 text-sm font-medium text-[#454650]">
+            <span className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)]">
               {visits.length} assigned
             </span>
 
@@ -633,7 +643,7 @@ export default function CarolDayVisitsPage() {
                   type="button"
                   onClick={() => handleExport("pdf")}
                   disabled={visits.length === 0 || Boolean(exporting)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#e1e1e6] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#34353d] transition hover:bg-[#f7f7f9] disabled:cursor-not-allowed disabled:opacity-50"
+                  className={secondaryButton}
                 >
                   <FileText size={16} />
                   {exporting === "pdf" ? "Exporting PDF..." : "Download PDF"}
@@ -643,7 +653,7 @@ export default function CarolDayVisitsPage() {
                   type="button"
                   onClick={() => handleExport("excel")}
                   disabled={visits.length === 0 || Boolean(exporting)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+                  className={primaryButton}
                 >
                   <FileSpreadsheet size={16} />
                   {exporting === "excel"
@@ -656,22 +666,24 @@ export default function CarolDayVisitsPage() {
         </div>
 
         {visits.length === 0 ? (
-          <div className="px-6 py-14 text-center">
-            <Users size={28} className="mx-auto text-[#b6b7be]" />
-            <p className="mt-3 text-sm font-semibold text-[#454650]">
+          <div className="px-6 py-16 text-center">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-[var(--surface-subtle)]">
+              <Users size={22} className="text-[var(--text-muted)]" />
+            </div>
+            <p className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
               No families assigned yet
             </p>
             {canManage && (
-              <p className="mt-1 text-sm text-[#898b95]">
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
                 Use Find memberships to assign households to this Carol Day.
               </p>
             )}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-225 border-collapse text-left">
-              <thead className="bg-[#f7f7f9]">
-                <tr className="border-b border-[#e9e9ed] text-[11px] font-semibold uppercase tracking-wide text-[#777985]">
+            <table className="w-full min-w-[900px] border-collapse text-left">
+              <thead className="bg-[var(--surface-subtle)]">
+                <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   <th className="w-16 px-4 py-3 text-center">S.No.</th>
                   <th className="px-4 py-3">Name</th>
                   <th className="px-4 py-3">Membership No.</th>
@@ -685,36 +697,36 @@ export default function CarolDayVisitsPage() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-[#f0f0f2]">
+              <tbody className="divide-y divide-[var(--border-soft)]">
                 {visits.map((visit, index) => {
                   const membership = visit.membership;
 
                   return (
                     <tr
                       key={visit.id}
-                      className="align-middle transition hover:bg-[#fbfbfc]"
+                      className="align-middle transition-colors hover:bg-[var(--surface-subtle)]"
                     >
-                      <td className="px-4 py-3 text-center text-xs text-[#898b95]">
+                      <td className="px-4 py-3 text-center text-xs tabular-nums text-[var(--text-muted)]">
                         {index + 1}
                       </td>
 
                       <td className="px-4 py-3">
-                        <p className="text-sm font-semibold text-[#1e1e1e]">
+                        <p className="text-sm font-medium text-[var(--text-primary)]">
                           {membership?.head_name || "Membership not found"}
                         </p>
                       </td>
 
                       <td className="px-4 py-3">
-                        <p className="mt-0.5 text-xs text-[#898b95]">
+                        <p className="text-xs tabular-nums text-[var(--text-secondary)]">
                           #{getMembershipNumber(membership)}
                         </p>
                       </td>
 
-                      <td className="px-4 py-3 text-sm text-[#626575]">
+                      <td className="px-4 py-3 text-sm text-[var(--text-secondary)]">
                         {membership?.street_name || "—"}
                       </td>
 
-                      <td className="px-4 py-3 text-sm text-[#626575]">
+                      <td className="px-4 py-3 text-sm text-[var(--text-secondary)]">
                         {membership?.area || "—"}
                       </td>
 
@@ -727,7 +739,7 @@ export default function CarolDayVisitsPage() {
                             onChange={(event) =>
                               handleStatusChange(visit, event.target.value)
                             }
-                            className={`rounded-lg border px-2.5 py-2 text-xs font-semibold outline-none disabled:opacity-50 ${statusClasses(visit.status)}`}
+                            className={`rounded-lg border px-2.5 py-2 text-xs font-semibold outline-none transition focus:ring-2 focus:ring-[var(--accent)]/20 disabled:opacity-50 ${statusClasses(visit.status)}`}
                           >
                             {VISIT_STATUS_OPTIONS.map((option) => (
                               <option key={option.value} value={option.value}>
@@ -745,7 +757,7 @@ export default function CarolDayVisitsPage() {
                       </td>
 
                       <td className="px-3 py-3">
-                        <div className="min-w-52.5 max-w-67.5">
+                        <div className="min-w-[210px] max-w-[270px]">
                           <CarolOfferingAmountInput
                             key={`${visit.id}-${visit.status}`}
                             visit={visit}
@@ -761,7 +773,7 @@ export default function CarolDayVisitsPage() {
                             aria-label={`Remove ${membership?.head_name || "membership"} from this Carol Day`}
                             disabled={busyVisitId === visit.id}
                             onClick={() => handleRemoveVisit(visit)}
-                            className="inline-flex size-9 items-center justify-center rounded-lg border border-transparent text-[#898b95] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-40"
+                            className="inline-flex size-9 items-center justify-center rounded-lg border border-transparent text-[var(--text-muted)] transition hover:border-[var(--danger)]/30 hover:bg-[var(--danger)]/10 hover:text-[var(--danger)] disabled:opacity-40"
                           >
                             <Trash2 size={16} />
                           </button>

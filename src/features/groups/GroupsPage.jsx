@@ -1,7 +1,8 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useAuth } from "../auth/AuthContext"
-import { useOutletContext } from 'react-router-dom'
+import "./GroupsPage.css";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAuth } from "../auth/AuthContext";
+import { useOutletContext, useNavigate } from "react-router-dom";
 import {
   Users,
   Plus,
@@ -17,7 +18,8 @@ import {
   Trash2,
   Archive,
   RotateCcw,
-} from 'lucide-react'
+  ArrowUpRight,
+} from "lucide-react";
 import {
   getChurchGroups,
   createChurchGroup,
@@ -25,55 +27,55 @@ import {
   getMembers,
   getGroupAssignments,
   saveMemberGroupAssignments,
-} from '../../services/membershipService'
+} from "../../services/membershipService";
 
 const inputClass =
-  'mt-1.5 min-h-[42px] w-full rounded-[10px] border border-[#e5e5e7] bg-white px-3 py-2 text-[12px] text-[#25262c] outline-none transition focus:border-[#7b88c9] focus:ring-2 focus:ring-[#7b88c9]/10'
+  "church-groups-input mt-1.5 min-h-[42px] w-full rounded-[10px] border px-3 py-2 text-[12px] outline-none transition";
 
-const labelClass = 'block text-[11.5px] font-semibold text-[#53555e]'
+const labelClass = "church-groups-label block text-[11.5px] font-semibold";
 
 function formatDate(value) {
-  if (!value) return '—'
+  if (!value) return "—";
 
-  const date = new Date(`${value}T00:00:00`)
+  const date = new Date(`${value}T00:00:00`);
 
   return Number.isNaN(date.getTime())
     ? value
-    : date.toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
+    : date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
 }
 
 function ErrorMessage({ children }) {
-  if (!children) return null
+  if (!children) return null;
 
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-[12px] leading-5 text-red-700"
+      className="church-groups-alert flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[12px] leading-5"
     >
       <AlertCircle size={16} className="mt-0.5 shrink-0" />
       <span>{children}</span>
     </div>
-  )
+  );
 }
 
 function GroupModal({ group, onClose, onSaved }) {
-  const [name, setName] = useState(group?.name ?? '')
-  const [description, setDescription] = useState(group?.description ?? '')
-  const [status, setStatus] = useState(group?.group_status ?? 'Active')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [name, setName] = useState(group?.name ?? "");
+  const [description, setDescription] = useState(group?.description ?? "");
+  const [status, setStatus] = useState(group?.group_status ?? "Active");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [groupType, setGroupType] = useState(
-    group?.group_type ?? 'group',
-  )
+    group?.group_type ?? "group",
+  );
 
   async function handleSubmit(event) {
-    event.preventDefault()
-    setSaving(true)
-    setError('')
+    event.preventDefault();
+    setSaving(true);
+    setError("");
 
     try {
       if (group) {
@@ -82,46 +84,46 @@ function GroupModal({ group, onClose, onSaved }) {
           description,
           groupStatus: status,
           groupType,
-        })
+        });
       } else {
         await createChurchGroup({
           name,
           description,
           groupType,
-        })
+        });
       }
 
-      await onSaved()
-      onClose()
+      await onSaved();
+      onClose();
     } catch (err) {
-      setError(err.message || 'Could not save this organisation.')
+      setError(err.message || "Could not save this organisation.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/45 p-4 backdrop-blur-[2px]"
+      className="church-groups-modal-backdrop fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto p-4"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !saving) onClose()
+        if (event.target === event.currentTarget && !saving) onClose();
       }}
     >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="group-modal-title"
-        className="my-auto w-full max-w-[500px] overflow-hidden rounded-2xl border border-[#ececed] bg-white shadow-2xl"
+        className="church-groups-modal my-auto w-full max-w-[500px] overflow-hidden rounded-2xl"
       >
-        <header className="flex items-start justify-between border-b border-[#ececed] px-5 py-4">
+        <header className="church-groups-modal-header flex items-start justify-between border-b px-5 py-4">
           <div>
             <h2
               id="group-modal-title"
-              className="text-[16px] font-bold text-[#131418]"
+              className="text-[16px] font-bold"
             >
-              {group ? 'Edit organisation' : 'Create organisation'}
+              {group ? "Edit organisation" : "Create organisation"}
             </h2>
-            <p className="mt-1 text-[12px] text-[#777984]">
+            <p className="mt-1 text-[12px]">
               Manage the organisation name, type, description, and availability.
             </p>
           </div>
@@ -131,7 +133,7 @@ function GroupModal({ group, onClose, onSaved }) {
             onClick={onClose}
             disabled={saving}
             aria-label="Close"
-            className="rounded-lg border border-[#ececed] p-2 text-[#53555e] hover:bg-[#f4f4f5]"
+            className="church-icon-button rounded-lg border p-2"
           >
             <X size={16} />
           </button>
@@ -146,8 +148,8 @@ function GroupModal({ group, onClose, onSaved }) {
               maxLength={100}
               value={name}
               onChange={(event) => {
-                setName(event.target.value)
-                setError('')
+                setName(event.target.value);
+                setError("");
               }}
               placeholder="e.g. Youth Fellowship or Choir"
               className={inputClass}
@@ -164,13 +166,14 @@ function GroupModal({ group, onClose, onSaved }) {
               <option value="fellowship">Fellowship</option>
               <option value="group">Group</option>
             </select>
-            <span className="mt-1 block font-normal leading-5 text-[#92939b]">
+            <span className="church-form-hint mt-1 block font-normal leading-5">
               Choose whether this organisation is a fellowship or a church group.
             </span>
           </label>
 
           <label className={labelClass}>
-            Description <span className="font-normal text-[#92939b]">(optional)</span>
+            Description{" "}
+            <span className="church-form-hint font-normal">(optional)</span>
             <textarea
               rows={3}
               maxLength={500}
@@ -192,7 +195,7 @@ function GroupModal({ group, onClose, onSaved }) {
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
               </select>
-              <span className="mt-1 block font-normal leading-5 text-[#92939b]">
+              <span className="church-form-hint mt-1 block font-normal leading-5">
                 Inactive organisations cannot receive new assignments. Existing
                 assignments are preserved.
               </span>
@@ -201,47 +204,53 @@ function GroupModal({ group, onClose, onSaved }) {
 
           <ErrorMessage>{error}</ErrorMessage>
 
-          <footer className="flex flex-col-reverse gap-2 border-t border-[#ececed] pt-4 sm:flex-row sm:justify-end">
+          <footer className="church-groups-modal-footer flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-[10px] border border-[#e5e5e7] px-4 py-2.5 text-[12px] font-semibold text-[#53555e] hover:bg-[#f4f4f5]"
+              className="church-secondary-button rounded-[10px] border px-4 py-2.5 text-[12px] font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#191a1f] px-4 py-2.5 text-[12px] font-semibold text-white hover:bg-black disabled:opacity-50"
+              className="church-primary-button inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-[12px] font-semibold"
             >
               <Check size={15} />
               {saving
-                ? 'Saving…'
+                ? "Saving…"
                 : group
-                  ? 'Save changes'
-                  : 'Create organisation'}
+                  ? "Save changes"
+                  : "Create organisation"}
             </button>
           </footer>
         </form>
       </section>
     </div>
-  )
+  );
 }
 
-function AssignmentModal({ group, members, assignedIds, onClose, onAssigned }) {
-  const [query, setQuery] = useState('')
-  const [memberId, setMemberId] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+function AssignmentModal({
+  group,
+  members,
+  assignedIds,
+  onClose,
+  onAssigned,
+}) {
+  const [query, setQuery] = useState("");
+  const [memberId, setMemberId] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const availableMembers = useMemo(() => {
-    const search = query.trim().toLowerCase()
+    const search = query.trim().toLowerCase();
 
     return members
       .filter((member) => !assignedIds.has(member.id))
       .filter((member) => {
-        if (!search) return true
+        if (!search) return true;
 
         return [
           member.name,
@@ -250,61 +259,61 @@ function AssignmentModal({ group, members, assignedIds, onClose, onAssigned }) {
           member.email,
         ]
           .filter(Boolean)
-          .join(' ')
+          .join(" ")
           .toLowerCase()
-          .includes(search)
+          .includes(search);
       })
-      .sort((a, b) => (a.name || '').localeCompare(b.name || ''))
-  }, [members, assignedIds, query])
+      .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  }, [members, assignedIds, query]);
 
   async function handleSubmit(event) {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!memberId) {
-      setError('Select a member first.')
-      return
+      setError("Select a member first.");
+      return;
     }
 
-    setSaving(true)
-    setError('')
+    setSaving(true);
+    setError("");
 
     try {
       await saveMemberGroupAssignments({
         memberId,
         groupId: group.id,
-      })
+      });
 
-      await onAssigned()
-      onClose()
+      await onAssigned();
+      onClose();
     } catch (err) {
-      setError(err.message || 'Could not assign this member.')
+      setError(err.message || "Could not assign this member.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/45 p-4 backdrop-blur-[2px]"
+      className="church-groups-modal-backdrop fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto p-4"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !saving) onClose()
+        if (event.target === event.currentTarget && !saving) onClose();
       }}
     >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="assignment-modal-title"
-        className="my-auto w-full max-w-[540px] overflow-hidden rounded-2xl border border-[#ececed] bg-white shadow-2xl"
+        className="church-groups-modal my-auto w-full max-w-[540px] overflow-hidden rounded-2xl"
       >
-        <header className="flex items-start justify-between border-b border-[#ececed] px-5 py-4">
+        <header className="church-groups-modal-header flex items-start justify-between border-b px-5 py-4">
           <div>
             <h2
               id="assignment-modal-title"
-              className="text-[16px] font-bold text-[#131418]"
+              className="text-[16px] font-bold"
             >
               Add a member
             </h2>
-            <p className="mt-1 text-[12px] text-[#777984]">
+            <p className="mt-1 text-[12px]">
               Assign an existing person to {group.name}.
             </p>
           </div>
@@ -314,7 +323,7 @@ function AssignmentModal({ group, members, assignedIds, onClose, onAssigned }) {
             onClick={onClose}
             disabled={saving}
             aria-label="Close"
-            className="rounded-lg border border-[#ececed] p-2 text-[#53555e] hover:bg-[#f4f4f5]"
+            className="church-icon-button rounded-lg border p-2"
           >
             <X size={16} />
           </button>
@@ -326,14 +335,14 @@ function AssignmentModal({ group, members, assignedIds, onClose, onAssigned }) {
             <span className="relative mt-1.5 block">
               <Search
                 size={15}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#92939b]"
+                className="church-input-icon pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
               />
               <input
                 value={query}
                 onChange={(event) => {
-                  setQuery(event.target.value)
-                  setMemberId('')
-                  setError('')
+                  setQuery(event.target.value);
+                  setMemberId("");
+                  setError("");
                 }}
                 placeholder="Name, Person ID, phone or email"
                 className={`${inputClass} mt-0 pl-9`}
@@ -341,13 +350,13 @@ function AssignmentModal({ group, members, assignedIds, onClose, onAssigned }) {
             </span>
           </label>
 
-          <div className="max-h-[300px] overflow-y-auto rounded-xl border border-[#ececed]">
+          <div className="church-member-picker max-h-[300px] overflow-y-auto rounded-xl border">
             {availableMembers.length ? (
               availableMembers.map((member) => (
                 <label
                   key={member.id}
-                  className={`flex cursor-pointer items-center gap-3 border-b border-[#f0f0f1] px-3.5 py-3 last:border-b-0 hover:bg-[#f8f8f9] ${
-                    memberId === member.id ? 'bg-[#f1f3ff]' : ''
+                  className={`church-member-picker-row flex cursor-pointer items-center gap-3 border-b px-3.5 py-3 last:border-b-0 ${
+                    memberId === member.id ? "is-selected" : ""
                   }`}
                 >
                   <input
@@ -356,27 +365,29 @@ function AssignmentModal({ group, members, assignedIds, onClose, onAssigned }) {
                     value={member.id}
                     checked={memberId === member.id}
                     onChange={() => {
-                      setMemberId(member.id)
-                      setError('')
+                      setMemberId(member.id);
+                      setError("");
                     }}
-                    className="accent-[#536bd6]"
+                    className="accent-[var(--accent)]"
                   />
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eeeeef] text-[12px] font-bold text-[#53555e]">
-                    {(member.name || '?').trim().charAt(0).toUpperCase()}
+
+                  <span className="church-member-avatar flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold">
+                    {(member.name || "?").trim().charAt(0).toUpperCase()}
                   </span>
+
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12px] font-semibold text-[#25262c]">
+                    <span className="church-member-name block truncate text-[12px] font-semibold">
                       {member.name}
                     </span>
-                    <span className="mt-0.5 block truncate text-[10.5px] text-[#888a93]">
-                      {member.person_id || 'No Person ID'}
-                      {member.status ? ` · ${member.status}` : ''}
+                    <span className="church-member-status mt-0.5 block truncate text-[10.5px]">
+                      {member.person_id || "No Person ID"}
+                      {member.status ? ` · ${member.status}` : ""}
                     </span>
                   </span>
                 </label>
               ))
             ) : (
-              <p className="px-4 py-8 text-center text-[12px] text-[#888a93]">
+              <p className="church-empty-message px-4 py-8 text-center text-[12px]">
                 No unassigned members match this search.
               </p>
             )}
@@ -384,28 +395,29 @@ function AssignmentModal({ group, members, assignedIds, onClose, onAssigned }) {
 
           <ErrorMessage>{error}</ErrorMessage>
 
-          <footer className="flex flex-col-reverse gap-2 border-t border-[#ececed] pt-4 sm:flex-row sm:justify-end">
+          <footer className="church-groups-modal-footer flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-[10px] border border-[#e5e5e7] px-4 py-2.5 text-[12px] font-semibold text-[#53555e] hover:bg-[#f4f4f5]"
+              className="church-secondary-button rounded-[10px] border px-4 py-2.5 text-[12px] font-semibold"
             >
               Cancel
             </button>
+
             <button
               type="submit"
               disabled={saving || !memberId}
-              className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#191a1f] px-4 py-2.5 text-[12px] font-semibold text-white hover:bg-black disabled:opacity-50"
+              className="church-primary-button inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-[12px] font-semibold"
             >
               <UserPlus size={15} />
-              {saving ? 'Adding…' : 'Add to organisation'}
+              {saving ? "Adding…" : "Add to organisation"}
             </button>
           </footer>
         </form>
       </section>
     </div>
-  )
+  );
 }
 
 export default function GroupsPage() {
@@ -413,189 +425,195 @@ export default function GroupsPage() {
     role,
     permissions,
     assignedFellowshipIds = [],
-  } = useAuth()
+  } = useAuth();
 
-  const isFellowshipLeader = role === 'Fellowship Leader'
+  const navigate = useNavigate();
+
+  const isFellowshipLeader = role === "Fellowship Leader";
 
   const assignedFellowshipIdSet = useMemo(
     () => new Set(assignedFellowshipIds.map((id) => String(id))),
     [assignedFellowshipIds],
-  )
+  );
 
   const canManageOrganizations =
-    !isFellowshipLeader && permissions.canManageOrganizations()
+    !isFellowshipLeader && permissions.canManageOrganizations();
 
   const canManageGroupMembers =
-    permissions.canWrite('groups') ||
-    permissions.canManageAssignedFellowshipMembers('groups')
+    permissions.canWrite("groups") ||
+    permissions.canManageAssignedFellowshipMembers("groups");
 
-  const outletContext = useOutletContext() || {}
-  const globalSearch = outletContext.searchValue || ''
+  const outletContext = useOutletContext() || {};
+  const globalSearch = outletContext.searchValue || "";
 
-  const [groups, setGroups] = useState([])
-  const [members, setMembers] = useState([])
-  const [selectedGroupId, setSelectedGroupId] = useState('')
-  const [assignments, setAssignments] = useState([])
-  const [groupSearch, setGroupSearch] = useState('')
-  const [typeFilter, setTypeFilter] = useState('all')
-  const [memberSearch, setMemberSearch] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [detailsLoading, setDetailsLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-  const [groupModal, setGroupModal] = useState(null)
-  const [assignmentModalOpen, setAssignmentModalOpen] = useState(false)
-  const [endingAssignmentId, setEndingAssignmentId] = useState('')
-  const [showArchived, setShowArchived] = useState(false)
-  const [restoringGroupId, setRestoringGroupId] = useState('')
+  const [groups, setGroups] = useState([]);
+  const [members, setMembers] = useState([]);
+  const [selectedGroupId, setSelectedGroupId] = useState("");
+  const [assignments, setAssignments] = useState([]);
+  const [groupSearch, setGroupSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [memberSearch, setMemberSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [groupModal, setGroupModal] = useState(null);
+  const [assignmentModalOpen, setAssignmentModalOpen] = useState(false);
+  const [endingAssignmentId, setEndingAssignmentId] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
+  const [restoringGroupId, setRestoringGroupId] = useState("");
 
   const scopedGroups = useMemo(() => {
-    if (!isFellowshipLeader) return groups
+    if (!isFellowshipLeader) return groups;
 
     return groups.filter(
       (group) =>
-        group.group_type === 'fellowship' &&
+        group.group_type === "fellowship" &&
         assignedFellowshipIdSet.has(String(group.id)),
-    )
-  }, [groups, isFellowshipLeader, assignedFellowshipIdSet])
+    );
+  }, [groups, isFellowshipLeader, assignedFellowshipIdSet]);
 
   const selectedGroup =
-    scopedGroups.find((group) => String(group.id) === String(selectedGroupId)) ??
-    null
+    scopedGroups.find(
+      (group) => String(group.id) === String(selectedGroupId),
+    ) ?? null;
 
   const canManageSelectedGroupMembers =
     canManageGroupMembers &&
     !!selectedGroup &&
-    selectedGroup.group_status === 'Active' &&
+    selectedGroup.group_status === "Active" &&
     (
       !isFellowshipLeader ||
       (
-        selectedGroup.group_type === 'fellowship' &&
+        selectedGroup.group_type === "fellowship" &&
         assignedFellowshipIdSet.has(String(selectedGroup.id))
       )
-    )
+    );
 
   const loadBase = useCallback(async () => {
-    setLoading(true)
-    setError('')
+    setLoading(true);
+    setError("");
 
     try {
       const [groupRows, memberRows] = await Promise.all([
         getChurchGroups({ activeOnly: false }),
         getMembers(),
-      ])
+      ]);
 
-      setGroups(groupRows || [])
-      setMembers(memberRows || [])
+      setGroups(groupRows || []);
+      setMembers(memberRows || []);
 
       const allowedGroups = isFellowshipLeader
         ? (groupRows || []).filter(
             (group) =>
-              group.group_type === 'fellowship' &&
+              group.group_type === "fellowship" &&
               assignedFellowshipIdSet.has(String(group.id)),
           )
-        : (groupRows || [])
+        : (groupRows || []);
 
       setSelectedGroupId((current) => {
         if (
           current &&
-          allowedGroups.some((group) => String(group.id) === String(current))
+          allowedGroups.some(
+            (group) => String(group.id) === String(current),
+          )
         ) {
-          return current
+          return current;
         }
 
         return (
-          allowedGroups.find((group) => group.group_status === 'Active')?.id ??
-          ''
-        )
-      })
+          allowedGroups.find(
+            (group) => group.group_status === "Active",
+          )?.id ?? ""
+        );
+      });
     } catch (err) {
-      setError(err.message || 'Unable to load fellowships and groups.')
+      setError(err.message || "Unable to load fellowships and groups.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [isFellowshipLeader, assignedFellowshipIdSet])
+  }, [isFellowshipLeader, assignedFellowshipIdSet]);
 
   const loadAssignments = useCallback(async (groupId) => {
     if (!groupId) {
-      setAssignments([])
-      return
+      setAssignments([]);
+      return;
     }
 
-    setDetailsLoading(true)
+    setDetailsLoading(true);
 
     try {
-      const rows = await getGroupAssignments(groupId)
-      setAssignments(rows || [])
+      const rows = await getGroupAssignments(groupId);
+      setAssignments(rows || []);
     } catch (err) {
-      setError(err.message || 'Unable to load assigned members.')
+      setError(err.message || "Unable to load assigned members.");
     } finally {
-      setDetailsLoading(false)
+      setDetailsLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    loadBase()
-  }, [loadBase])
+    loadBase();
+  }, [loadBase]);
 
   useEffect(() => {
     if (!selectedGroup) {
-      setAssignments([])
-      return
+      setAssignments([]);
+      return;
     }
 
-    loadAssignments(selectedGroup.id)
-  }, [selectedGroupId, selectedGroup, loadAssignments])
+    loadAssignments(selectedGroup.id);
+  }, [selectedGroupId, selectedGroup, loadAssignments]);
 
   const memberById = useMemo(
     () => new Map(members.map((member) => [member.id, member])),
     [members],
-  )
+  );
 
   const assignedIds = useMemo(
     () => new Set(assignments.map((assignment) => assignment.member_id)),
     [assignments],
-  )
+  );
 
   const filteredGroups = useMemo(() => {
-    const query = `${groupSearch} ${globalSearch}`.trim().toLowerCase()
+    const query = `${groupSearch} ${globalSearch}`.trim().toLowerCase();
 
     return scopedGroups.filter((group) => {
       const matchesType =
         isFellowshipLeader ||
-        typeFilter === 'all' ||
-        group.group_type === typeFilter
+        typeFilter === "all" ||
+        group.group_type === typeFilter;
 
       const matchesQuery =
         !query ||
-        `${group.name} ${group.description || ''} ${
-          group.group_type || ''
+        `${group.name} ${group.description || ""} ${
+          group.group_type || ""
         } ${group.group_status}`
           .toLowerCase()
-          .includes(query)
+          .includes(query);
 
-      return matchesType && matchesQuery
-    })
+      return matchesType && matchesQuery;
+    });
   }, [
     scopedGroups,
     groupSearch,
     globalSearch,
     typeFilter,
     isFellowshipLeader,
-  ])
+  ]);
 
   const visibleGroups = useMemo(
-    () => filteredGroups.filter((group) => group.group_status === 'Active'),
+    () => filteredGroups.filter((group) => group.group_status === "Active"),
     [filteredGroups],
-  )
+  );
 
   const archivedGroups = useMemo(
-    () => filteredGroups.filter((group) => group.group_status === 'Inactive'),
+    () => filteredGroups.filter((group) => group.group_status === "Inactive"),
     [filteredGroups],
-  )
+  );
 
   const visibleAssignments = useMemo(() => {
-    const query = memberSearch.trim().toLowerCase()
+    const query = memberSearch.trim().toLowerCase();
 
     return assignments
       .map((assignment) => ({
@@ -603,8 +621,8 @@ export default function GroupsPage() {
         member: memberById.get(assignment.member_id) ?? null,
       }))
       .filter(({ member }) => {
-        if (!member) return false
-        if (!query) return true
+        if (!member) return false;
+        if (!query) return true;
 
         return [
           member.name,
@@ -613,133 +631,148 @@ export default function GroupsPage() {
           member.email,
         ]
           .filter(Boolean)
-          .join(' ')
+          .join(" ")
           .toLowerCase()
-          .includes(query)
+          .includes(query);
       })
       .sort((a, b) =>
-        (a.member?.name || '').localeCompare(b.member?.name || ''),
-      )
-  }, [assignments, memberById, memberSearch])
+        (a.member?.name || "").localeCompare(b.member?.name || ""),
+      );
+  }, [assignments, memberById, memberSearch]);
 
   async function refreshAll() {
-    setNotice('')
-    await loadBase()
+    setNotice("");
+    await loadBase();
 
     if (selectedGroup) {
-      await loadAssignments(selectedGroup.id)
+      await loadAssignments(selectedGroup.id);
     }
   }
 
   async function handleDeleteGroup(group) {
-    if (!canManageOrganizations) return
+    if (!canManageOrganizations) return;
 
-    if (group.group_status === 'Inactive') {
-      setNotice(`"${group.name}" is already archived.`)
-      return
+    if (group.group_status === "Inactive") {
+      setNotice(`"${group.name}" is already archived.`);
+      return;
     }
 
     const confirmed = window.confirm(
       `Archive "${group.name}"? Existing member assignments and leadership history will be preserved.`,
-    )
+    );
 
-    if (!confirmed) return
+    if (!confirmed) return;
 
-    setError('')
-    setNotice('')
+    setError("");
+    setNotice("");
 
     try {
       await updateChurchGroup(group.id, {
         name: group.name,
-        description: group.description || '',
-        groupStatus: 'Inactive',
-        groupType: group.group_type || 'group',
-      })
+        description: group.description || "",
+        groupStatus: "Inactive",
+        groupType: group.group_type || "group",
+      });
 
       const nextActiveGroup = scopedGroups.find(
         (item) =>
-          item.id !== group.id && item.group_status === 'Active',
-      )
+          item.id !== group.id && item.group_status === "Active",
+      );
 
-      setSelectedGroupId(nextActiveGroup?.id ?? '')
-      await loadBase()
-      setNotice(`"${group.name}" has been moved to Archived.`)
+      setSelectedGroupId(nextActiveGroup?.id ?? "");
+      await loadBase();
+      setNotice(`"${group.name}" has been moved to Archived.`);
     } catch (err) {
-      setError(err.message || 'Unable to archive this organisation.')
+      setError(err.message || "Unable to archive this organisation.");
     }
   }
 
   async function handleRestoreGroup(group) {
-    if (!canManageOrganizations) return
+    if (!canManageOrganizations) return;
 
-    setRestoringGroupId(group.id)
-    setError('')
-    setNotice('')
+    setRestoringGroupId(group.id);
+    setError("");
+    setNotice("");
 
     try {
       await updateChurchGroup(group.id, {
         name: group.name,
-        description: group.description || '',
-        groupStatus: 'Active',
-        groupType: group.group_type || 'group',
-      })
+        description: group.description || "",
+        groupStatus: "Active",
+        groupType: group.group_type || "group",
+      });
 
-      setSelectedGroupId(group.id)
-      await loadBase()
-      setShowArchived(false)
-      setNotice(`"${group.name}" has been restored.`)
+      setSelectedGroupId(group.id);
+      await loadBase();
+      setShowArchived(false);
+      setNotice(`"${group.name}" has been restored.`);
     } catch (err) {
-      setError(err.message || 'Unable to restore this organisation.')
+      setError(err.message || "Unable to restore this organisation.");
     } finally {
-      setRestoringGroupId('')
+      setRestoringGroupId("");
     }
   }
 
   async function handleEndAssignment(assignment) {
-    if (!canManageSelectedGroupMembers) return
+    if (!canManageSelectedGroupMembers) return;
 
-    const member = memberById.get(assignment.member_id)
+    const member = memberById.get(assignment.member_id);
 
     const confirmed = window.confirm(
-      `Remove ${member?.name || 'this member'} from ${selectedGroup?.name}? Their member record will not be deleted.`,
-    )
+      `Remove ${member?.name || "this member"} from ${selectedGroup?.name}? Their member record will not be deleted.`,
+    );
 
-    if (!confirmed) return
+    if (!confirmed) return;
 
-    setEndingAssignmentId(assignment.id)
-    setError('')
-    setNotice('')
+    setEndingAssignmentId(assignment.id);
+    setError("");
+    setNotice("");
 
     try {
       await saveMemberGroupAssignments({
         endAssignmentId: assignment.id,
-      })
+      });
 
-      await loadAssignments(selectedGroupId)
+      await loadAssignments(selectedGroupId);
       setNotice(
-        `${member?.name || 'Member'} was removed from this organisation.`,
-      )
+        `${member?.name || "Member"} was removed from this organisation.`,
+      );
     } catch (err) {
-      setError(err.message || 'Could not remove this assignment.')
+      setError(err.message || "Could not remove this assignment.");
     } finally {
-      setEndingAssignmentId('')
+      setEndingAssignmentId("");
     }
   }
 
+  function openLeadership() {
+    if (!selectedGroup) return;
+
+    const type =
+      selectedGroup.group_type === "fellowship"
+        ? "fellowship"
+        : "group";
+
+    navigate(
+      `/leadership?type=${type}&id=${encodeURIComponent(selectedGroup.id)}`,
+    );
+  }
+
   return (
-    <div className="mx-auto w-full max-w-[1500px]">
-      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="church-groups-page mx-auto w-full max-w-[1500px]">
+      <header className="church-groups-page-header mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#92939b]">
+          <p className="church-eyebrow mb-2 text-[10px] font-bold uppercase tracking-[0.18em]">
             Church directory
           </p>
-          <h1 className="text-[25px] font-extrabold tracking-[-0.8px] text-[#131418] sm:text-[30px]">
-            {isFellowshipLeader ? 'My Fellowship' : 'Fellowships & Groups'}
+
+          <h1 className="text-[25px] font-extrabold tracking-[-0.8px] sm:text-[30px]">
+            {isFellowshipLeader ? "My Fellowship" : "Fellowships & Groups"}
           </h1>
-          <p className="mt-2 max-w-[620px] text-[13px] leading-6 text-[#777984]">
+
+          <p className="mt-2 max-w-[620px] text-[13px] leading-6">
             {isFellowshipLeader
-              ? 'View and manage members belonging to your assigned fellowships.'
-              : 'Create and manage fellowships and church groups, and organise existing members into them. People can belong to more than one organisation.'}
+              ? "View and manage members belonging to your assigned fellowships."
+              : "Create and manage fellowships and church groups, and organise existing members into them. People can belong to more than one organisation."}
           </p>
         </div>
 
@@ -748,17 +781,20 @@ export default function GroupsPage() {
             type="button"
             onClick={refreshAll}
             disabled={loading}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[12px] border border-[#e5e5e7] bg-white px-4 text-[12px] font-semibold text-[#53555e] hover:bg-[#f8f8f9] disabled:opacity-50"
+            className="church-secondary-button inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[12px] border px-4 text-[12px] font-semibold"
           >
-            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+            <RefreshCw
+              size={15}
+              className={loading ? "animate-spin" : ""}
+            />
             Refresh
           </button>
 
           {canManageOrganizations && (
             <button
               type="button"
-              onClick={() => setGroupModal({ mode: 'create' })}
-              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[12px] bg-[#191a1f] px-4 text-[12px] font-semibold text-white hover:bg-black"
+              onClick={() => setGroupModal({ mode: "create" })}
+              className="church-primary-button inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[12px] px-4 text-[12px] font-semibold"
             >
               <Plus size={16} />
               Create organisation
@@ -776,35 +812,42 @@ export default function GroupsPage() {
       {notice && (
         <div
           role="status"
-          className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[12px] text-emerald-800"
+          className="church-groups-notice mb-4 rounded-xl border px-4 py-3 text-[12px]"
         >
           {notice}
         </div>
       )}
 
-      {isFellowshipLeader && assignedFellowshipIds.length === 0 && !loading && (
-        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] leading-5 text-amber-800">
-          No fellowships have been assigned to your account yet. Please contact
-          an administrator.
-        </div>
-      )}
+      {isFellowshipLeader &&
+        assignedFellowshipIds.length === 0 &&
+        !loading && (
+          <div className="church-groups-warning mb-4 rounded-xl border px-4 py-3 text-[12px] leading-5">
+            No fellowships have been assigned to your account yet. Please contact
+            an administrator.
+          </div>
+        )}
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
-        <aside className="overflow-hidden rounded-[22px] border border-[#e9e9eb] bg-white">
-          <div className="border-b border-[#f0f0f1] p-4">
+      <div className="church-groups-layout grid grid-cols-1 items-start gap-4 xl:grid-cols-[310px_minmax(0,1fr)]">
+        {/* Organisation navigation */}
+        <aside className="church-groups-sidebar min-w-0 overflow-hidden rounded-[18px] border">
+          <div className="church-groups-sidebar-header border-b p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-[13px] font-bold text-[#131418]">
-                  {isFellowshipLeader ? 'Assigned fellowships' : 'Fellowships & Groups'}
+                <h2 className="text-[13px] font-bold">
+                  {isFellowshipLeader
+                    ? "Assigned fellowships"
+                    : "Organisations"}
                 </h2>
-                <p className="mt-1 text-[11px] text-[#92939b]">
+
+                <p className="mt-1 text-[11px]">
                   {visibleGroups.length} active
-                  {!isFellowshipLeader && archivedGroups.length > 0 &&
+                  {!isFellowshipLeader &&
+                    archivedGroups.length > 0 &&
                     ` · ${archivedGroups.length} archived`}
                 </p>
               </div>
 
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eeeeef] text-[#53555e]">
+              <span className="church-sidebar-icon flex h-9 w-9 items-center justify-center rounded-xl">
                 <FolderOpen size={17} />
               </span>
             </div>
@@ -812,8 +855,9 @@ export default function GroupsPage() {
             <div className="relative mt-4">
               <Search
                 size={15}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#92939b]"
+                className="church-input-icon pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
               />
+
               <input
                 value={groupSearch}
                 onChange={(event) => setGroupSearch(event.target.value)}
@@ -823,22 +867,18 @@ export default function GroupsPage() {
             </div>
 
             {!isFellowshipLeader && (
-              <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-[#f4f4f5] p-1">
+              <div className="church-type-filter mt-3 grid grid-cols-3 gap-1 rounded-xl p-1">
                 {[
-                  { value: 'all', label: 'All' },
-                  { value: 'fellowship', label: 'Fellowships' },
-                  { value: 'group', label: 'Groups' },
+                  { value: "all", label: "All" },
+                  { value: "fellowship", label: "Fellowships" },
+                  { value: "group", label: "Groups" },
                 ].map((option) => (
                   <button
                     key={option.value}
                     type="button"
                     onClick={() => setTypeFilter(option.value)}
                     aria-pressed={typeFilter === option.value}
-                    className={`rounded-lg px-2 py-2 text-[10.5px] font-semibold transition ${
-                      typeFilter === option.value
-                        ? 'bg-white text-[#25262c] shadow-sm'
-                        : 'text-[#777984] hover:text-[#25262c]'
-                    }`}
+                    className="church-type-filter-button rounded-lg px-2 py-2 text-[10.5px] font-semibold transition"
                   >
                     {option.label}
                   </button>
@@ -847,56 +887,50 @@ export default function GroupsPage() {
             )}
           </div>
 
-          <div className="max-h-[620px] overflow-y-auto p-2">
+          <div className="church-groups-list max-h-[620px] min-h-[180px] overflow-y-auto p-2">
             {loading ? (
-              <p className="px-3 py-8 text-center text-[12px] text-[#888a93]">
+              <p className="church-empty-message px-3 py-8 text-center text-[12px]">
                 Loading fellowships and groups…
               </p>
             ) : visibleGroups.length ? (
               visibleGroups.map((group) => {
-                const selected = String(group.id) === String(selectedGroupId)
+                const selected =
+                  String(group.id) === String(selectedGroupId);
 
                 return (
                   <div
                     key={group.id}
-                    className={`mb-1 flex w-full items-center gap-1 rounded-xl border p-1 transition ${
-                      selected
-                        ? 'border-[#dce2ff] bg-[#f2f4ff]'
-                        : 'border-transparent hover:bg-[#f8f8f9]'
+                    className={`church-organisation-row mb-1 flex w-full items-center gap-1 rounded-xl border p-1 ${
+                      selected ? "is-selected" : ""
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => {
-                        setSelectedGroupId(group.id)
-                        setMemberSearch('')
-                        setError('')
-                        setNotice('')
+                        setSelectedGroupId(group.id);
+                        setMemberSearch("");
+                        setError("");
+                        setNotice("");
                       }}
                       className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-2 text-left"
                     >
-                      <span
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                          selected
-                            ? 'bg-[#e1e7ff] text-[#4058c9]'
-                            : 'bg-[#eeeeef] text-[#777984]'
-                        }`}
-                      >
+                      <span className="church-organisation-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                         <Users size={17} />
                       </span>
 
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[12.5px] font-bold text-[#25262c]">
+                        <span className="church-organisation-name block truncate text-[12.5px] font-bold">
                           {group.name}
                         </span>
-                        <span className="mt-1 block text-[10.5px] text-[#92939b]">
-                          {group.group_type === 'fellowship'
-                            ? 'Fellowship'
-                            : 'Group'}
+
+                        <span className="church-organisation-meta mt-1 block text-[10.5px]">
+                          {group.group_type === "fellowship"
+                            ? "Fellowship"
+                            : "Group"}
                         </span>
                       </span>
 
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                      <span className="church-active-indicator h-2 w-2 shrink-0 rounded-full" />
                     </button>
 
                     {canManageOrganizations && (
@@ -905,89 +939,99 @@ export default function GroupsPage() {
                         onClick={() => handleDeleteGroup(group)}
                         aria-label={`Archive ${group.name}`}
                         title="Archive organisation"
-                        className="mr-1 shrink-0 rounded-lg p-2 text-[#b64343] transition hover:bg-[#fff0f0]"
+                        className="church-archive-button mr-1 shrink-0 rounded-lg p-2"
                       >
                         <Trash2 size={14} />
                       </button>
                     )}
                   </div>
-                )
+                );
               })
             ) : (
               <div className="px-4 py-10 text-center">
-                <FolderOpen size={25} className="mx-auto text-[#c2c3c9]" />
-                <p className="mt-3 text-[12px] font-semibold text-[#53555e]">
+                <FolderOpen
+                  size={25}
+                  className="church-empty-icon mx-auto"
+                />
+
+                <p className="church-empty-title mt-3 text-[12px] font-semibold">
                   {isFellowshipLeader
-                    ? 'No assigned active fellowships'
-                    : 'No active organisations found'}
+                    ? "No assigned active fellowships"
+                    : "No active organisations found"}
                 </p>
-                <p className="mt-1 text-[11px] text-[#92939b]">
+
+                <p className="church-empty-message mt-1 text-[11px]">
                   {isFellowshipLeader
-                    ? 'Your assigned fellowships will appear here.'
-                    : 'Try another search or create a fellowship or group. Inactive organisations are kept in Archived below.'}
+                    ? "Your assigned fellowships will appear here."
+                    : "Try another search or create a fellowship or group. Inactive organisations are kept in Archived below."}
                 </p>
               </div>
             )}
           </div>
 
           {!isFellowshipLeader && (
-            <div className="border-t border-[#f0f0f1] px-3 py-2">
+            <div className="church-archived-section border-t px-3 py-2">
               <button
                 type="button"
                 onClick={() => setShowArchived((current) => !current)}
                 aria-expanded={showArchived}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11px] font-medium text-[#888a93] transition hover:bg-[#f8f8f9] hover:text-[#53555e]"
+                className="church-archived-toggle flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11px] font-medium"
               >
                 <Archive size={14} />
+
                 <span className="flex-1">Archived</span>
-                <span className="rounded-full bg-[#f0f0f1] px-2 py-0.5 text-[10px] tabular-nums">
+
+                <span className="church-archived-count rounded-full px-2 py-0.5 text-[10px] tabular-nums">
                   {
-                    groups.filter((group) => group.group_status === 'Inactive')
-                      .length
+                    groups.filter(
+                      (group) => group.group_status === "Inactive",
+                    ).length
                   }
                 </span>
+
                 <span className="text-[10px]">
-                  {showArchived ? 'Hide' : 'Show'}
+                  {showArchived ? "Hide" : "Show"}
                 </span>
               </button>
 
               {showArchived && (
                 <div className="mt-1 space-y-1 pb-1">
                   {archivedGroups.length === 0 ? (
-                    <p className="px-3 py-3 text-[11px] text-[#a0a1a8]">
+                    <p className="church-empty-message px-3 py-3 text-[11px]">
                       {groupSearch.trim() ||
                       globalSearch.trim() ||
-                      typeFilter !== 'all'
-                        ? 'No archived organisations match these filters.'
-                        : 'No archived organisations.'}
+                      typeFilter !== "all"
+                        ? "No archived organisations match these filters."
+                        : "No archived organisations."}
                     </p>
                   ) : (
                     archivedGroups.map((group) => (
                       <div
                         key={group.id}
-                        className={`flex items-center gap-2 rounded-lg px-2.5 py-2 transition ${
+                        className={`church-archived-row flex items-center gap-2 rounded-lg px-2.5 py-2 ${
                           String(group.id) === String(selectedGroupId)
-                            ? 'bg-[#f2f4ff]'
-                            : 'hover:bg-[#f8f8f9]'
+                            ? "is-selected"
+                            : ""
                         }`}
                       >
                         <button
                           type="button"
                           onClick={() => {
-                            setSelectedGroupId(group.id)
-                            setMemberSearch('')
-                            setError('')
-                            setNotice('')
+                            setSelectedGroupId(group.id);
+                            setMemberSearch("");
+                            setError("");
+                            setNotice("");
                           }}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <span className="block truncate text-[11px] font-medium text-[#777984]">
+                          <span className="church-organisation-name block truncate text-[11px] font-medium">
                             {group.name}
                           </span>
-                          <span className="block text-[10px] text-[#a0a1a8]">
-                            {group.group_type === 'fellowship'
-                              ? 'Fellowship'
-                              : 'Group'}{' '}
+
+                          <span className="church-organisation-meta block text-[10px]">
+                            {group.group_type === "fellowship"
+                              ? "Fellowship"
+                              : "Group"}{" "}
                             · Inactive
                           </span>
                         </button>
@@ -999,12 +1043,14 @@ export default function GroupsPage() {
                             aria-label={`Restore ${group.name}`}
                             disabled={restoringGroupId === group.id}
                             onClick={() => handleRestoreGroup(group)}
-                            className="shrink-0 rounded-md p-1.5 text-[#777984] transition hover:bg-white hover:text-emerald-700 disabled:opacity-50"
+                            className="church-restore-button shrink-0 rounded-md p-1.5 disabled:opacity-50"
                           >
                             <RotateCcw
                               size={13}
                               className={
-                                restoringGroupId === group.id ? 'animate-spin' : ''
+                                restoringGroupId === group.id
+                                  ? "animate-spin"
+                                  : ""
                               }
                             />
                           </button>
@@ -1018,62 +1064,86 @@ export default function GroupsPage() {
           )}
         </aside>
 
-        <section className="min-w-0 overflow-hidden rounded-[22px] border border-[#e9e9eb] bg-white">
+        {/* Selected organisation workspace */}
+        <section className="church-groups-detail min-w-0 overflow-hidden rounded-[18px] border">
           {selectedGroup ? (
             <>
-              <header className="flex flex-col gap-4 border-b border-[#f0f0f1] p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+              <header className="church-groups-detail-header flex flex-col gap-4 border-b p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
                 <div className="flex min-w-0 items-start gap-3.5">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px] bg-[#eeeeef] text-[#53555e]">
+                  <span className="church-detail-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px]">
                     <Users size={21} />
                   </span>
 
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="break-words text-[18px] font-extrabold tracking-[-0.4px] text-[#131418]">
+                      <h2 className="church-detail-title break-words text-[19px] font-extrabold tracking-[-0.5px]">
                         {selectedGroup.name}
                       </h2>
 
-                      <span className="rounded-full bg-[#f1f3ff] px-2.5 py-1 text-[10px] font-semibold text-[#4058c9]">
-                        Fellowship
+                      <span className="church-groups-type-badge rounded-full px-2.5 py-1 text-[10px] font-semibold">
+                        {selectedGroup.group_type === "fellowship"
+                          ? "Fellowship"
+                          : "Group"}
                       </span>
 
-                      {selectedGroup.group_status === 'Inactive' && (
-                        <span className="rounded-full bg-[#eeeeef] px-2.5 py-1 text-[10px] font-semibold text-[#6b6d76]">
+                      {selectedGroup.group_status === "Inactive" && (
+                        <span className="church-archived-badge rounded-full px-2.5 py-1 text-[10px] font-semibold">
                           Archived
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-1 max-w-[600px] whitespace-pre-wrap text-[12px] leading-5 text-[#777984]">
-                      {selectedGroup.description || 'No description added.'}
+                    <p className="church-detail-description mt-1 max-w-[600px] whitespace-pre-wrap text-[12px] leading-5">
+                      {selectedGroup.description || "No description added."}
                     </p>
 
-                    <p className="mt-2 text-[11px] text-[#92939b]">
-                      {assignments.length}{' '}
-                      {assignments.length === 1 ? 'member' : 'members'} assigned
-                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="church-member-count inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium">
+                        <Users size={13} />
+                        {assignments.length}{" "}
+                        {assignments.length === 1 ? "member" : "members"}
+                      </span>
+
+                      <span className="church-detail-meta text-[10.5px]">
+                        {selectedGroup.group_status === "Active"
+                          ? "Active organisation"
+                          : "Archived organisation"}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {canManageOrganizations && (
+                <div className="church-groups-header-actions flex shrink-0 flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setGroupModal(selectedGroup)}
-                    className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-2 self-start rounded-[10px] border border-[#e5e5e7] bg-white px-3.5 text-[11.5px] font-semibold text-[#53555e] hover:bg-[#f8f8f9]"
+                    onClick={openLeadership}
+                    className="church-manage-leadership-button inline-flex min-h-[38px] items-center justify-center gap-2 rounded-[10px] px-3.5 text-[11.5px] font-semibold"
                   >
-                    <Pencil size={14} />
-                    Edit organisation
+                    <ArrowUpRight size={15} />
+                    Manage Leadership
                   </button>
-                )}
+
+                  {canManageOrganizations && (
+                    <button
+                      type="button"
+                      onClick={() => setGroupModal(selectedGroup)}
+                      className="church-edit-organisation-button inline-flex min-h-[38px] items-center justify-center gap-2 rounded-[10px] px-3.5 text-[11.5px] font-semibold"
+                    >
+                      <Pencil size={14} />
+                      Edit
+                    </button>
+                  )}
+                </div>
               </header>
 
-              <div className="p-4 sm:p-6">
+              <div className="church-groups-detail-body p-4 sm:p-6">
                 <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 className="text-[13px] font-bold text-[#131418]">
+                    <h3 className="church-section-title text-[13px] font-bold">
                       Assigned members
                     </h3>
-                    <p className="mt-1 text-[11px] text-[#92939b]">
+
+                    <p className="church-section-description mt-1 text-[11px]">
                       Removing someone here does not delete their member record.
                     </p>
                   </div>
@@ -1081,9 +1151,9 @@ export default function GroupsPage() {
                   {canManageSelectedGroupMembers && (
                     <button
                       type="button"
-                      disabled={selectedGroup.group_status !== 'Active'}
+                      disabled={selectedGroup.group_status !== "Active"}
                       onClick={() => setAssignmentModalOpen(true)}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[11px] bg-[#191a1f] px-4 text-[12px] font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
+                      className="church-primary-button inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[11px] px-4 text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <UserPlus size={15} />
                       Add members
@@ -1091,17 +1161,18 @@ export default function GroupsPage() {
                   )}
                 </div>
 
-                {selectedGroup.group_status !== 'Active' && (
-                  <div className="mb-4 flex flex-col gap-2 rounded-lg bg-[#f4f4f5] px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[11px] text-[#6b6d76]">
+                {selectedGroup.group_status !== "Active" && (
+                  <div className="church-archived-notice mb-4 flex flex-col gap-2 rounded-lg px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-[11px]">
                       This organisation is archived. Restore it to add new members.
                     </p>
+
                     {canManageOrganizations && (
                       <button
                         type="button"
                         disabled={restoringGroupId === selectedGroup.id}
                         onClick={() => handleRestoreGroup(selectedGroup)}
-                        className="inline-flex min-h-[32px] shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-[#e5e5e7] bg-white px-3 text-[11px] font-semibold text-[#53555e] hover:bg-[#fafafa] disabled:opacity-50 sm:self-auto"
+                        className="church-secondary-button inline-flex min-h-[32px] shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border px-3 text-[11px] font-semibold disabled:opacity-50 sm:self-auto"
                       >
                         <RotateCcw size={12} />
                         Restore
@@ -1110,11 +1181,12 @@ export default function GroupsPage() {
                   </div>
                 )}
 
-                <div className="relative mb-4">
+                <div className="church-member-search-wrap relative mb-4">
                   <Search
                     size={15}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#92939b]"
+                    className="church-input-icon pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
                   />
+
                   <input
                     value={memberSearch}
                     onChange={(event) => setMemberSearch(event.target.value)}
@@ -1123,10 +1195,10 @@ export default function GroupsPage() {
                   />
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-[#ececed]">
-                  <table className="w-full min-w-[590px] border-collapse text-left">
-                    <thead className="bg-[#f8f8f9]">
-                      <tr className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#888a93]">
+                <div className="church-members-table-wrapper overflow-x-auto rounded-xl">
+                  <table className="church-members-table w-full min-w-[590px] border-collapse text-left">
+                    <thead>
+                      <tr className="text-[10px] font-bold uppercase tracking-[0.08em]">
                         <th className="px-4 py-3">Member</th>
                         <th className="px-4 py-3">Person ID</th>
                         <th className="px-4 py-3">Joined organisation</th>
@@ -1139,45 +1211,43 @@ export default function GroupsPage() {
                         <tr>
                           <td
                             colSpan={4}
-                            className="px-4 py-10 text-center text-[12px] text-[#888a93]"
+                            className="church-table-empty px-4 py-10 text-center text-[12px]"
                           >
                             Loading assigned members…
                           </td>
                         </tr>
                       ) : visibleAssignments.length ? (
                         visibleAssignments.map((assignment) => {
-                          const member = assignment.member
+                          const member = assignment.member;
 
                           return (
-                            <tr
-                              key={assignment.id}
-                              className="border-t border-[#f0f0f1] hover:bg-[#fcfcfd]"
-                            >
+                            <tr key={assignment.id}>
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-3">
-                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eeeeef] text-[12px] font-bold text-[#53555e]">
-                                    {(member.name || '?')
+                                  <span className="church-member-avatar flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold">
+                                    {(member.name || "?")
                                       .trim()
                                       .charAt(0)
                                       .toUpperCase()}
                                   </span>
 
                                   <span className="min-w-0">
-                                    <span className="block truncate text-[12px] font-semibold text-[#25262c]">
+                                    <span className="church-member-name block truncate text-[12px] font-semibold">
                                       {member.name}
                                     </span>
-                                    <span className="mt-0.5 block text-[10.5px] text-[#92939b]">
-                                      {member.status || 'Status unknown'}
+
+                                    <span className="church-member-status mt-0.5 block text-[10.5px]">
+                                      {member.status || "Status unknown"}
                                     </span>
                                   </span>
                                 </div>
                               </td>
 
-                              <td className="px-4 py-3 font-mono text-[11px] text-[#6b6d76]">
-                                {member.person_id || '—'}
+                              <td className="church-member-id px-4 py-3 font-mono text-[11px]">
+                                {member.person_id || "—"}
                               </td>
 
-                              <td className="px-4 py-3 text-[11px] text-[#6b6d76]">
+                              <td className="church-member-date px-4 py-3 text-[11px]">
                                 {formatDate(assignment.valid_from)}
                               </td>
 
@@ -1188,34 +1258,36 @@ export default function GroupsPage() {
                                     title={`Remove ${member.name} from this organisation`}
                                     disabled={endingAssignmentId === assignment.id}
                                     onClick={() => handleEndAssignment(assignment)}
-                                    className="inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg border border-[#f0dada] px-2.5 text-[10.5px] font-semibold text-[#b64343] transition hover:bg-[#fff5f5] disabled:opacity-50"
+                                    className="church-remove-assignment inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg border px-2.5 text-[10.5px] font-semibold disabled:opacity-50"
                                   >
                                     <UserMinus size={13} />
                                     {endingAssignmentId === assignment.id
-                                      ? 'Removing…'
-                                      : 'Remove'}
+                                      ? "Removing…"
+                                      : "Remove"}
                                   </button>
                                 )}
                               </td>
                             </tr>
-                          )
+                          );
                         })
                       ) : (
                         <tr>
                           <td colSpan={4} className="px-4 py-12 text-center">
                             <Users
                               size={26}
-                              className="mx-auto text-[#c2c3c9]"
+                              className="church-empty-icon mx-auto"
                             />
-                            <p className="mt-3 text-[12px] font-semibold text-[#53555e]">
+
+                            <p className="church-empty-title mt-3 text-[12px] font-semibold">
                               {assignments.length
-                                ? 'No matching members'
-                                : 'No members assigned yet'}
+                                ? "No matching members"
+                                : "No members assigned yet"}
                             </p>
-                            <p className="mt-1 text-[11px] text-[#92939b]">
+
+                            <p className="church-empty-message mt-1 text-[11px]">
                               {assignments.length
-                                ? 'Try a different search.'
-                                : 'Use Add members to assign existing people to this organisation.'}
+                                ? "Try a different search."
+                                : "Use Add members to assign existing people to this organisation."}
                             </p>
                           </td>
                         </tr>
@@ -1226,17 +1298,22 @@ export default function GroupsPage() {
               </div>
             </>
           ) : (
-            <div className="px-6 py-16 text-center">
-              <FolderOpen size={30} className="mx-auto text-[#c2c3c9]" />
-              <h2 className="mt-3 text-[14px] font-bold text-[#25262c]">
+            <div className="church-groups-no-selection px-6 py-16 text-center">
+              <FolderOpen
+                size={30}
+                className="church-empty-icon mx-auto"
+              />
+
+              <h2 className="church-empty-title mt-3 text-[14px] font-bold">
                 {isFellowshipLeader
-                  ? 'No fellowship selected'
-                  : 'Select an organisation'}
+                  ? "No fellowship selected"
+                  : "Select an organisation"}
               </h2>
-              <p className="mt-1 text-[12px] text-[#888a93]">
+
+              <p className="church-empty-message mt-1 text-[12px]">
                 {isFellowshipLeader
-                  ? 'Select one of your assigned fellowships from the list.'
-                  : 'Choose an active organisation from the list or create a new one.'}
+                  ? "Select one of your assigned fellowships from the list."
+                  : "Choose an active organisation from the list or create a new one."}
               </p>
             </div>
           )}
@@ -1245,16 +1322,17 @@ export default function GroupsPage() {
 
       {groupModal && canManageOrganizations && (
         <GroupModal
-          group={groupModal.mode === 'create' ? null : groupModal}
+          group={groupModal.mode === "create" ? null : groupModal}
           onClose={() => setGroupModal(null)}
           onSaved={async () => {
-            const wasCreating = groupModal.mode === 'create'
-            await loadBase()
+            const wasCreating = groupModal.mode === "create";
+            await loadBase();
+
             setNotice(
               wasCreating
-                ? 'Organisation created successfully.'
-                : 'Organisation updated successfully.',
-            )
+                ? "Organisation created successfully."
+                : "Organisation updated successfully.",
+            );
           }}
         />
       )}
@@ -1264,15 +1342,15 @@ export default function GroupsPage() {
         canManageSelectedGroupMembers && (
           <AssignmentModal
             group={selectedGroup}
-            members={members.filter((member) => member.status === 'Active')}
+            members={members.filter((member) => member.status === "Active")}
             assignedIds={assignedIds}
             onClose={() => setAssignmentModalOpen(false)}
             onAssigned={async () => {
-              await loadAssignments(selectedGroup.id)
-              setNotice('Member assigned successfully.')
+              await loadAssignments(selectedGroup.id);
+              setNotice("Member assigned successfully.");
             }}
           />
         )}
     </div>
-  )
+  );
 }

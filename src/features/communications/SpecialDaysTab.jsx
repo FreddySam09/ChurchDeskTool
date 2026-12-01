@@ -9,6 +9,7 @@ import {
   LoaderCircle,
   Search,
 } from "lucide-react";
+
 import { getSpecialDays } from "../../services/communications/communicationsService";
 import {
   exportSpecialDaysToExcel,
@@ -37,7 +38,7 @@ const WEEK_OPTIONS = [
 ];
 
 const inputClass =
-  "min-h-[42px] w-full rounded-xl border border-[#e5e5e7] bg-white px-3 py-2 text-sm text-[#303139] outline-none focus:border-[#777985]";
+  "min-h-[42px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-light)]";
 
 function toMonthDay(date) {
   return {
@@ -101,7 +102,7 @@ function MonthDayFilter({ label, value, onChange, idPrefix }) {
 
   return (
     <fieldset className="min-w-0 flex-1">
-      <legend className="mb-2 text-xs font-semibold text-[#686a74]">
+      <legend className="mb-2 text-xs font-semibold text-[var(--text-secondary)]">
         {label}
       </legend>
 
@@ -169,31 +170,29 @@ function SpecialDaysTable({ type, rows }) {
   ];
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#e8e8eb] bg-white shadow-sm">
-      <div className="flex items-center gap-3 border-b border-[#ededf0] px-5 py-4">
-        <div
-          className={`rounded-xl p-2 ${
-            isBirthday
-              ? "bg-orange-50 text-orange-600"
-              : "bg-pink-50 text-pink-600"
-          }`}
-        >
+    <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+      <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-4">
+        <div className="rounded-xl bg-[var(--surface-subtle)] p-2 text-[var(--text-secondary)]">
           {isBirthday ? <Cake size={19} /> : <Heart size={19} />}
         </div>
 
         <div className="min-w-0 flex-1">
-          <h2 className="font-bold text-[#1e1e1e]">
+          <h2 className="font-bold text-[var(--text-primary)]">
             {isBirthday ? "Birthdays" : "Wedding Anniversaries"}
           </h2>
-          <p className="mt-0.5 text-xs text-[#858792]">
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             {rows.length} {isBirthday ? "people" : "couples"}
           </p>
         </div>
+
+        <span className="rounded-full bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+          {rows.length}
+        </span>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[800px] text-left text-sm">
-          <thead className="bg-[#f8f8f9] text-xs text-[#686a74]">
+          <thead className="bg-[var(--surface-subtle)] text-xs text-[var(--text-secondary)]">
             <tr>
               {headers.map((header) => (
                 <th key={header} className="px-4 py-3 font-semibold">
@@ -203,12 +202,12 @@ function SpecialDaysTable({ type, rows }) {
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-[#f0f0f2]">
+          <tbody className="divide-y divide-[var(--border-soft)]">
             {rows.length === 0 ? (
               <tr>
                 <td
                   colSpan={headers.length}
-                  className="px-4 py-8 text-center text-sm text-[#858792]"
+                  className="px-4 py-10 text-center text-sm text-[var(--text-muted)]"
                 >
                   No {isBirthday ? "birthdays" : "wedding anniversaries"} in
                   this date range.
@@ -218,17 +217,17 @@ function SpecialDaysTable({ type, rows }) {
               rows.map((row) => (
                 <tr
                   key={row.id || row.person_id || row.name}
-                  className="hover:bg-[#fafafa]"
+                  className="transition hover:bg-[var(--surface-subtle)]"
                 >
-                  <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#41434b]">
+                  <td className="whitespace-nowrap px-4 py-3 font-semibold text-[var(--text-primary)]">
                     {row.membership_number || "—"}
                   </td>
 
-                  <td className="px-4 py-3 font-medium text-[#22232a]">
+                  <td className="px-4 py-3 font-medium text-[var(--text-primary)]">
                     {isBirthday ? row.name : row.couple_name}
                   </td>
 
-                  <td className="whitespace-nowrap px-4 py-3 text-[#555762]">
+                  <td className="whitespace-nowrap px-4 py-3 text-[var(--text-secondary)]">
                     {formatMonthDay(
                       dateToMonthDay(
                         isBirthday
@@ -238,11 +237,11 @@ function SpecialDaysTable({ type, rows }) {
                     )}
                   </td>
 
-                  <td className="whitespace-nowrap px-4 py-3 text-[#555762]">
+                  <td className="whitespace-nowrap px-4 py-3 text-[var(--text-secondary)]">
                     {row.phone_number || "—"}
                   </td>
 
-                  <td className="px-4 py-3 text-[#777985]">
+                  <td className="px-4 py-3 text-[var(--text-secondary)]">
                     {row.membership_name || "—"}
                   </td>
                 </tr>
@@ -356,28 +355,41 @@ export default function SpecialDaysTab() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#1b1c21] to-[#0c0d10] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:p-6">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#91a7ff]">
-          <CalendarDays size={22} />
-        </div>
+      {/* Promise verse */}
+      <section className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-[var(--accent)] opacity-[0.07] blur-3xl" />
 
-        <div>
-          <h2 className="text-base font-bold">
-            Promise Verse for Greetings
-          </h2>
-          <p className="mt-1 text-sm leading-6 text-white/85">
-            “For I know the plans I have for you,” declares the Lord,
-            “plans to prosper you and not to harm you, plans to give you
-            hope and a future.” — Jeremiah 29:11
-          </p>
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[var(--accent)]">
+            <CalendarDays size={22} />
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              A word of encouragement
+            </p>
+
+            <h2 className="mt-2 text-base font-bold text-[var(--text-primary)]">
+              Promise Verse for Greetings
+            </h2>
+
+            <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
+              “For I know the plans I have for you,” declares the Lord,
+              “plans to prosper you and not to harm you, plans to give you
+              hope and a future.” — Jeremiah 29:11
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="space-y-4 rounded-2xl border border-[#e8e8eb] bg-white p-4 sm:p-5">
+      {/* Date selection */}
+      <section className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
         <div>
-          <h2 className="font-bold text-[#1e1e1e]">Select a week</h2>
-          <p className="mt-1 text-sm text-[#777985]">
-            Choose a Sunday–Saturday week or set a custom date range below.
+          <h2 className="font-bold text-[var(--text-primary)]">
+            Select a date range
+          </h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Browse a week or choose a custom month-and-day range.
           </p>
         </div>
 
@@ -391,10 +403,10 @@ export default function SpecialDaysTab() {
                 type="button"
                 onClick={() => chooseWeek(option)}
                 aria-pressed={active}
-                className={`rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
+                className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                   active
-                    ? "border-[#1e1e1e] bg-[#1e1e1e] text-white"
-                    : "border-[#e5e5e7] bg-white text-[#555762] hover:bg-[#f8f8f9]"
+                    ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--background)]"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
                 }`}
               >
                 {option.label}
@@ -403,7 +415,7 @@ export default function SpecialDaysTab() {
           })}
         </div>
 
-        <div className="border-t border-[#ededf0] pt-4">
+        <div className="border-t border-[var(--border)] pt-5">
           <form onSubmit={applyCustomRange} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <MonthDayFilter
@@ -422,7 +434,7 @@ export default function SpecialDaysTab() {
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-[#858792]">
+              <p className="text-xs leading-5 text-[var(--text-muted)]">
                 Select the month and day only. The year is not used for
                 matching.
               </p>
@@ -430,7 +442,7 @@ export default function SpecialDaysTab() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#1e1e1e] px-5 text-sm font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 text-sm font-semibold text-[var(--background)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? (
                   <LoaderCircle size={16} className="animate-spin" />
@@ -447,16 +459,19 @@ export default function SpecialDaysTab() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="rounded-xl border border-[var(--danger)]/30 bg-[var(--danger)]/5 px-4 py-3 text-sm text-[var(--danger)]"
         >
           {error}
         </div>
       )}
 
-      <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Results heading and exports */}
+      <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-bold text-[#1e1e1e]">Special Days</h2>
-          <p className="mt-1 text-sm text-[#777985]">
+          <h2 className="text-lg font-bold text-[var(--text-primary)]">
+            Special Days
+          </h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             {rangeLabel} · {total} occasions
           </p>
         </div>
@@ -466,7 +481,7 @@ export default function SpecialDaysTab() {
             type="button"
             onClick={exportPdf}
             disabled={!loaded || loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#e2e2e6] bg-white px-3.5 py-2.5 text-sm font-semibold hover:bg-[#f8f8f9] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--surface-subtle)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FileText size={16} />
             Download PDF
@@ -476,7 +491,7 @@ export default function SpecialDaysTab() {
             type="button"
             onClick={exportExcel}
             disabled={!loaded || loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#e2e2e6] bg-white px-3.5 py-2.5 text-sm font-semibold hover:bg-[#f8f8f9] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--surface-subtle)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FileSpreadsheet size={16} />
             Download Excel
@@ -485,18 +500,19 @@ export default function SpecialDaysTab() {
       </section>
 
       {loading ? (
-        <div className="rounded-2xl border border-[#e8e8eb] bg-white px-5 py-14 text-center">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-14 text-center">
           <LoaderCircle
             size={25}
-            className="mx-auto animate-spin text-[#777985]"
+            className="mx-auto animate-spin text-[var(--text-secondary)]"
           />
-          <p className="mt-3 text-sm text-[#777985]">
-            Loading birthdays and wedding anniversaries…
+          <p className="mt-3 text-sm text-[var(--text-secondary)]">
+            Loading birthdays and wedding anniversaries...
           </p>
         </div>
       ) : loaded ? (
         <>
           <SpecialDaysTable type="birthday" rows={data.birthdays} />
+
           <SpecialDaysTable
             type="anniversary"
             rows={data.anniversaries}

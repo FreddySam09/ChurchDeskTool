@@ -1,3 +1,4 @@
+import "./UsersPage.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Users,
@@ -356,7 +357,7 @@ export default function UsersPage() {
   ).length;
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] space-y-6">
+    <div className="users-page mx-auto w-full max-w-[1500px] space-y-6">
       {/* PAGE HEADER */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2">

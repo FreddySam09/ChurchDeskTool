@@ -13,7 +13,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
-
+import GlobalSearch from "./GlobalSearch";
 import { useTheme } from "../../context/ThemeContext";
 
 const PAGE_NAMES = [
@@ -147,52 +147,8 @@ export default function Topbar({
           </p>
         </div>
 
-        {/* Search */}
-        <div className="relative ml-1 min-w-0 max-w-[480px] flex-1 sm:ml-3">
-          <Search
-            size={18}
-            strokeWidth={1.9}
-            className="
-              pointer-events-none absolute left-3.5 top-1/2
-              -translate-y-1/2 text-[var(--text-muted)]
-              sm:left-4
-            "
-          />
-
-          <input
-            type="search"
-            value={searchValue}
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search memberships..."
-            aria-label="Search memberships"
-            className="
-              h-[42px] w-full min-w-0 rounded-full
-              border border-transparent
-              bg-[var(--surface)]
-              pl-10 pr-3
-              text-[11px] font-normal
-              text-[var(--text-primary)]
-              outline-none
-              placeholder:text-[var(--text-muted)]
-              transition-all
-              hover:border-[var(--border)]
-              focus:border-[var(--accent)]
-              focus:ring-4 focus:ring-[var(--accent)]/10
-              sm:h-[48px] sm:pl-11 sm:pr-4 sm:text-[12px]
-            "
-          />
-
-          <span
-            className="
-              pointer-events-none absolute right-4 top-1/2
-              hidden -translate-y-1/2
-              text-[9px] text-[var(--text-muted)]
-              md:block
-            "
-          >
-            Search
-          </span>
-        </div>
+        {/* Global Search */}
+        <GlobalSearch />
 
         {/* Actions */}
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">

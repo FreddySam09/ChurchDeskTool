@@ -1,0 +1,608 @@
+
+/* =========================================================
+   CHURCH DESK — USER MANAGEMENT
+   Soft Modern Minimalism with Adaptive Accents
+   ========================================================= */
+
+.users-page {
+  color: var(--text-primary);
+  --users-surface: var(--surface);
+  --users-raised: var(--surface-raised);
+  --users-subtle: var(--surface-subtle);
+  --users-border: var(--border);
+  --users-border-soft: var(--border-soft);
+  --users-primary: var(--text-primary);
+  --users-secondary: var(--text-secondary);
+  --users-muted: var(--text-muted);
+  --users-accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+/* ---------------------------------------------------------
+   GENERAL SURFACES
+   --------------------------------------------------------- */
+
+.users-page section,
+.users-page > div > div {
+  min-width: 0;
+}
+
+.users-page .rounded-xl.border,
+.users-page .rounded-2xl.border {
+  border-color: var(--users-border-soft);
+}
+
+.users-page .bg-white,
+.users-page [class~="bg-white"] {
+  background-color: var(--users-surface) !important;
+}
+
+.users-page [class*="bg-[#fafafa]"],
+.users-page [class*="bg-[#f8f8f9]"],
+.users-page [class*="bg-[#f7f7f8]"],
+.users-page [class*="bg-[#f6f6f7]"] {
+  background-color: var(--users-subtle) !important;
+}
+
+.users-page [class*="border-[#e9e9eb]"],
+.users-page [class*="border-[#ededee]"],
+.users-page [class*="border-[#e5e5e7]"],
+.users-page [class*="border-[#e7e7e9]"],
+.users-page [class*="border-[#f0f0f1]"] {
+  border-color: var(--users-border-soft) !important;
+}
+
+/* ---------------------------------------------------------
+   TYPOGRAPHY
+   --------------------------------------------------------- */
+
+.users-page [class*="text-[#191a1f]"],
+.users-page [class*="text-[#17181d]"],
+.users-page [class*="text-[#25262c]"],
+.users-page [class*="text-[#34353b]"],
+.users-page [class*="text-[#343b55]"],
+.users-page [class*="text-[#45464e]"],
+.users-page [class*="text-[#4c4e57]"],
+.users-page [class*="text-[#555761]"] {
+  color: var(--users-primary) !important;
+}
+
+.users-page [class*="text-[#777984]"],
+.users-page [class*="text-[#858791]"],
+.users-page [class*="text-[#92949c]"],
+.users-page [class*="text-[#999ba3]"],
+.users-page [class*="text-[#a0a1a8]"],
+.users-page [class*="text-[#b3b5bc]"] {
+  color: var(--users-muted) !important;
+}
+
+/* ---------------------------------------------------------
+   PAGE HEADER
+   --------------------------------------------------------- */
+
+.users-page > div:first-child {
+  min-width: 0;
+}
+
+.users-page h1 {
+  color: var(--text-primary);
+  letter-spacing: -0.045em;
+}
+
+.users-page h2 {
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+}
+
+/* ---------------------------------------------------------
+   SUMMARY CARDS
+   --------------------------------------------------------- */
+
+.users-page > div.grid {
+  gap: 12px;
+}
+
+.users-page > div.grid > div {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--users-border-soft);
+  border-radius: 17px;
+  background: var(--users-surface);
+  padding: 19px 20px;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.users-page > div.grid > div:hover {
+  border-color: var(--users-border);
+  background: var(--users-raised);
+}
+
+.users-page > div.grid > div > p:first-child {
+  color: var(--users-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+
+.users-page > div.grid > div > p:last-child {
+  color: var(--users-primary);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+}
+
+.users-page > div.grid > div:nth-child(2) > p:last-child {
+  color: var(--success);
+}
+
+/* ---------------------------------------------------------
+   USER DIRECTORY
+   --------------------------------------------------------- */
+
+.users-page > section {
+  overflow: hidden;
+  border: 1px solid var(--users-border-soft);
+  border-radius: 19px;
+  background: var(--users-surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.users-page > section > div:first-child {
+  border-bottom: 1px solid var(--users-border-soft);
+  padding: 20px 22px;
+}
+
+.users-page > section > div:first-child h2 {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.users-page > section > div:first-child p {
+  color: var(--users-muted);
+}
+
+/* Search */
+
+.users-page input:not([type="checkbox"]):not([type="radio"]),
+.users-page select {
+  border: 1px solid var(--users-border);
+  border-radius: 10px;
+  background: var(--users-raised);
+  color: var(--users-primary);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.users-page input::placeholder {
+  color: var(--users-muted);
+  opacity: 1;
+}
+
+.users-page input:focus,
+.users-page select:focus {
+  border-color: var(--accent) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+.users-page select option {
+  background: var(--users-raised);
+  color: var(--users-primary);
+}
+
+/* Directory table */
+
+.users-page table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.users-page table thead {
+  background: var(--users-subtle) !important;
+}
+
+.users-page table thead th {
+  border-bottom: 1px solid var(--users-border-soft);
+  color: var(--users-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  padding: 14px 16px;
+}
+
+.users-page table tbody tr {
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+
+.users-page table tbody tr:hover {
+  background: var(--users-subtle) !important;
+}
+
+.users-page table tbody td {
+  border-bottom: 1px solid var(--users-border-soft);
+  color: var(--users-secondary);
+  padding: 15px 16px;
+}
+
+.users-page table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* User avatars */
+
+.users-page table tbody td span.rounded-full {
+  border: 1px solid var(--users-border);
+  background: var(--users-subtle) !important;
+  color: var(--users-primary) !important;
+}
+
+/* Fellowship chips */
+
+.users-page table tbody td span.rounded-md {
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--users-border));
+  background: var(--users-accent-soft) !important;
+  color: var(--users-primary) !important;
+}
+
+/* ---------------------------------------------------------
+   STATUS INDICATORS
+   --------------------------------------------------------- */
+
+.users-page table tbody td span.bg-emerald-50 {
+  border: 1px solid var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.users-page table tbody td span.bg-amber-50 {
+  border: 1px solid var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+/* ---------------------------------------------------------
+   BUTTONS
+   --------------------------------------------------------- */
+
+.users-page button {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.users-page button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Primary actions */
+
+.users-page button.bg-\[\#191a1f\] {
+  background: var(--text-primary) !important;
+  color: var(--background) !important;
+}
+
+.users-page button.bg-\[\#191a1f\]:hover {
+  opacity: 0.86;
+}
+
+/* Secondary actions */
+
+.users-page button[class*="border-[#e5e5e7]"],
+.users-page button[class*="border-[#e7e7e9]"] {
+  border-color: var(--users-border) !important;
+  background: transparent;
+  color: var(--users-secondary) !important;
+}
+
+.users-page button[class*="border-[#e5e5e7]"]:hover,
+.users-page button[class*="border-[#e7e7e9]"]:hover {
+  background: var(--users-subtle) !important;
+}
+
+/* Fellowship management action */
+
+.users-page button[class*="border-[#dfe3f1]"] {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--users-border)) !important;
+  background: var(--users-accent-soft) !important;
+  color: var(--users-primary) !important;
+}
+
+.users-page button[class*="border-[#dfe3f1]"]:hover {
+  background: color-mix(in srgb, var(--accent) 16%, var(--users-surface)) !important;
+}
+
+/* ---------------------------------------------------------
+   FELLOWSHIP SELECTION
+   --------------------------------------------------------- */
+
+.users-page .max-h-52 {
+  border: 1px solid var(--users-border);
+  border-radius: 12px;
+  background: var(--users-surface);
+  padding: 7px;
+}
+
+.users-page .max-h-52 label {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--users-primary);
+}
+
+.users-page .max-h-52 label:hover {
+  background: var(--users-subtle) !important;
+}
+
+.users-page .max-h-52 label.bg-\[\#f0f2fa\] {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--users-border));
+  background: var(--users-accent-soft) !important;
+}
+
+.users-page .max-h-52 label span {
+  color: var(--users-primary) !important;
+}
+
+.users-page input[type="checkbox"] {
+  accent-color: var(--accent-dark);
+}
+
+/* ---------------------------------------------------------
+   MODALS
+   --------------------------------------------------------- */
+
+.users-page > div.fixed {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.users-page > div.fixed > section {
+  border: 1px solid var(--users-border);
+  border-radius: 20px;
+  background: var(--users-surface) !important;
+  color: var(--users-primary);
+  box-shadow: var(--shadow-overlay);
+}
+
+.users-page > div.fixed > section > div:first-child {
+  border-bottom: 1px solid var(--users-border-soft);
+  background: var(--users-surface);
+  padding: 19px 22px;
+}
+
+.users-page > div.fixed > section > div:first-child h2 {
+  color: var(--users-primary) !important;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.users-page > div.fixed > section > div:first-child p {
+  color: var(--users-muted) !important;
+}
+
+.users-page > div.fixed form {
+  color: var(--users-primary);
+  padding: 22px;
+}
+
+.users-page > div.fixed form label {
+  color: var(--users-secondary) !important;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.users-page > div.fixed form input,
+.users-page > div.fixed form select {
+  min-height: 42px;
+  border: 1px solid var(--users-border);
+  border-radius: 10px;
+  background: var(--users-raised) !important;
+  color: var(--users-primary) !important;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.users-page > div.fixed form input::placeholder {
+  color: var(--users-muted);
+}
+
+/* Modal close buttons */
+
+.users-page > div.fixed section > div:first-child button {
+  border-color: var(--users-border);
+  background: transparent;
+  color: var(--users-secondary);
+}
+
+.users-page > div.fixed section > div:first-child button:hover {
+  background: var(--users-subtle);
+}
+
+/* Password mode selector */
+
+.users-page > div.fixed form button[class*="border-[#343b55]"] {
+  border-color: var(--accent) !important;
+  background: var(--users-accent-soft) !important;
+  color: var(--users-primary) !important;
+}
+
+.users-page > div.fixed form button[class*="border-[#e5e5e7]"] {
+  border-color: var(--users-border) !important;
+  background: transparent;
+  color: var(--users-secondary) !important;
+}
+
+/* Fellowship assignment panel */
+
+.users-page > div.fixed form > div[class*="border-[#e5e7f0]"] {
+  border-color: var(--users-border);
+  background: var(--users-subtle) !important;
+}
+
+.users-page > div.fixed form > div[class*="border-[#e5e7f0]"] label {
+  color: var(--users-primary) !important;
+}
+
+/* Information panels */
+
+.users-page > div.fixed form > div[class*="bg-[#f5f6fa]"] {
+  border: 1px solid var(--users-border-soft);
+  background: var(--users-subtle) !important;
+}
+
+.users-page > div.fixed form > div[class*="bg-[#f5f6fa]"] p {
+  color: var(--users-secondary) !important;
+}
+
+/* Email setup notice */
+
+.users-page > div.fixed form > div[class*="bg-blue-50"] {
+  border-color: var(--info-border);
+  background: var(--info-bg) !important;
+}
+
+.users-page > div.fixed form > div[class*="bg-blue-50"] p {
+  color: var(--info) !important;
+}
+
+/* Modal footer */
+
+.users-page > div.fixed form > div:last-child {
+  border-color: var(--users-border-soft);
+}
+
+/* ---------------------------------------------------------
+   ALERTS
+   --------------------------------------------------------- */
+
+.users-page [role="alert"] {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.users-page [role="status"] {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* Fellowship availability warning */
+
+.users-page .bg-amber-50 {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+/* Super Admin transfer notice */
+
+.users-page > div.fixed form > div[class*="border-amber-200"] {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+}
+
+.users-page > div.fixed form > div[class*="border-amber-200"] p {
+  color: var(--warning);
+}
+
+/* ---------------------------------------------------------
+   EMPTY AND LOADING STATES
+   --------------------------------------------------------- */
+
+.users-page .min-h-\[180px\] {
+  color: var(--users-muted);
+}
+
+.users-page .min-h-\[180px\] p {
+  color: var(--users-secondary);
+}
+
+.users-page .min-h-\[180px\] p:last-child {
+  color: var(--users-muted);
+}
+
+/* ---------------------------------------------------------
+   SCROLLBARS
+   --------------------------------------------------------- */
+
+.users-page * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.users-page *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.users-page *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.users-page *::-webkit-scrollbar-thumb {
+  border-radius: 20px;
+  background: var(--border-strong);
+}
+
+/* ---------------------------------------------------------
+   RESPONSIVE
+   --------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .users-page {
+    gap: 16px;
+  }
+
+  .users-page > section {
+    border-radius: 15px;
+  }
+
+  .users-page > section > div:first-child {
+    padding: 16px;
+  }
+
+  .users-page > section > div:first-child > div:last-child {
+    width: 100%;
+  }
+
+  .users-page > section > div:first-child > div:last-child > div {
+    flex: 1;
+  }
+
+  .users-page > div.fixed {
+    align-items: flex-end;
+    padding: 10px;
+  }
+
+  .users-page > div.fixed > section {
+    max-height: 92vh;
+    border-radius: 18px;
+  }
+
+  .users-page > div.fixed form {
+    padding: 17px;
+  }
+
+  .users-page > div.grid > div {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .users-page *,
+  .users-page *::before,
+  .users-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

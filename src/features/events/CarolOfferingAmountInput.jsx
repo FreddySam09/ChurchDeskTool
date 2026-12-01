@@ -51,7 +51,7 @@ export default function CarolOfferingAmountInput({ visit }) {
   return (
     <div className="min-w-[130px]">
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#898b95]">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[var(--text-muted)]">
           ₹
         </span>
 
@@ -66,16 +66,29 @@ export default function CarolOfferingAmountInput({ visit }) {
           disabled={!enabled || loading || saving}
           onChange={(event) => setAmount(event.target.value)}
           onBlur={handleBlur}
-          className="w-full rounded-lg border border-[#e1e1e6] bg-white py-2 pl-7 pr-2 text-sm text-[#1e1e1e] outline-none transition placeholder:text-[#a0a1a9] focus:border-[#777985] disabled:cursor-not-allowed disabled:bg-[#f5f5f6] disabled:text-[#a0a1a9]"
+          className="
+            w-full rounded-lg border border-[var(--border)]
+            bg-[var(--surface)] py-2 pl-7 pr-2
+            text-sm tabular-nums text-[var(--text-primary)]
+            outline-none transition-colors
+            placeholder:text-[var(--text-muted)]
+            focus:border-[var(--accent)]
+            focus:ring-2 focus:ring-[var(--accent-light)]
+            disabled:cursor-not-allowed
+            disabled:bg-[var(--surface-muted)]
+            disabled:text-[var(--text-muted)]
+          "
         />
       </div>
 
       {saving && (
-        <p className="mt-1 text-[10px] text-[#777985]">Saving…</p>
+        <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+          Saving…
+        </p>
       )}
 
       {error && (
-        <p className="mt-1 max-w-[180px] text-[10px] text-rose-600">
+        <p className="mt-1 max-w-[180px] text-[10px] leading-relaxed text-[var(--danger)]">
           {error}
         </p>
       )}

@@ -162,11 +162,13 @@ export async function getCommunicationRecipients() {
     .sort(membershipSort);
 }
 
+
 export async function createAnnouncement({
   title,
   message,
   audienceType,
-  groupIds,
+  groupIds = [],
+  memberIds = [],
 }) {
   const cleanTitle = String(title || "").trim();
   const cleanMessage = String(message || "").trim();
@@ -180,8 +182,12 @@ export async function createAnnouncement({
   if (authError) throw authError;
   if (!authData.user) throw new Error("Please sign in again.");
 
-  if (audienceType === "groups" && (!groupIds || groupIds.length === 0)) {
+  if (audienceType === "groups" && groupIds.length === 0) {
     throw new Error("Select at least one audience group.");
+  }
+
+  if (audienceType === "members" && memberIds.length === 0) {
+    throw new Error("Select at least one member.");
   }
 
   return unwrap(
@@ -191,13 +197,17 @@ export async function createAnnouncement({
         title: cleanTitle,
         message: cleanMessage,
         audience_type: audienceType,
-        audience_group_ids: audienceType === "all" ? [] : groupIds,
+        audience_group_ids:
+          audienceType === "groups" ? groupIds : [],
+        audience_member_ids:
+          audienceType === "members" ? memberIds : [],
         created_by: authData.user.id,
       })
       .select("*")
       .single(),
   );
 }
+
 
 export async function markAnnouncementOpened(id) {
   if (!id) return;

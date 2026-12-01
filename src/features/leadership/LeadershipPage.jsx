@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import {
   AlertCircle,
@@ -46,18 +47,18 @@ const formatDate = (value) => {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#777982] focus:ring-2 focus:ring-[#777982]/10";
+  "w-full rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:opacity-60";
 
 const buttonPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-[#24252b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#383940] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--background)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40";
 
 const buttonSecondary =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40";
 
 function Modal({ title, description, onClose, children, wide = false }) {
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/45 p-4 backdrop-blur-[3px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -68,14 +69,18 @@ function Modal({ title, description, onClose, children, wide = false }) {
         aria-label={title}
         className={`my-auto w-full ${
           wide ? "max-w-2xl" : "max-w-lg"
-        } overflow-hidden rounded-2xl bg-white shadow-2xl`}
+        } overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl outline-none`}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <header className="flex items-start justify-between gap-4 border-b border-[var(--border-soft)] px-5 py-4 sm:px-6">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              {title}
+            </h2>
 
             {description && (
-              <p className="mt-1 text-sm text-slate-500">{description}</p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {description}
+              </p>
             )}
           </div>
 
@@ -83,7 +88,7 @@ function Modal({ title, description, onClose, children, wide = false }) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
           >
             <X size={18} />
           </button>
@@ -98,9 +103,13 @@ function Modal({ title, description, onClose, children, wide = false }) {
 function Field({ label, children, hint }) {
   return (
     <label className="block space-y-1.5">
-      <span className="block text-sm font-medium text-slate-700">{label}</span>
+      <span className="block text-xs font-semibold text-[var(--text-secondary)]">
+        {label}
+      </span>
       {children}
-      {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+      {hint && (
+        <span className="block text-xs text-[var(--text-muted)]">{hint}</span>
+      )}
     </label>
   );
 }
@@ -108,12 +117,14 @@ function Field({ label, children, hint }) {
 function PersonLabel({ member }) {
   return (
     <div className="min-w-0">
-      <p className="truncate text-sm font-semibold text-slate-800">
+      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
         {member?.name || "Unknown member"}
       </p>
 
       {member?.person_id && (
-        <p className="mt-0.5 text-xs text-slate-500">{member.person_id}</p>
+        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+          {member.person_id}
+        </p>
       )}
     </div>
   );
@@ -121,13 +132,17 @@ function PersonLabel({ member }) {
 
 function EmptyState({ title, description }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-12 text-center">
-      <div className="mb-3 rounded-2xl bg-slate-50 p-3 text-slate-400">
-        <Users size={23} />
+    <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-5 py-12 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+        <Users size={22} strokeWidth={1.7} />
       </div>
 
-      <p className="text-sm font-semibold text-slate-800">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>
+      <p className="text-sm font-semibold text-[var(--text-primary)]">
+        {title}
+      </p>
+      <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
+        {description}
+      </p>
     </div>
   );
 }
@@ -136,7 +151,7 @@ function InlineError({ message }) {
   if (!message) return null;
 
   return (
-    <div className="flex items-start gap-2 rounded-xl border border-rose-100 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
+    <div className="flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2.5 text-sm text-rose-600 dark:text-rose-300">
       <AlertCircle size={17} className="mt-0.5 shrink-0" />
       <span>{message}</span>
     </div>
@@ -201,7 +216,7 @@ function AppointmentModal({ position, members, onClose, onSave, saving }) {
           <div className="relative">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
             />
 
             <input
@@ -230,7 +245,7 @@ function AppointmentModal({ position, members, onClose, onSave, saving }) {
             ))}
           </select>
 
-          <span className="block text-xs text-slate-500">
+          <span className="block text-xs text-[var(--text-muted)]">
             Only active members are available for appointment.
           </span>
         </Field>
@@ -257,7 +272,7 @@ function AppointmentModal({ position, members, onClose, onSave, saving }) {
 
         <InlineError message={error} />
 
-        <div className="flex justify-end gap-2 pt-1">
+        <div className="flex justify-end gap-2 border-t border-[var(--border-soft)] pt-4">
           <button
             type="button"
             className={buttonSecondary}
@@ -311,12 +326,12 @@ function EndAppointmentModal({ appointment, onClose, onSave, saving }) {
       onClose={onClose}
     >
       <form className="space-y-4" onSubmit={submit}>
-        <div className="rounded-xl bg-slate-50 p-3">
-          <p className="text-sm font-semibold text-slate-800">
+        <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--surface-subtle)] p-3.5">
+          <p className="text-sm font-semibold text-[var(--text-primary)]">
             {appointment.member?.name || "Member"}
           </p>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             {appointment.position?.role_name} · Started{" "}
             {formatDate(appointment.valid_from)}
           </p>
@@ -335,7 +350,7 @@ function EndAppointmentModal({ appointment, onClose, onSave, saving }) {
 
         <InlineError message={error} />
 
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 border-t border-[var(--border-soft)] pt-4">
           <button
             type="button"
             className={buttonSecondary}
@@ -347,7 +362,7 @@ function EndAppointmentModal({ appointment, onClose, onSave, saving }) {
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-600 disabled:opacity-50"
             disabled={saving}
           >
             {saving ? "Saving…" : "End appointment"}
@@ -427,7 +442,7 @@ function PositionModal({ organization, position, onClose, onSave, saving }) {
 
         <InlineError message={error} />
 
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 border-t border-[var(--border-soft)] pt-4">
           <button
             type="button"
             className={buttonSecondary}
@@ -452,13 +467,13 @@ function AppointmentRow({ appointment, onEnd, canManage }) {
   const active = !appointment.valid_until;
 
   return (
-    <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 px-4 py-4 transition hover:bg-[var(--surface-subtle)]/50 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
         <div
-          className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+          className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
             active
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-slate-100 text-slate-500"
+              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
+              : "bg-[var(--surface-subtle)] text-[var(--text-muted)]"
           }`}
         >
           {active ? <UserRound size={17} /> : <Clock3 size={17} />}
@@ -467,17 +482,19 @@ function AppointmentRow({ appointment, onEnd, canManage }) {
         <div className="min-w-0">
           <PersonLabel member={member} />
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             {position.role_name || "Leadership position"} · Started{" "}
             {formatDate(appointment.valid_from)}
           </p>
 
           {appointment.notes && (
-            <p className="mt-1 text-xs text-slate-500">{appointment.notes}</p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              {appointment.notes}
+            </p>
           )}
 
           {!active && (
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Ended {formatDate(appointment.valid_until)}
             </p>
           )}
@@ -486,10 +503,10 @@ function AppointmentRow({ appointment, onEnd, canManage }) {
 
       <div className="flex items-center gap-2 self-start sm:self-center">
         <span
-          className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
             active
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-slate-100 text-slate-500"
+              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
+              : "bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
           }`}
         >
           {active ? "Current" : "Past term"}
@@ -499,7 +516,7 @@ function AppointmentRow({ appointment, onEnd, canManage }) {
           <button
             type="button"
             onClick={() => onEnd(appointment)}
-            className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+            className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-600"
           >
             End term
           </button>
@@ -535,29 +552,41 @@ function PositionCard({
   const full = current.length >= position.capacity;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[0.02]">
-      <header className="flex flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div>
-          <h3 className="font-semibold text-slate-900">{position.role_name}</h3>
+    <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors">
+      <header className="flex flex-col gap-4 border-b border-[var(--border-soft)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              {position.role_name}
+            </h3>
 
-          <p className="mt-1 text-xs text-slate-500">
+            {full && (
+              <span className="rounded-full bg-[var(--surface-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                Filled
+              </span>
+            )}
+          </div>
+
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             {current.length} of {position.capacity} positions filled
           </p>
 
-          <div className="mt-2 flex gap-1">
+          <div className="mt-3 flex gap-1">
             {Array.from({ length: Math.min(position.capacity, 12) }).map(
               (_, index) => (
                 <span
                   key={index}
                   className={`h-1.5 w-6 rounded-full ${
-                    index < current.length ? "bg-[#24252b]" : "bg-slate-100"
+                    index < current.length
+                      ? "bg-[var(--text-primary)]"
+                      : "bg-[var(--surface-muted)]"
                   }`}
                 />
               ),
             )}
 
             {position.capacity > 12 && (
-              <span className="text-[10px] text-slate-400">
+              <span className="text-[10px] text-[var(--text-muted)]">
                 +{position.capacity - 12}
               </span>
             )}
@@ -590,7 +619,7 @@ function PositionCard({
 
             <button
               type="button"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-3.5 py-2.5 text-sm font-medium text-rose-700 transition hover:bg-rose-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-500/20 px-3.5 py-2.5 text-sm font-medium text-rose-600 transition hover:bg-rose-500/10"
               onClick={() => onRemove(position)}
               title="Remove this leadership role"
             >
@@ -601,7 +630,7 @@ function PositionCard({
         )}
       </header>
 
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-[var(--border-soft)]">
         {current.length ? (
           current.map((appointment) => (
             <AppointmentRow
@@ -612,18 +641,18 @@ function PositionCard({
             />
           ))
         ) : (
-          <div className="px-5 py-5 text-sm text-slate-400">
+          <div className="px-5 py-5 text-sm text-[var(--text-muted)]">
             No current appointments for this position.
           </div>
         )}
       </div>
 
       {history.length > 0 && (
-        <div className="border-t border-slate-100 bg-slate-50/70">
+        <div className="border-t border-[var(--border-soft)] bg-[var(--surface-subtle)]/50">
           <button
             type="button"
             onClick={() => onShowHistory(position.id)}
-            className="flex w-full items-center justify-between px-5 py-3 text-left text-xs font-semibold text-slate-600 hover:bg-slate-100/70"
+            className="flex w-full items-center justify-between px-5 py-3 text-left text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)]"
           >
             <span>Previous terms ({history.length})</span>
 
@@ -636,7 +665,7 @@ function PositionCard({
           </button>
 
           {historyExpanded && (
-            <div className="divide-y divide-slate-100 border-t border-slate-100">
+            <div className="divide-y divide-[var(--border-soft)] border-t border-[var(--border-soft)]">
               {history.map((appointment) => (
                 <AppointmentRow
                   key={appointment.id}
@@ -654,11 +683,8 @@ function PositionCard({
 }
 
 export default function LeadershipPage() {
-  const {
-    role,
-    permissions,
-    assignedFellowshipIds = [],
-  } = useAuth();
+  const { role, permissions, assignedFellowshipIds = [] } = useAuth();
+  const [searchParams] = useSearchParams();
 
   const isFellowshipLeader = role === "Fellowship Leader";
 
@@ -669,8 +695,19 @@ export default function LeadershipPage() {
 
   const canManageAllLeadership = permissions.canManageLeadership();
 
+  // Read the organisation passed from the Fellowships & Groups page.
+  const requestedType = searchParams.get("type");
+  const requestedId = searchParams.get("id");
+
+  const requestedTab =
+    requestedType === "fellowship"
+      ? "fellowship"
+      : requestedType === "group"
+        ? "group"
+        : null;
+
   const [tab, setTab] = useState(
-    isFellowshipLeader ? "fellowship" : "church_office",
+    isFellowshipLeader ? "fellowship" : requestedTab || "church_office",
   );
 
   const [organizations, setOrganizations] = useState({
@@ -697,6 +734,13 @@ export default function LeadershipPage() {
       setTab("fellowship");
     }
   }, [isFellowshipLeader, tab]);
+
+  // If the page was opened from Groups, select the requested tab.
+  useEffect(() => {
+    if (!isFellowshipLeader && requestedTab) {
+      setTab(requestedTab);
+    }
+  }, [isFellowshipLeader, requestedTab]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -785,16 +829,40 @@ export default function LeadershipPage() {
     assignedFellowshipIdSet,
   ]);
 
+  // URL selection takes priority over the default first organisation.
+  // This runs after the organisation data has loaded.
   useEffect(() => {
+    if (loading) return;
+
+    if (requestedId && requestedTab && tab === requestedTab) {
+      const requestedOrganization = visibleOrganizations.find(
+        (organization) => String(organization.id) === String(requestedId),
+      );
+
+      if (requestedOrganization) {
+        setSelectedOrganizationId(String(requestedOrganization.id));
+        return;
+      }
+    }
+
     const exists = visibleOrganizations.some(
       (organization) =>
         String(organization.id) === String(selectedOrganizationId),
     );
 
     if (!exists) {
-      setSelectedOrganizationId(visibleOrganizations[0]?.id || "");
+      setSelectedOrganizationId(
+        visibleOrganizations[0] ? String(visibleOrganizations[0].id) : "",
+      );
     }
-  }, [visibleOrganizations, selectedOrganizationId]);
+  }, [
+    loading,
+    visibleOrganizations,
+    selectedOrganizationId,
+    requestedId,
+    requestedTab,
+    tab,
+  ]);
 
   const selectedOrganization = visibleOrganizations.find(
     (organization) =>
@@ -803,14 +871,10 @@ export default function LeadershipPage() {
 
   const canManageSelectedOrganization =
     !!selectedOrganization &&
-    (
-      canManageAllLeadership ||
-      (
-        isFellowshipLeader &&
+    (canManageAllLeadership ||
+      (isFellowshipLeader &&
         selectedOrganization.type === "fellowship" &&
-        assignedFellowshipIdSet.has(String(selectedOrganization.id))
-      )
-    );
+        assignedFellowshipIdSet.has(String(selectedOrganization.id))))
 
   const selectedPositions = useMemo(() => {
     const positions = selectedOrganization?.positions || [];
@@ -968,54 +1032,63 @@ export default function LeadershipPage() {
         : "Group Leadership";
 
   return (
-    <main className="min-h-full bg-[#f7f7f8] px-4 py-5 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1440px] space-y-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <main className="min-h-full bg-[var(--background)] px-4 py-5 text-[var(--text-primary)] transition-colors sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] space-y-6">
+        {/* Page heading */}
+        <header className="flex flex-col gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              Organisation management
+            </p>
+
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               Leadership
             </h1>
 
-            <p className="mt-1.5 max-w-2xl text-sm text-slate-500">
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
               {isFellowshipLeader
                 ? "Manage leadership positions and appointments for your assigned fellowships."
-                : "Manage appointments, leadership capacities, and past terms without changing membership or fellowship/group assignments. Create and manage organisations from the Fellowships & Groups page."}
+                : "Manage leadership positions, appointments, capacities and past terms. Organisation creation and membership assignments are handled separately in Fellowships & Groups."}
             </p>
           </div>
-        </div>
+        </header>
 
-        <div className="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
+        {/* Tabs */}
+        <div className="flex flex-wrap gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
           {availableTabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
               onClick={() => {
                 setTab(id);
+                setSelectedOrganizationId("");
                 setSearch("");
                 setNotice("");
                 setError("");
               }}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
                 tab === id
-                  ? "bg-[#24252b] text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-[var(--text-primary)] text-[var(--background)]"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <Icon size={16} />
+              <Icon size={16} strokeWidth={1.8} />
               {label}
             </button>
           ))}
         </div>
 
-        {isFellowshipLeader && assignedFellowshipIds.length === 0 && !loading && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            No fellowships have been assigned to your account yet. Please
-            contact an administrator.
-          </div>
-        )}
+        {isFellowshipLeader &&
+          assignedFellowshipIds.length === 0 &&
+          !loading && (
+            <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
+              No fellowships have been assigned to your account yet. Please
+              contact an administrator.
+            </div>
+          )}
 
         {notice && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
             <span className="flex items-center gap-2">
               <Check size={17} />
               {notice}
@@ -1025,7 +1098,7 @@ export default function LeadershipPage() {
               type="button"
               onClick={() => setNotice("")}
               aria-label="Dismiss notification"
-              className="rounded-md p-1 hover:bg-emerald-100"
+              className="rounded-md p-1 transition hover:bg-emerald-500/10"
             >
               <X size={15} />
             </button>
@@ -1033,7 +1106,7 @@ export default function LeadershipPage() {
         )}
 
         {error && (
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">
             <span className="flex items-start gap-2">
               <AlertCircle size={17} className="mt-0.5 shrink-0" />
               {error}
@@ -1049,26 +1122,31 @@ export default function LeadershipPage() {
           </div>
         )}
 
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-3 shadow-sm shadow-slate-900/[0.02]">
-            <div className="px-2 pb-3 pt-1">
-              <h2 className="text-sm font-semibold text-slate-800">
-                {tab === "church_office"
-                  ? "Office positions"
-                  : tab === "fellowship"
-                    ? "Fellowships"
-                    : "Groups"}
-              </h2>
+        {/* Main workspace */}
+        <section className="grid grid-cols-1 gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
+          {/* Organisation sidebar */}
+          <aside className="h-fit overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+            <div className="border-b border-[var(--border-soft)] px-4 py-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  {tab === "church_office"
+                    ? "Office positions"
+                    : tab === "fellowship"
+                      ? "Fellowships"
+                      : "Groups"}
+                </h2>
 
-              <p className="mt-1 text-xs text-slate-400">
-                {visibleOrganizations.length}{" "}
-                {visibleOrganizations.length === 1
-                  ? "organization"
-                  : "organizations"}
+                <span className="rounded-lg bg-[var(--surface-subtle)] px-2 py-1 text-[10px] font-semibold tabular-nums text-[var(--text-secondary)]">
+                  {visibleOrganizations.length}
+                </span>
+              </div>
+
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                Select an organisation to manage its leadership.
               </p>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1 p-2">
               {visibleOrganizations.map((organization) => {
                 const selected =
                   String(organization.id) === String(selectedOrganizationId);
@@ -1078,28 +1156,36 @@ export default function LeadershipPage() {
                   <button
                     key={organization.id}
                     type="button"
-                    onClick={() => setSelectedOrganizationId(organization.id)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left transition ${
+                    onClick={() =>
+                      setSelectedOrganizationId(String(organization.id))
+                    }
+                    className={`group flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left transition ${
                       selected
-                        ? "bg-slate-100 text-slate-900"
-                        : "text-slate-600 hover:bg-slate-50"
+                        ? "bg-[var(--surface-subtle)]"
+                        : "hover:bg-[var(--surface-subtle)]/70"
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold">
+                      <span
+                        className={`block truncate text-sm font-semibold ${
+                          selected
+                            ? "text-[var(--text-primary)]"
+                            : "text-[var(--text-secondary)]"
+                        }`}
+                      >
                         {organization.name}
                       </span>
 
-                      <span className="mt-1 block text-xs opacity-70">
+                      <span className="mt-1 block text-xs text-[var(--text-muted)]">
                         {count} {count === 1 ? "position" : "positions"}
                       </span>
                     </span>
 
                     <span
-                      className={`rounded-lg px-2 py-1 text-xs font-semibold ${
+                      className={`flex h-7 min-w-7 items-center justify-center rounded-lg px-2 text-xs font-semibold tabular-nums ${
                         selected
-                          ? "bg-white text-slate-900"
-                          : "bg-slate-100 text-slate-500"
+                          ? "bg-[var(--text-primary)] text-[var(--background)]"
+                          : "bg-[var(--surface-subtle)] text-[var(--text-muted)]"
                       }`}
                     >
                       {count}
@@ -1110,12 +1196,19 @@ export default function LeadershipPage() {
             </div>
 
             {visibleOrganizations.length === 0 && (
-              <div className="px-2 py-5 text-sm text-slate-500">
+              <div className="px-4 py-6 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {isFellowshipLeader
                   ? "No assigned fellowships found."
-                  : `No ${tab === "fellowship" ? "fellowships" : tab === "group" ? "groups" : "office positions"} found.`}
+                  : `No ${
+                      tab === "fellowship"
+                        ? "fellowships"
+                        : tab === "group"
+                          ? "groups"
+                          : "office positions"
+                    } found.`}
+
                 {!isFellowshipLeader && tab !== "church_office" && (
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-[var(--text-muted)]">
                     Create one from the Fellowships & Groups page before
                     configuring its leadership.
                   </p>
@@ -1124,14 +1217,19 @@ export default function LeadershipPage() {
             )}
           </aside>
 
-          <div className="min-w-0 space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">
+          {/* Selected organisation */}
+          <div className="min-w-0 space-y-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  {pageTitle}
+                </p>
+
+                <h2 className="truncate text-xl font-bold tracking-tight text-[var(--text-primary)]">
                   {selectedOrganization?.name || pageTitle}
                 </h2>
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">
                   Assign leaders and view previous terms.
                 </p>
               </div>
@@ -1140,7 +1238,7 @@ export default function LeadershipPage() {
                 <div className="relative min-w-[190px] flex-1 sm:flex-none">
                   <Search
                     size={16}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                   />
 
                   <input
@@ -1162,13 +1260,13 @@ export default function LeadershipPage() {
                     size={15}
                     className={loading ? "animate-spin" : ""}
                   />
-                  Refresh
+                  <span className="hidden sm:inline">Refresh</span>
                 </button>
 
                 {canManageSelectedOrganization && (
                   <button
                     type="button"
-                    className={buttonSecondary}
+                    className={buttonPrimary}
                     onClick={() => {
                       setError("");
                       setModal({
@@ -1187,8 +1285,11 @@ export default function LeadershipPage() {
             </div>
 
             {loading ? (
-              <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white py-16 text-sm text-slate-500">
-                <RefreshCw size={17} className="mr-2 animate-spin" />
+              <div className="flex min-h-[260px] items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--text-secondary)]">
+                <RefreshCw
+                  size={17}
+                  className="mr-2 animate-spin text-[var(--text-muted)]"
+                />
                 Loading leadership data…
               </div>
             ) : !selectedOrganization ? (
@@ -1265,13 +1366,13 @@ export default function LeadershipPage() {
               </div>
             )}
 
-            <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
-              <CalendarDays
-                size={16}
-                className="mt-0.5 shrink-0 text-slate-500"
-              />
+            {/* Information note */}
+            <div className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-4">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
+                <CalendarDays size={16} />
+              </div>
 
-              <p>
+              <p className="pt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                 Ending an appointment preserves its record as a past term.
                 Leadership appointments are separate from membership and
                 fellowship/group participation. Organisation creation and

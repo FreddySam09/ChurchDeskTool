@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { BellRing, Cake } from "lucide-react";
+import { BellRing, Cake, MessageSquareText } from "lucide-react";
 import AnnouncementsTab from "./AnnouncementsTab";
 import SpecialDaysTab from "./SpecialDaysTab";
 
@@ -14,18 +14,22 @@ export default function CommunicationsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-[26px] font-bold tracking-tight text-[#17181c] sm:text-[30px]">
-            Communications
-          </h1>
-          <p className="mt-1.5 text-sm text-[#777985]">
-            Send updates and greetings to your church family.
-          </p>
+      <header>
+        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+          <MessageSquareText size={15} />
+          Church Desk / Workspace
         </div>
+
+        <h1 className="text-[26px] font-bold tracking-tight text-[var(--text-primary)] sm:text-[30px]">
+          Communications
+        </h1>
+
+        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+          Stay connected with your church family through announcements and greetings.
+        </p>
       </header>
 
-      <div className="flex gap-1 overflow-x-auto border-b border-[#e6e6e9]">
+      <div className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = activeTab === id;
 
@@ -34,10 +38,11 @@ export default function CommunicationsPage() {
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
+              aria-pressed={active}
               className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
                 active
-                  ? "border-[#1e1e1e] text-[#1e1e1e]"
-                  : "border-transparent text-[#858792] hover:text-[#33343b]"
+                  ? "border-[var(--text-primary)] text-[var(--text-primary)]"
+                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
               <Icon size={16} />
@@ -47,7 +52,13 @@ export default function CommunicationsPage() {
         })}
       </div>
 
-      {activeTab === "announcements" ? <AnnouncementsTab /> : <SpecialDaysTab />}
+      <div key={activeTab} className="min-w-0">
+        {activeTab === "announcements" ? (
+          <AnnouncementsTab />
+        ) : (
+          <SpecialDaysTab />
+        )}
+      </div>
     </div>
   );
 }

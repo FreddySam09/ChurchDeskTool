@@ -1,0 +1,663 @@
+
+/* =========================================================
+   CHURCH DESK — FELLOWSHIPS & GROUPS
+   Soft Modern Minimalism with Adaptive Accents
+   ========================================================= */
+
+.church-groups-page {
+  color: var(--text-primary);
+  min-width: 0;
+  --groups-surface: var(--surface);
+  --groups-raised: var(--surface-raised);
+  --groups-subtle: var(--surface-subtle);
+  --groups-muted: var(--surface-muted);
+  --groups-text: var(--text-primary);
+  --groups-secondary: var(--text-secondary);
+  --groups-muted-text: var(--text-muted);
+  --groups-border: var(--border);
+  --groups-border-soft: var(--border-soft);
+  --groups-danger: #c94d4d;
+  --groups-danger-bg: rgba(201, 77, 77, 0.08);
+  --groups-success: #438b64;
+  --groups-success-bg: rgba(67, 139, 100, 0.09);
+  --groups-warning: #b78332;
+  --groups-warning-bg: rgba(183, 131, 50, 0.09);
+}
+
+/* ---------------------------------------------------------
+   PAGE HEADER
+   --------------------------------------------------------- */
+
+.church-groups-page > header:first-child h1 {
+  color: var(--groups-text);
+  letter-spacing: -0.045em;
+}
+
+.church-groups-page > header:first-child p {
+  color: var(--groups-muted-text);
+}
+
+/* ---------------------------------------------------------
+   MAIN ACTION BUTTONS
+   --------------------------------------------------------- */
+
+.church-groups-page button {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.church-groups-page button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Neutral adaptive primary action */
+.church-groups-page button.bg-\[\#191a1f\],
+.church-groups-page button[class*="bg-[#191a1f]"] {
+  background: var(--text-primary) !important;
+  color: var(--background) !important;
+  border: 1px solid var(--text-primary) !important;
+}
+
+.church-groups-page button.bg-\[\#191a1f\]:hover,
+.church-groups-page button[class*="bg-[#191a1f]"]:hover {
+  opacity: 0.84;
+}
+
+/* Secondary actions */
+.church-groups-page button[class*="border-[#e5e5e7]"] {
+  background: var(--groups-surface);
+  color: var(--groups-secondary);
+  border-color: var(--groups-border);
+}
+
+.church-groups-page button[class*="border-[#e5e5e7]"]:hover {
+  background: var(--groups-subtle);
+}
+
+/* ---------------------------------------------------------
+   ALERTS AND NOTICES
+   --------------------------------------------------------- */
+
+.church-groups-page [role="alert"] {
+  border-color: color-mix(in srgb, var(--groups-danger) 28%, transparent);
+  background: var(--groups-danger-bg);
+  color: var(--groups-danger);
+}
+
+.church-groups-page [role="alert"] svg {
+  color: var(--groups-danger);
+}
+
+.church-groups-page [role="status"] {
+  border-color: color-mix(in srgb, var(--groups-success) 28%, transparent);
+  background: var(--groups-success-bg);
+  color: var(--groups-success);
+}
+
+.church-groups-page .border-amber-200 {
+  border-color: color-mix(in srgb, var(--groups-warning) 30%, transparent);
+}
+
+.church-groups-page .bg-amber-50 {
+  background: var(--groups-warning-bg);
+}
+
+.church-groups-page .text-amber-800 {
+  color: var(--groups-warning);
+}
+
+/* ---------------------------------------------------------
+   WORKSPACE LAYOUT
+   --------------------------------------------------------- */
+
+.church-groups-page > .grid {
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* Organisation sidebar and detail panel */
+.church-groups-page > .grid > aside,
+.church-groups-page > .grid > section {
+  background: var(--groups-surface);
+  border: 1px solid var(--groups-border);
+  border-radius: 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+}
+
+/* Sidebar */
+.church-groups-page > .grid > aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.church-groups-page > .grid > aside > div:first-child {
+  border-color: var(--groups-border);
+  padding: 18px;
+}
+
+.church-groups-page > .grid > aside h2 {
+  color: var(--groups-text);
+  letter-spacing: -0.02em;
+}
+
+.church-groups-page > .grid > aside p {
+  color: var(--groups-muted-text);
+}
+
+/* Sidebar icon */
+.church-groups-page > .grid > aside > div:first-child > div:first-child > span {
+  background: var(--groups-subtle);
+  border: 1px solid var(--groups-border);
+  color: var(--groups-secondary);
+}
+
+/* ---------------------------------------------------------
+   SEARCH INPUTS AND FORM CONTROLS
+   --------------------------------------------------------- */
+
+.church-groups-page input,
+.church-groups-page select,
+.church-groups-page textarea {
+  background-color: var(--groups-raised);
+  color: var(--groups-text);
+  border-color: var(--groups-border);
+}
+
+.church-groups-page input::placeholder,
+.church-groups-page textarea::placeholder {
+  color: var(--groups-muted-text);
+  opacity: 0.8;
+}
+
+.church-groups-page input:focus,
+.church-groups-page select:focus,
+.church-groups-page textarea:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.church-groups-page input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+/* ---------------------------------------------------------
+   ORGANISATION TYPE FILTER
+   --------------------------------------------------------- */
+
+.church-groups-page > .grid > aside [class*="grid-cols-3"] {
+  background: var(--groups-subtle);
+  border: 1px solid var(--groups-border);
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.church-groups-page > .grid > aside [class*="grid-cols-3"] button {
+  color: var(--groups-muted-text);
+  border: 1px solid transparent;
+}
+
+.church-groups-page > .grid > aside [class*="grid-cols-3"] button[aria-pressed="true"] {
+  background: var(--groups-surface);
+  color: var(--groups-text);
+  border-color: var(--groups-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.church-groups-page > .grid > aside [class*="grid-cols-3"] button:hover:not([aria-pressed="true"]) {
+  color: var(--groups-text);
+}
+
+/* ---------------------------------------------------------
+   ORGANISATION LIST
+   --------------------------------------------------------- */
+
+.church-groups-page > .grid > aside > div:nth-child(2) {
+  padding: 10px;
+}
+
+.church-groups-page > .grid > aside > div:nth-child(2) > div {
+  border-color: transparent;
+}
+
+.church-groups-page > .grid > aside > div:nth-child(2) > div:hover {
+  background: var(--groups-subtle);
+}
+
+/* Selected organisation */
+.church-groups-page > .grid > aside > div:nth-child(2) > div.border-\[\#dce2ff\],
+.church-groups-page > .grid > aside > div:nth-child(2) > div[class*="border-[#dce2ff]"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--groups-surface));
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--groups-border)) !important;
+}
+
+/* Organisation icon */
+.church-groups-page > .grid > aside > div:nth-child(2) > div > button > span:first-child {
+  background: var(--groups-subtle);
+  color: var(--groups-secondary);
+  border: 1px solid var(--groups-border-soft);
+}
+
+.church-groups-page > .grid > aside > div:nth-child(2) > div[class*="border-[#dce2ff]"] > button > span:first-child {
+  background: color-mix(in srgb, var(--accent) 13%, var(--groups-surface));
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+/* Organisation names */
+.church-groups-page > .grid > aside > div:nth-child(2) > div > button span {
+  min-width: 0;
+}
+
+.church-groups-page > .grid > aside > div:nth-child(2) > div > button span span:first-child {
+  color: var(--groups-text);
+}
+
+/* Active status indicator remains semantic */
+.church-groups-page .bg-emerald-500 {
+  background: var(--groups-success);
+}
+
+/* Archive action */
+.church-groups-page > .grid > aside > div:nth-child(2) button[aria-label^="Archive"] {
+  color: var(--groups-danger);
+}
+
+.church-groups-page > .grid > aside > div:nth-child(2) button[aria-label^="Archive"]:hover {
+  background: var(--groups-danger-bg);
+}
+
+/* ---------------------------------------------------------
+   ARCHIVED ORGANISATIONS
+   --------------------------------------------------------- */
+
+.church-groups-page > .grid > aside > div:last-child {
+  border-color: var(--groups-border);
+}
+
+.church-groups-page > .grid > aside > div:last-child > button {
+  color: var(--groups-muted-text);
+}
+
+.church-groups-page > .grid > aside > div:last-child > button:hover {
+  background: var(--groups-subtle);
+  color: var(--groups-text);
+}
+
+.church-groups-page > .grid > aside > div:last-child > button > span:nth-child(3) {
+  background: var(--groups-muted);
+  color: var(--groups-secondary);
+}
+
+.church-groups-page > .grid > aside > div:last-child > div > div {
+  border-radius: 9px;
+}
+
+.church-groups-page > .grid > aside > div:last-child > div > div:hover {
+  background: var(--groups-subtle);
+}
+
+.church-groups-page > .grid > aside > div:last-child > div > div button:hover {
+  background: var(--groups-muted);
+}
+
+/* ---------------------------------------------------------
+   ORGANISATION DETAILS HEADER
+   --------------------------------------------------------- */
+
+.church-groups-page > .grid > section > header {
+  background: var(--groups-surface);
+  border-color: var(--groups-border);
+  padding: 22px;
+}
+
+.church-groups-page > .grid > section > header > div > span:first-child {
+  background: var(--groups-subtle);
+  color: var(--groups-secondary);
+  border: 1px solid var(--groups-border);
+}
+
+.church-groups-page > .grid > section > header h2 {
+  color: var(--groups-text);
+  letter-spacing: -0.035em;
+}
+
+.church-groups-page > .grid > section > header p {
+  color: var(--groups-muted-text);
+}
+
+/* Organisation type badge */
+.church-groups-page > .grid > section > header [class*="bg-[#f1f3ff]"] {
+  background: color-mix(in srgb, var(--accent) 10%, var(--groups-surface));
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* Archived badge */
+.church-groups-page > .grid > section > header [class*="bg-[#eeeeef]"] {
+  background: var(--groups-subtle);
+  color: var(--groups-secondary);
+  border: 1px solid var(--groups-border);
+}
+
+/* Edit organisation */
+.church-groups-page > .grid > section > header button {
+  background: var(--groups-surface);
+  border-color: var(--groups-border);
+  color: var(--groups-secondary);
+}
+
+.church-groups-page > .grid > section > header button:hover {
+  background: var(--groups-subtle);
+}
+
+/* ---------------------------------------------------------
+   ASSIGNED MEMBERS SECTION
+   --------------------------------------------------------- */
+
+.church-groups-page > .grid > section > div {
+  color: var(--groups-text);
+}
+
+.church-groups-page > .grid > section h3 {
+  color: var(--groups-text);
+}
+
+.church-groups-page > .grid > section > div p {
+  color: var(--groups-muted-text);
+}
+
+/* Archived notice */
+.church-groups-page > .grid > section [class*="bg-[#f4f4f5]"] {
+  background: var(--groups-subtle);
+  border: 1px solid var(--groups-border);
+  border-radius: 10px;
+}
+
+.church-groups-page > .grid > section [class*="bg-[#f4f4f5]"] button {
+  background: var(--groups-surface);
+  border-color: var(--groups-border);
+  color: var(--groups-secondary);
+}
+
+/* ---------------------------------------------------------
+   MEMBERS TABLE
+   --------------------------------------------------------- */
+
+.church-groups-page > .grid > section table {
+  color: var(--groups-text);
+  border-color: var(--groups-border);
+}
+
+.church-groups-page > .grid > section thead {
+  background: var(--groups-subtle);
+}
+
+.church-groups-page > .grid > section thead th {
+  background: var(--groups-subtle);
+  color: var(--groups-muted-text);
+  border-color: var(--groups-border);
+  font-size: 10px;
+  letter-spacing: 0.07em;
+}
+
+.church-groups-page > .grid > section tbody tr {
+  border-color: var(--groups-border-soft);
+  transition: background-color 140ms ease;
+}
+
+.church-groups-page > .grid > section tbody tr:hover {
+  background: var(--groups-subtle);
+}
+
+.church-groups-page > .grid > section tbody td {
+  border-color: var(--groups-border-soft);
+}
+
+.church-groups-page > .grid > section tbody td span {
+  min-width: 0;
+}
+
+/* Member avatar */
+.church-groups-page > .grid > section tbody td > div > span:first-child {
+  background: var(--groups-subtle);
+  color: var(--groups-secondary);
+  border: 1px solid var(--groups-border);
+}
+
+/* Remove assignment */
+.church-groups-page > .grid > section tbody button[class*="border-[#f0dada]"] {
+  color: var(--groups-danger);
+  border-color: color-mix(in srgb, var(--groups-danger) 25%, transparent);
+  background: transparent;
+}
+
+.church-groups-page > .grid > section tbody button[class*="border-[#f0dada]"]:hover {
+  background: var(--groups-danger-bg);
+}
+
+/* ---------------------------------------------------------
+   EMPTY STATES
+   --------------------------------------------------------- */
+
+.church-groups-page > .grid > aside > div:nth-child(2) > div:has(> svg),
+.church-groups-page > .grid > section > div:has(> svg) {
+  color: var(--groups-muted-text);
+}
+
+.church-groups-page > .grid > section > div > h2 {
+  color: var(--groups-text);
+}
+
+/* ---------------------------------------------------------
+   MODALS
+   --------------------------------------------------------- */
+
+.church-groups-page > div[class*="fixed"][class*="z-[120]"] {
+  background: rgba(15, 15, 15, 0.48);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.church-groups-page [role="dialog"] {
+  background: var(--background);
+  color: var(--groups-text);
+  border: 1px solid var(--groups-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.2);
+}
+
+.church-groups-page [role="dialog"] header {
+  background: var(--groups-surface);
+  border-color: var(--groups-border);
+}
+
+.church-groups-page [role="dialog"] header h2 {
+  color: var(--groups-text);
+}
+
+.church-groups-page [role="dialog"] header p {
+  color: var(--groups-muted-text);
+}
+
+.church-groups-page [role="dialog"] header button {
+  color: var(--groups-secondary);
+  border-color: var(--groups-border);
+}
+
+.church-groups-page [role="dialog"] header button:hover {
+  background: var(--groups-subtle);
+}
+
+.church-groups-page [role="dialog"] form {
+  color: var(--groups-text);
+}
+
+.church-groups-page [role="dialog"] form label {
+  color: var(--groups-secondary);
+}
+
+.church-groups-page [role="dialog"] form label > span {
+  color: inherit;
+}
+
+.church-groups-page [role="dialog"] form input,
+.church-groups-page [role="dialog"] form select,
+.church-groups-page [role="dialog"] form textarea {
+  background: var(--groups-raised);
+  color: var(--groups-text);
+  border-color: var(--groups-border);
+}
+
+.church-groups-page [role="dialog"] form input:focus,
+.church-groups-page [role="dialog"] form select:focus,
+.church-groups-page [role="dialog"] form textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* Modal footer */
+.church-groups-page [role="dialog"] footer {
+  border-color: var(--groups-border);
+}
+
+/* Member selection list */
+.church-groups-page [role="dialog"] form > div[class*="max-h-"] {
+  background: var(--groups-surface);
+  border-color: var(--groups-border);
+}
+
+.church-groups-page [role="dialog"] form > div[class*="max-h-"] label {
+  border-color: var(--groups-border-soft);
+}
+
+.church-groups-page [role="dialog"] form > div[class*="max-h-"] label:hover {
+  background: var(--groups-subtle);
+}
+
+.church-groups-page [role="dialog"] form > div[class*="max-h-"] label:has(input:checked) {
+  background: color-mix(in srgb, var(--accent) 9%, var(--groups-surface));
+}
+
+.church-groups-page [role="dialog"] form > div[class*="max-h-"] label > span:first-of-type {
+  background: var(--groups-subtle);
+  color: var(--groups-secondary);
+}
+
+/* ---------------------------------------------------------
+   SCROLLBARS
+   --------------------------------------------------------- */
+
+.church-groups-page * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.church-groups-page *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.church-groups-page *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.church-groups-page *::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 20px;
+}
+
+.church-groups-page *::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* ---------------------------------------------------------
+   DARK MODE
+   --------------------------------------------------------- */
+
+.dark .church-groups-page {
+  --groups-danger-bg: rgba(201, 77, 77, 0.13);
+  --groups-success-bg: rgba(67, 139, 100, 0.14);
+  --groups-warning-bg: rgba(183, 131, 50, 0.14);
+}
+
+.dark .church-groups-page > .grid > aside,
+.dark .church-groups-page > .grid > section {
+  box-shadow: none;
+}
+
+.dark .church-groups-page [role="dialog"] {
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------------------------------------------------------
+   RESPONSIVE
+   --------------------------------------------------------- */
+
+@media (max-width: 1279px) {
+  .church-groups-page > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .church-groups-page > .grid > aside > div:nth-child(2) {
+    max-height: 340px;
+  }
+
+  .church-groups-page > .grid > aside > div:last-child {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .church-groups-page > header:first-child {
+    gap: 14px;
+  }
+
+  .church-groups-page > header:first-child > div:last-child {
+    width: 100%;
+  }
+
+  .church-groups-page > header:first-child > div:last-child button {
+    flex: 1;
+  }
+
+  .church-groups-page > .grid {
+    gap: 12px;
+  }
+
+  .church-groups-page > .grid > aside,
+  .church-groups-page > .grid > section {
+    border-radius: 14px;
+  }
+
+  .church-groups-page > .grid > section > header {
+    padding: 16px;
+  }
+
+  .church-groups-page > .grid > section > div {
+    padding: 15px;
+  }
+
+  .church-groups-page [role="dialog"] {
+    border-radius: 15px;
+  }
+
+  .church-groups-page [role="dialog"] form {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .church-groups-page *,
+  .church-groups-page *::before,
+  .church-groups-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

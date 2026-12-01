@@ -37,8 +37,17 @@ const TABS = [
   { label: "Special Events", path: "/events/special-events" },
 ];
 
-const activeTab =
-  TABS.find((tab) => tab.path === location.pathname) || TABS[0];
+const INPUT =
+  "w-full rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10";
+
+const PRIMARY_BUTTON =
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--background)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40";
+
+const SECONDARY_BUTTON =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40";
+
+const SURFACE =
+  "rounded-2xl border border-[var(--border)] bg-[var(--surface)]";
 
 function formatDate(value) {
   if (!value) return "Date not set";
@@ -62,29 +71,110 @@ function formatTime(value) {
   }).format(new Date(2000, 0, 1, hours, minutes));
 }
 
-function statusClass(status) {
+function statusStyles(status) {
   if (status === "Completed") {
-    return "bg-emerald-50 text-emerald-700";
+    return {
+      background: "rgba(67, 139, 100, 0.11)",
+      color: "var(--success, #438b64)",
+      border: "rgba(67, 139, 100, 0.2)",
+    };
   }
 
   if (status === "Cancelled") {
-    return "bg-red-50 text-red-700";
+    return {
+      background: "rgba(220, 75, 75, 0.10)",
+      color: "var(--danger, #dc4b4b)",
+      border: "rgba(220, 75, 75, 0.2)",
+    };
   }
 
-  return "bg-blue-50 text-blue-700";
+  return {
+    background: "rgba(104, 126, 232, 0.11)",
+    color: "var(--accent)",
+    border: "rgba(104, 126, 232, 0.2)",
+  };
+}
+
+function StatusBadge({ status }) {
+  const styles = statusStyles(status);
+
+  return (
+    <span
+      className="inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold"
+      style={{
+        background: styles.background,
+        color: styles.color,
+        borderColor: styles.border,
+      }}
+    >
+      {status || "Scheduled"}
+    </span>
+  );
 }
 
 function Field({ label, children }) {
   return (
-    <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-gray-700">{label}</span>
+    <label className="block min-w-0 space-y-1.5">
+      <span className="block text-xs font-semibold text-[var(--text-secondary)]">
+        {label}
+      </span>
       {children}
     </label>
   );
 }
 
-const inputClass =
-  "w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-500 focus:ring-2 focus:ring-gray-100";
+function ModalShell({ title, description, onClose, saving, children }) {
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/45 p-3 backdrop-blur-[3px] sm:p-5"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !saving) {
+          onClose();
+        }
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="carol-day-modal-title"
+        className="my-auto max-h-[calc(100dvh-24px)] w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl sm:max-h-[calc(100dvh-40px)]"
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-[var(--border-soft)] px-5 py-4 sm:px-6">
+          <div>
+            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--text-muted)]">
+              Christmas Carols
+            </p>
+
+            <h2
+              id="carol-day-modal-title"
+              className="text-lg font-semibold tracking-tight text-[var(--text-primary)]"
+            >
+              {title}
+            </h2>
+
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {description}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            aria-label="Close"
+            className="rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] disabled:opacity-40"
+          >
+            <X size={18} />
+          </button>
+        </header>
+
+        <div className="max-h-[calc(100dvh-130px)] overflow-y-auto px-5 py-5 sm:px-6">
+          {children}
+        </div>
+      </section>
+    </div>
+  );
+}
 
 function CarolDayModal({ initialValue, onClose, onSave, saving }) {
   const [form, setForm] = useState(() => ({
@@ -114,143 +204,186 @@ function CarolDayModal({ initialValue, onClose, onSave, saving }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !saving) onClose();
-      }}
+    <ModalShell
+      title={initialValue ? "Edit Carol Day" : "Create Carol Day"}
+      description="Set the date and timing for a family visit round."
+      onClose={onClose}
+      saving={saving}
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="carol-day-modal-title"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
-      >
-        <header className="flex items-start justify-between border-b border-gray-100 px-6 py-5">
-          <div>
-            <h2
-              id="carol-day-modal-title"
-              className="text-lg font-semibold text-gray-900"
+      <form onSubmit={submit} className="space-y-4">
+        <Field label="Carol Day name">
+          <input
+            className={INPUT}
+            value={form.name}
+            onChange={(event) => change("name", event.target.value)}
+            placeholder="e.g. West Street — Day 1"
+            maxLength={120}
+            required
+            autoFocus
+          />
+        </Field>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Visit date">
+            <input
+              type="date"
+              className={INPUT}
+              value={form.visit_date}
+              onChange={(event) =>
+                change("visit_date", event.target.value)
+              }
+              required
+            />
+          </Field>
+
+          <Field label="Status">
+            <select
+              className={INPUT}
+              value={form.status}
+              onChange={(event) => change("status", event.target.value)}
             >
-              {initialValue ? "Edit Carol Day" : "Create Carol Day"}
-            </h2>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </Field>
 
-            <p className="mt-1 text-sm text-gray-500">
-              Set the date and timing for a family visit round.
-            </p>
+          <Field label="Start time">
+            <input
+              type="time"
+              className={INPUT}
+              value={form.start_time}
+              onChange={(event) =>
+                change("start_time", event.target.value)
+              }
+              required
+            />
+          </Field>
+
+          <Field label="End time (optional)">
+            <input
+              type="time"
+              className={INPUT}
+              value={form.end_time}
+              onChange={(event) =>
+                change("end_time", event.target.value)
+              }
+            />
+          </Field>
+        </div>
+
+        <Field label="Notes (optional)">
+          <textarea
+            className={`${INPUT} min-h-24 resize-y`}
+            value={form.notes || ""}
+            onChange={(event) => change("notes", event.target.value)}
+            placeholder="Meeting point, route details or instructions"
+            maxLength={2000}
+            rows={3}
+          />
+        </Field>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-xs leading-relaxed text-rose-600 dark:text-rose-300"
+          >
+            {error}
           </div>
+        )}
 
+        <footer className="flex flex-col-reverse gap-2 border-t border-[var(--border-soft)] pt-4 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            aria-label="Close"
-            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 disabled:opacity-50"
+            className={SECONDARY_BUTTON}
           >
-            <X size={18} />
+            Cancel
           </button>
-        </header>
 
-        <form onSubmit={submit} className="space-y-5 p-6">
-          <Field label="Carol Day name">
-            <input
-              className={inputClass}
-              value={form.name}
-              onChange={(event) => change("name", event.target.value)}
-              placeholder="e.g. West Street — Day 1"
-              maxLength={120}
-              required
-              autoFocus
-            />
-          </Field>
+          <button
+            type="submit"
+            disabled={saving}
+            className={PRIMARY_BUTTON}
+          >
+            {saving ? (
+              <RefreshCw size={15} className="animate-spin" />
+            ) : (
+              <Plus size={16} />
+            )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Visit date">
-              <input
-                type="date"
-                className={inputClass}
-                value={form.visit_date}
-                onChange={(event) => change("visit_date", event.target.value)}
-                required
-              />
-            </Field>
+            {saving
+              ? "Saving..."
+              : initialValue
+                ? "Save changes"
+                : "Create Carol Day"}
+          </button>
+        </footer>
+      </form>
+    </ModalShell>
+  );
+}
 
-            <Field label="Status">
-              <select
-                className={inputClass}
-                value={form.status}
-                onChange={(event) => change("status", event.target.value)}
-              >
-                <option value="Scheduled">Scheduled</option>
-                <option value="Completed">Completed</option>
-                <option value="Cancelled">Cancelled</option>
-              </select>
-            </Field>
+function StatCard({ label, value, description, icon: Icon, subtle }) {
+  return (
+    <div className={`${SURFACE} min-w-0 p-4 sm:p-5`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">
+            {label}
+          </p>
 
-            <Field label="Start time">
-              <input
-                type="time"
-                className={inputClass}
-                value={form.start_time}
-                onChange={(event) => change("start_time", event.target.value)}
-                required
-              />
-            </Field>
+          <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-[var(--text-primary)]">
+            {value}
+          </p>
 
-            <Field label="End time (optional)">
-              <input
-                type="time"
-                className={inputClass}
-                value={form.end_time}
-                onChange={(event) => change("end_time", event.target.value)}
-              />
-            </Field>
-          </div>
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+            {description}
+          </p>
+        </div>
 
-          <Field label="Notes (optional)">
-            <textarea
-              className={`${inputClass} min-h-24 resize-y`}
-              value={form.notes || ""}
-              onChange={(event) => change("notes", event.target.value)}
-              placeholder="Meeting point, route details or instructions"
-              maxLength={2000}
-              rows={3}
-            />
-          </Field>
+        <div
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+          style={{
+            background: subtle,
+            color: "var(--text-secondary)",
+          }}
+        >
+          <Icon size={17} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
-          {error && (
-            <p
-              role="alert"
-              className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
-            >
-              {error}
-            </p>
-          )}
+function EmptyState({ hasDays, canManage, onCreate }) {
+  return (
+    <div className="px-6 py-16 text-center">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+        <CalendarDays size={22} />
+      </div>
 
-          <footer className="flex justify-end gap-3 border-t border-gray-100 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              Cancel
-            </button>
+      <h3 className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
+        {hasDays ? "No matching Carol Days" : "No Carol Days yet"}
+      </h3>
 
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-xl bg-[#1e1e1e] px-5 py-2.5 text-sm font-medium text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving
-                ? "Saving…"
-                : initialValue
-                  ? "Save changes"
-                  : "Create Carol Day"}
-            </button>
-          </footer>
-        </form>
-      </section>
+      <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-[var(--text-secondary)]">
+        {hasDays
+          ? "Try changing the search text or status filter."
+          : "Create your first Carol Day to start organising family visits."}
+      </p>
+
+      {!hasDays && canManage && (
+        <button
+          type="button"
+          onClick={onCreate}
+          className={`${PRIMARY_BUTTON} mt-4`}
+        >
+          <Plus size={16} />
+          Create Carol Day
+        </button>
+      )}
     </div>
   );
 }
@@ -414,16 +547,21 @@ export default function ChristmasCarolsPage() {
   }
 
   return (
-    <main className="min-h-full space-y-6 bg-[#f7f7f8]">
+    <main className="min-w-0 space-y-6 text-[var(--text-primary)]">
+      {/* Page heading */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-gray-950 sm:text-3xl">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+            Events workspace
+          </p>
+
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Christmas Carols
           </h1>
 
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500">
-            Organise visit rounds, manage family assignments and keep offering
-            records in one place.
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+            Organise visit rounds, manage family assignments and keep
+            offering records in one place.
           </p>
         </div>
 
@@ -431,7 +569,7 @@ export default function ChristmasCarolsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex h-[41px] items-center gap-2 rounded-[11px] bg-[#202126] px-3.5 text-sm font-medium text-white hover:bg-[#35363d] sm:px-4"
+            className={`${PRIMARY_BUTTON} shrink-0`}
           >
             <Plus size={16} />
             Create Carol Day
@@ -439,10 +577,11 @@ export default function ChristmasCarolsPage() {
         )}
       </div>
 
-      <div className="mb-7 border-b border-[#e8e8ea]">
+      {/* Workspace navigation */}
+      <div className="border-b border-[var(--border)]">
         <nav
           aria-label="Event workspaces"
-          className="flex gap-1 overflow-x-auto overflow-y-hidden sm:gap-2"
+          className="flex gap-1 overflow-x-auto overflow-y-hidden"
         >
           {TABS.map((tab) => {
             const selected = tab.path === activeTab.path;
@@ -453,10 +592,10 @@ export default function ChristmasCarolsPage() {
                 type="button"
                 onClick={() => navigate(tab.path)}
                 aria-current={selected ? "page" : undefined}
-                className={`-mb-px shrink-0 border-b-2 px-4 py-[13px] text-[13px] transition sm:px-[19px] sm:text-sm ${
+                className={`-mb-px shrink-0 border-b-2 px-4 py-3 text-sm font-medium transition ${
                   selected
-                    ? "border-[#202126] font-medium text-[#15161a]"
-                    : "border-transparent text-[#858894] hover:text-[#292a30]"
+                    ? "border-[var(--text-primary)] text-[var(--text-primary)]"
+                    : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {tab.label}
@@ -467,18 +606,20 @@ export default function ChristmasCarolsPage() {
       </div>
 
       {!canManageEvents && (
-        <div className="flex items-start gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3.5">
-          <div className="mt-0.5 rounded-lg bg-gray-100 p-2 text-gray-600">
-            <Users size={16} />
+        <div className={`${SURFACE} flex items-start gap-3 px-4 py-3.5`}>
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
+            <Users size={17} />
           </div>
 
           <div>
-            <p className="text-sm font-medium text-gray-800">
+            <p className="text-sm font-semibold text-[var(--text-primary)]">
               Read-only access
             </p>
-            <p className="mt-1 text-xs leading-5 text-gray-500">
-              You can view Carol Days and their visit details. Only users with
-              event management permission can create, edit or delete Carol Days.
+
+            <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+              You can view Carol Days and their visit details. Only users
+              with event management permission can create, edit or delete
+              Carol Days.
             </p>
           </div>
         </div>
@@ -487,28 +628,65 @@ export default function ChristmasCarolsPage() {
       {pageError && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="flex items-start justify-between gap-3 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-300"
         >
-          <span>{pageError}</span>
+          <span className="min-w-0">{pageError}</span>
 
           <button
             type="button"
             onClick={() => setPageError("")}
             aria-label="Dismiss error"
+            className="shrink-0 rounded-md p-1 transition hover:bg-rose-500/10"
           >
             <X size={16} />
           </button>
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white">
-        <div className="flex flex-col gap-4 border-b border-[#eeeeef] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      {/* Overview statistics */}
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatCard
+          label="Total Carol Days"
+          value={stats.total}
+          description="All visit rounds"
+          icon={CalendarDays}
+          subtle="var(--surface-subtle)"
+        />
+
+        <StatCard
+          label="Scheduled"
+          value={stats.scheduled}
+          description="Upcoming visit rounds"
+          icon={Clock3}
+          subtle="rgba(104, 126, 232, 0.11)"
+        />
+
+        <StatCard
+          label="Completed"
+          value={stats.completed}
+          description="Finished visit rounds"
+          icon={Users}
+          subtle="rgba(67, 139, 100, 0.11)"
+        />
+
+        <StatCard
+          label="Cancelled"
+          value={stats.cancelled}
+          description="Cancelled visit rounds"
+          icon={X}
+          subtle="rgba(220, 75, 75, 0.10)"
+        />
+      </section>
+
+      {/* Carol Day register */}
+      <section className={`${SURFACE} overflow-hidden`}>
+        <div className="flex flex-col gap-4 border-b border-[var(--border-soft)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
-            <h2 className="text-base font-semibold text-[#1e1e1e]">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Carol Day register
             </h2>
 
-            <p className="mt-1 text-xs text-[#85858c]">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               {filteredDays.length} Carol Days
               {selectedYear ? ` in ${selectedYear}` : ""}
             </p>
@@ -519,7 +697,7 @@ export default function ChristmasCarolsPage() {
               value={selectedYear}
               onChange={(event) => setSelectedYear(event.target.value)}
               aria-label="Filter Carol Days by year"
-              className="rounded-lg border border-[#e3e3e6] bg-white px-3 py-2 text-sm text-[#34353d] outline-none focus:border-[#777985]"
+              className={`${INPUT} w-auto min-w-[100px]`}
             >
               {availableYears.map((year) => (
                 <option key={year} value={String(year)}>
@@ -532,7 +710,7 @@ export default function ChristmasCarolsPage() {
               type="button"
               onClick={loadDays}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#e3e3e6] px-3 py-2 text-sm text-[#454650] transition hover:bg-[#f7f7f8] disabled:opacity-50"
+              className={SECONDARY_BUTTON}
             >
               <RefreshCw
                 size={14}
@@ -543,9 +721,10 @@ export default function ChristmasCarolsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 border-b border-[#eeeeef] p-3 sm:grid-cols-[minmax(0,1fr)_160px] sm:p-4">
+        {/* Search and filters */}
+        <div className="grid grid-cols-1 gap-3 border-b border-[var(--border-soft)] p-3 sm:grid-cols-[minmax(0,1fr)_180px] sm:p-4">
           <input
-            className={inputClass}
+            className={INPUT}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search Carol Days..."
@@ -553,7 +732,7 @@ export default function ChristmasCarolsPage() {
           />
 
           <select
-            className={inputClass}
+            className={INPUT}
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
             aria-label="Filter by status"
@@ -566,80 +745,53 @@ export default function ChristmasCarolsPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-3 px-6 py-16 text-sm text-gray-500">
+          <div className="flex min-h-64 items-center justify-center gap-3 text-sm text-[var(--text-secondary)]">
             <RefreshCw size={17} className="animate-spin" />
-            Loading Carol Days…
+            Loading Carol Days...
           </div>
         ) : filteredDays.length === 0 ? (
-          <div className="px-6 py-16 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-gray-100 text-gray-500">
-              <CalendarDays size={22} />
-            </div>
-
-            <h3 className="mt-4 font-semibold text-gray-900">
-              {days.length === 0
-                ? "No Carol Days yet"
-                : "No matching Carol Days"}
-            </h3>
-
-            <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-gray-500">
-              {days.length === 0
-                ? "Create your first Carol Day to start organising family visits."
-                : "Try changing the search text or status filter."}
-            </p>
-
-            {days.length === 0 && canManageEvents && (
-              <button
-                type="button"
-                onClick={openCreate}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#1e1e1e] px-4 py-2.5 text-sm font-medium text-white hover:bg-black"
-              >
-                <Plus size={16} />
-                Create Carol Day
-              </button>
-            )}
-          </div>
+          <EmptyState
+            hasDays={days.length > 0}
+            canManage={canManageEvents}
+            onCreate={openCreate}
+          />
         ) : (
-          <div className="grid grid-cols-1 items-start gap-3 bg-[#fafafa] p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-3 bg-[var(--surface-subtle)]/50 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
             {filteredDays.map((day, index) => (
               <article
                 key={day.id}
-                className="flex min-w-0 flex-col rounded-xl border border-[#e8e8eb] bg-white p-4 transition hover:border-[#d4d4d9] sm:p-4"
+                className="flex min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition hover:border-[var(--border-strong)] sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-700 transition group-hover:bg-gray-950 group-hover:text-white">
-                    <CalendarDays size={20} />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
+                    <CalendarDays size={19} />
                   </div>
 
-                  <span
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusClass(day.status)}`}
-                  >
-                    {day.status}
-                  </span>
+                  <StatusBadge status={day.status} />
                 </div>
 
                 <div className="mt-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-400">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                     Carol Day {index + 1}
                   </p>
 
-                  <h3 className="mt-2 break-words text-xl font-semibold tracking-tight text-gray-950">
+                  <h3 className="mt-2 break-words text-lg font-semibold tracking-tight text-[var(--text-primary)]">
                     {day.name || "Untitled Carol Day"}
                   </h3>
 
-                  <div className="mt-4 space-y-2.5 text-sm text-gray-500">
+                  <div className="mt-4 space-y-3 text-xs text-[var(--text-secondary)]">
                     <p className="flex items-center gap-2.5">
                       <CalendarDays
-                        size={16}
-                        className="shrink-0 text-gray-400"
+                        size={15}
+                        className="shrink-0 text-[var(--text-muted)]"
                       />
                       <span>{formatDate(day.visit_date)}</span>
                     </p>
 
                     <p className="flex items-center gap-2.5">
                       <Clock3
-                        size={16}
-                        className="shrink-0 text-gray-400"
+                        size={15}
+                        className="shrink-0 text-[var(--text-muted)]"
                       />
                       <span>
                         {formatTime(day.start_time)}
@@ -651,7 +803,7 @@ export default function ChristmasCarolsPage() {
                   </div>
 
                   {day.notes && (
-                    <p className="mt-4 line-clamp-2 text-sm leading-5 text-gray-500">
+                    <p className="mt-4 line-clamp-2 text-xs leading-5 text-[var(--text-secondary)]">
                       {day.notes}
                     </p>
                   )}
@@ -663,7 +815,7 @@ export default function ChristmasCarolsPage() {
                     onClick={() =>
                       navigate(`/events/christmas-carols/${day.id}/visits`)
                     }
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-black"
+                    className={PRIMARY_BUTTON + " w-full"}
                   >
                     <Users size={16} />
                     Manage Visits
@@ -674,7 +826,7 @@ export default function ChristmasCarolsPage() {
                       <button
                         type="button"
                         onClick={() => openEdit(day)}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                        className={SECONDARY_BUTTON}
                       >
                         <Pencil size={14} />
                         Edit
@@ -684,7 +836,7 @@ export default function ChristmasCarolsPage() {
                         type="button"
                         onClick={() => removeDay(day)}
                         aria-label={`Delete ${day.name}`}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm font-medium text-rose-600 transition hover:border-rose-500/30 hover:bg-rose-500/10"
                       >
                         <Trash2 size={14} />
                         Delete
@@ -698,11 +850,11 @@ export default function ChristmasCarolsPage() {
         )}
       </section>
 
-      <p className="flex items-start gap-2 text-xs leading-5 text-gray-500">
+      <p className="flex items-start gap-2 text-xs leading-5 text-[var(--text-muted)]">
         <MapPin size={14} className="mt-0.5 shrink-0" />
-        Family assignments, visit tracking and offerings are managed through
-        the visit workspace. Deleting a day with assigned families is blocked
-        to protect their records.
+        Family assignments, visit tracking and offerings are managed
+        through the visit workspace. Deleting a day with assigned families
+        is blocked to protect their records.
       </p>
 
       {modalOpen && canManageEvents && (
