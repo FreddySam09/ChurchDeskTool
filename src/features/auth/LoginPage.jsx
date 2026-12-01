@@ -1,17 +1,26 @@
 
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import {
+  ArrowLeft,
+  ArrowRight,
   Church,
   LockKeyhole,
   Mail,
-  ArrowLeft,
+  ShieldCheck,
+  Sun,
+  Moon,
 } from "lucide-react";
+
 import { useAuth } from "./AuthContext";
 import { supabase } from "../../lib/supabase";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { mode, toggleMode } = useTheme();
+
+  const isDark = mode === "dark";
 
   const {
     user,
@@ -81,10 +90,13 @@ export default function LoginPage() {
 
   if (authLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f5f6f8]">
-        <p className="text-sm text-gray-500">
-          Checking your session...
-        </p>
+      <main className="flex min-h-screen items-center justify-center bg-[var(--background)]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--border-strong)] border-t-[var(--accent)]" />
+          <p className="text-[13px] text-[var(--text-muted)]">
+            Checking your session...
+          </p>
+        </div>
       </main>
     );
   }
@@ -94,28 +106,134 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f5f6f8] px-4 py-10">
-      <section className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-18 w-18 items-center justify-center rounded-[42px] bg-[#1e1e1e] text-white shadow-lg">
-            <img
-              src="/favicon.svg"
-              alt="Church Desk logo"
-              className="h-14 object-contain"
-            />
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--background)] px-5 py-10 text-[var(--text-primary)] transition-colors duration-300 sm:px-8">
+
+      {/* Theme toggle */}
+      <button
+        type="button"
+        onClick={toggleMode}
+        aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+        title={`Switch to ${isDark ? "light" : "dark"} mode`}
+        className="
+          absolute right-5 top-5 z-50
+          flex h-9 w-9 items-center justify-center
+          rounded-xl border border-[var(--border)]
+          bg-[var(--surface)] text-[var(--text-secondary)]
+          shadow-sm transition-all duration-200
+          hover:bg-[var(--surface-muted)]
+          hover:text-[var(--text-primary)]
+          focus-visible:outline-none
+          focus-visible:ring-2
+          focus-visible:ring-[var(--accent)]
+          sm:right-7 sm:top-7
+        "
+      >
+        {isDark ? (
+          <Sun size={16} strokeWidth={1.8} />
+        ) : (
+          <Moon size={16} strokeWidth={1.8} />
+        )}
+      </button>
+
+      {/* Subtle background details */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full border border-[var(--border-soft)] opacity-60"
+      />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-64 -left-40 h-[600px] w-[600px] rounded-full border border-[var(--border-soft)] opacity-50"
+      />
+
+      <div className="relative z-10 grid w-full max-w-[1000px] overflow-hidden rounded-[26px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_12px_45px_rgba(0,0,0,0.055)] lg:min-h-[610px] lg:grid-cols-[1fr_0.95fr]">
+
+        {/* Brand panel */}
+        <section className="relative hidden flex-col justify-between overflow-hidden bg-[#202124] p-10 text-white lg:flex xl:p-12">
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-28 -top-28 h-[400px] w-[400px] rounded-full border border-white/[0.08]"
+          />
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-40 -left-32 h-[460px] w-[460px] rounded-full border border-white/[0.07]"
+          />
+
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-white/[0.09] ring-1 ring-white/10">
+              <img
+                src="/favicon.svg"
+                alt="Church Desk"
+                className="h-8 w-8 object-contain"
+              />
+            </div>
+
+            <div>
+              <p className="text-[16px] font-semibold tracking-tight">
+                Church Desk
+              </p>
+
+              <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[1.8px] text-white/45">
+                Church Management
+              </p>
+            </div>
           </div>
 
-          <h1 className="text-2xl font-semibold tracking-tight text-[#1e1e1e]">
-            Church Desk
-          </h1>
+          <div className="relative z-10 max-w-[390px] py-12">
+            
 
-          <p className="mt-1 text-sm text-gray-500">
-            ECI St. Stephen's Church
-          </p>
-        </div>
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[2.2px] text-[var(--accent)]">
+              ECI ST. STEPHEN'S CHURCH
+            </p>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-7 shadow-sm sm:p-8">
-          <div className="mb-6">
+            <h1 className="!text-white text-[38px] font-semibold leading-[1.16] tracking-[-1.5px] xl:text-[44px]">
+              A Smart Way to
+              <br />
+              Manage your Church.
+            </h1>
+
+            <p className="mt-5 max-w-[340px] text-[14px] leading-7 text-white/55">
+              One place to manage memberships, keep records,
+              coordinate activities and stay connected with
+              your church community.
+            </p>
+
+            <div className="mt-10 h-px w-16 bg-[var(--accent)]" />
+          </div>
+
+          <div className="relative z-10 flex items-center justify-between gap-4 text-[11px] text-white/40">
+            <span>ECI St. Stephen's Church</span>
+            <span>Church Desk</span>
+          </div>
+        </section>
+
+        {/* Login panel */}
+        <section className="flex min-w-0 flex-col justify-center px-6 py-10 sm:px-10 lg:px-12 xl:px-14">
+
+          {/* Mobile branding */}
+          <div className="mb-10 flex items-center gap-3 lg:hidden">
+            <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#202124]">
+              <img
+                src="/favicon.svg"
+                alt="Church Desk"
+                className="h-8 w-8 object-contain"
+              />
+            </div>
+
+            <div>
+              <p className="text-[16px] font-semibold tracking-tight text-[var(--text-primary)]">
+                Church Desk
+              </p>
+
+              <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                ECI St. Stephen's Church
+              </p>
+            </div>
+          </div>
+
+          <div className="mb-8">
             {forgotMode ? (
               <>
                 <button
@@ -125,28 +243,36 @@ export default function LoginPage() {
                     setError("");
                     setNotice("");
                   }}
-                  className="mb-4 inline-flex items-center gap-2 text-xs font-medium text-gray-500 hover:text-gray-900"
+                  className="mb-7 inline-flex items-center gap-2 text-[12px] font-medium text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
                 >
                   <ArrowLeft size={14} />
                   Back to sign in
                 </button>
 
-                <h2 className="text-xl font-semibold text-gray-900">
-                  Forgot your password?
+                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-[14px] bg-[var(--surface-muted)] text-[var(--text-secondary)]">
+                  <LockKeyhole size={19} />
+                </div>
+
+                <h2 className="text-[25px] font-semibold tracking-[-0.7px] text-[var(--text-primary)]">
+                  Reset your password
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-2 max-w-[340px] text-[13px] leading-6 text-[var(--text-muted)]">
                   Enter your registered email address and we'll
-                  send you a password reset link.
+                  send you a link to reset your password.
                 </p>
               </>
             ) : (
               <>
-                <h2 className="text-xl font-semibold text-gray-900">
-                  Welcome back
+                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-[14px] bg-[var(--surface-muted)] text-[var(--text-secondary)]">
+                  <ShieldCheck size={20} />
+                </div>
+
+                <h2 className="text-[27px] font-semibold tracking-[-0.9px] text-[var(--text-primary)]">
+                  Welcome back.
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
                   Sign in to access your church workspace.
                 </p>
               </>
@@ -161,18 +287,19 @@ export default function LoginPage() {
             }
             className="space-y-5"
           >
+            {/* Email */}
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 block text-sm font-medium text-gray-700"
+                className="mb-2 block text-[12px] font-semibold text-[var(--text-secondary)]"
               >
                 Email address
               </label>
 
-              <div className="relative">
+              <div className="group relative">
                 <Mail
-                  size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  size={17}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors group-focus-within:text-[var(--accent)]"
                 />
 
                 <input
@@ -186,24 +313,25 @@ export default function LoginPage() {
                     setEmail(event.target.value)
                   }
                   placeholder="you@example.com"
-                  className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-3 text-sm outline-none transition focus:border-gray-800 focus:ring-2 focus:ring-gray-200"
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-muted)] py-[13px] pl-11 pr-4 text-[13px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10"
                 />
               </div>
             </div>
 
+            {/* Password */}
             {!forgotMode && (
               <div>
                 <label
                   htmlFor="password"
-                  className="mb-2 block text-sm font-medium text-gray-700"
+                  className="mb-2 block text-[12px] font-semibold text-[var(--text-secondary)]"
                 >
                   Password
                 </label>
 
-                <div className="relative">
+                <div className="group relative">
                   <LockKeyhole
-                    size={18}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    size={17}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors group-focus-within:text-[var(--accent)]"
                   />
 
                   <input
@@ -217,11 +345,11 @@ export default function LoginPage() {
                       setPassword(event.target.value)
                     }
                     placeholder="Enter your password"
-                    className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-3 text-sm outline-none transition focus:border-gray-800 focus:ring-2 focus:ring-gray-200"
+                    className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-muted)] py-[13px] pl-11 pr-4 text-[13px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10"
                   />
                 </div>
 
-                <div className="mt-2 text-right">
+                <div className="mt-3 flex justify-end">
                   <button
                     type="button"
                     onClick={() => {
@@ -229,7 +357,7 @@ export default function LoginPage() {
                       setError("");
                       setNotice("");
                     }}
-                    className="text-xs font-semibold text-[#3457d5] hover:underline"
+                    className="text-[12px] font-semibold text-[var(--accent-dark)] transition hover:underline dark:text-[var(--accent)]"
                   >
                     Forgot password?
                   </button>
@@ -237,42 +365,61 @@ export default function LoginPage() {
               </div>
             )}
 
+            {/* Feedback */}
             {error && (
-              <p
+              <div
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                className="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3.5 py-3 text-[12px] leading-5 text-[var(--danger)]"
               >
                 {error}
-              </p>
+              </div>
             )}
 
             {notice && (
-              <p
+              <div
                 role="status"
-                className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700"
+                className="rounded-xl border border-[var(--success-border)] bg-[var(--success-bg)] px-3.5 py-3 text-[12px] leading-5 text-[var(--success)]"
               >
                 {notice}
-              </p>
+              </div>
             )}
 
+            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-[#1e1e1e] px-4 py-3 text-sm font-medium text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-[13px] text-[13px] font-semibold text-[var(--text-inverse)] transition hover:brightness-[0.96] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading
-                ? "Please wait..."
-                : forgotMode
-                  ? "Send reset link"
-                  : "Sign in"}
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />
+                  Please wait...
+                </span>
+              ) : (
+                <>
+                  {forgotMode ? "Send reset link" : "Sign in"}
+
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform group-hover:translate-x-0.5"
+                  />
+                </>
+              )}
             </button>
           </form>
-        </div>
 
-        <p className="mt-6 text-center text-xs text-gray-400">
-          Authorised church personnel only
-        </p>
-      </section>
+          <div className="mt-9 border-t border-[var(--border-soft)] pt-5">
+            <div className="flex items-center justify-center gap-2 text-[11px] text-[var(--text-muted)]">
+              <LockKeyhole size={12} />
+              <span>Authorised church personnel only</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <p className="absolute bottom-4 left-0 right-0 text-center text-[10px] text-[var(--text-muted)]">
+        Church Desk · ECI St. Stephen's Church
+      </p>
     </main>
   );
 }

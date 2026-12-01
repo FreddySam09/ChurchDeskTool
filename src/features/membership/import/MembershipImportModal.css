@@ -1,0 +1,439 @@
+
+/* =========================================================
+   CHURCH DESK — MEMBERSHIP IMPORT
+   Soft Modern Minimalism with Adaptive Accents
+   ========================================================= */
+
+.church-import-modal {
+  --import-canvas: var(--background);
+  --import-surface: var(--surface);
+  --import-raised: var(--surface-raised);
+  --import-subtle: var(--surface-subtle);
+  --import-muted: var(--surface-muted);
+
+  --import-text: var(--text-primary);
+  --import-secondary: var(--text-secondary);
+  --import-muted-text: var(--text-muted);
+
+  --import-border: var(--border);
+  --import-border-soft: var(--border-soft);
+
+  --import-danger: #dc5555;
+  --import-danger-bg: rgba(220, 85, 85, 0.08);
+  --import-warning: #bd852f;
+  --import-warning-bg: rgba(189, 133, 47, 0.09);
+  --import-success: #438b64;
+  --import-success-bg: rgba(67, 139, 100, 0.09);
+
+  background: rgba(15, 15, 15, 0.48);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  color: var(--import-text);
+}
+
+/* Main modal */
+.church-import-modal [role="dialog"] {
+  background: var(--import-canvas) !important;
+  border: 1px solid var(--import-border) !important;
+  border-radius: 22px !important;
+  color: var(--import-text);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
+}
+
+/* Surface backgrounds */
+.church-import-modal [class*="bg-white"] {
+  background-color: var(--import-surface) !important;
+}
+
+.church-import-modal [class*="bg-[#f8f9fb]"] {
+  background-color: var(--import-canvas) !important;
+}
+
+.church-import-modal [class*="bg-[#fafbfc]"] {
+  background-color: var(--import-subtle) !important;
+}
+
+.church-import-modal [class*="bg-[#f1f2f5]"] {
+  background-color: var(--import-subtle) !important;
+}
+
+.church-import-modal [class*="bg-[#f6f7f9]"] {
+  background-color: var(--import-subtle) !important;
+}
+
+.church-import-modal [class*="bg-[#f4f4f5]"] {
+  background-color: var(--import-muted) !important;
+}
+
+/* Borders */
+.church-import-modal [class*="border-[#e5e6eb]"],
+.church-import-modal [class*="border-[#e6e7eb]"],
+.church-import-modal [class*="border-[#e8e9ee]"],
+.church-import-modal [class*="border-[#ececf0]"],
+.church-import-modal [class*="border-[#e4e5ea]"] {
+  border-color: var(--import-border) !important;
+}
+
+/* Typography */
+.church-import-modal [class*="text-[#191a20]"],
+.church-import-modal [class*="text-[#202127]"],
+.church-import-modal [class*="text-[#30313a]"],
+.church-import-modal [class*="text-[#41434d]"],
+.church-import-modal [class*="text-[#444651]"],
+.church-import-modal [class*="text-[#555762]"] {
+  color: var(--import-text) !important;
+}
+
+.church-import-modal [class*="text-[#777984]"],
+.church-import-modal [class*="text-[#858792]"],
+.church-import-modal [class*="text-[#9698a2]"] {
+  color: var(--import-muted-text) !important;
+}
+
+/* Header */
+.church-import-modal header {
+  background: var(--import-surface) !important;
+  border-color: var(--import-border) !important;
+}
+
+.church-import-modal header h2 {
+  color: var(--import-text) !important;
+  font-size: 17px;
+  letter-spacing: -0.035em;
+}
+
+.church-import-modal header p {
+  color: var(--import-muted-text) !important;
+}
+
+/* Header icon */
+.church-import-modal header > div > div:first-child {
+  background: var(--import-subtle) !important;
+  color: var(--import-text) !important;
+  border: 1px solid var(--import-border);
+}
+
+/* Toolbar */
+.church-import-modal > section > div:nth-child(2) {
+  background: var(--import-surface) !important;
+  border-color: var(--import-border) !important;
+}
+
+/* Buttons */
+.church-import-modal button {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.church-import-modal button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* Primary action buttons */
+.church-import-modal button.bg-\[\#191a20\],
+.church-import-modal button[class*="bg-[#191a20]"] {
+  background: var(--text-primary) !important;
+  color: var(--background) !important;
+  border: 1px solid var(--text-primary) !important;
+}
+
+.church-import-modal button.bg-\[\#191a20\]:hover,
+.church-import-modal button[class*="bg-[#191a20]"]:hover {
+  opacity: 0.84;
+}
+
+/* Secondary buttons */
+.church-import-modal button[class*="border-[#e5e6eb]"] {
+  background: var(--import-surface) !important;
+  color: var(--import-secondary) !important;
+  border-color: var(--import-border) !important;
+}
+
+.church-import-modal button[class*="border-[#e5e6eb]"]:hover {
+  background: var(--import-subtle) !important;
+}
+
+/* Search and filter controls */
+.church-import-modal input,
+.church-import-modal select,
+.church-import-modal textarea {
+  color: var(--import-text);
+  background-color: var(--import-surface);
+  border-color: var(--import-border);
+}
+
+.church-import-modal input::placeholder,
+.church-import-modal textarea::placeholder {
+  color: var(--import-muted-text);
+  opacity: 0.75;
+}
+
+.church-import-modal input:focus,
+.church-import-modal select:focus,
+.church-import-modal textarea:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* Summary cards */
+.church-import-modal [class*="min-w-[88px]"] {
+  background: var(--import-subtle) !important;
+  border-color: var(--import-border) !important;
+  border-radius: 11px;
+  padding: 8px 11px;
+}
+
+.church-import-modal [class*="min-w-[88px]"] p:first-child {
+  color: var(--import-muted-text) !important;
+}
+
+.church-import-modal [class*="min-w-[88px]"] p:last-child {
+  color: var(--import-text);
+  font-size: 14px;
+}
+
+/* Loaded file information */
+.church-import-modal [class*="bg-[#f4f6ff]"] {
+  background: var(--import-subtle) !important;
+  color: var(--import-secondary) !important;
+  border-color: var(--import-border) !important;
+}
+
+/* Status messages */
+.church-import-modal [role="alert"],
+.church-import-modal [role="status"] {
+  border-radius: 11px;
+}
+
+/* Main content panels */
+.church-import-modal .grid > section,
+.church-import-modal .grid > aside {
+  border-color: var(--import-border) !important;
+  border-radius: 16px;
+}
+
+/* Table toolbar */
+.church-import-modal .sticky.top-0.z-20 {
+  background: var(--import-surface) !important;
+  border-color: var(--import-border) !important;
+}
+
+/* Table */
+.church-import-modal table {
+  color: var(--import-text);
+}
+
+.church-import-modal thead {
+  background: var(--import-subtle) !important;
+  color: var(--import-muted-text) !important;
+}
+
+.church-import-modal th {
+  background: var(--import-subtle) !important;
+  border-color: var(--import-border) !important;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+}
+
+.church-import-modal td {
+  border-color: var(--import-border-soft) !important;
+}
+
+/* Table row hover */
+.church-import-modal tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.church-import-modal tbody tr:hover {
+  background: var(--import-subtle) !important;
+}
+
+.church-import-modal tbody tr:hover td {
+  background: transparent;
+}
+
+/* Selected row */
+.church-import-modal tbody tr.bg-\[\#edf1ff\],
+.church-import-modal tbody tr[class*="bg-[#edf1ff]"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--import-surface)) !important;
+}
+
+.church-import-modal tbody tr.bg-\[\#edf1ff\] td,
+.church-import-modal tbody tr[class*="bg-[#edf1ff]"] td {
+  background: color-mix(in srgb, var(--accent) 9%, var(--import-surface)) !important;
+}
+
+/* Table inputs */
+.church-import-modal tbody input,
+.church-import-modal tbody select,
+.church-import-modal tbody textarea {
+  background: var(--import-surface);
+  color: var(--import-text);
+  border-color: transparent;
+  border-radius: 7px;
+}
+
+.church-import-modal tbody input:focus,
+.church-import-modal tbody select:focus,
+.church-import-modal tbody textarea:focus {
+  border-color: var(--accent) !important;
+}
+
+/* Row validation */
+.church-import-modal [class*="bg-red-50"] {
+  background: var(--import-danger-bg) !important;
+}
+
+.church-import-modal [class*="border-red-200"],
+.church-import-modal [class*="border-red-300"] {
+  border-color: color-mix(in srgb, var(--import-danger) 40%, transparent) !important;
+}
+
+.church-import-modal [class*="text-red-600"],
+.church-import-modal [class*="text-red-700"],
+.church-import-modal [class*="text-red-800"] {
+  color: var(--import-danger) !important;
+}
+
+/* Warnings */
+.church-import-modal [class*="bg-amber-100"] {
+  background: var(--import-warning-bg) !important;
+}
+
+.church-import-modal [class*="text-amber-700"],
+.church-import-modal [class*="text-amber-800"] {
+  color: var(--import-warning) !important;
+}
+
+/* Success */
+.church-import-modal [class*="bg-emerald-50"],
+.church-import-modal [class*="bg-emerald-100"] {
+  background: var(--import-success-bg) !important;
+}
+
+.church-import-modal [class*="text-emerald-700"] {
+  color: var(--import-success) !important;
+}
+
+/* Selected row editor */
+.church-import-modal aside {
+  background: var(--import-canvas) !important;
+}
+
+.church-import-modal aside section {
+  border-color: var(--import-border) !important;
+}
+
+.church-import-modal aside section > h4 {
+  color: var(--import-text) !important;
+  border-color: var(--import-border) !important;
+}
+
+/* Fellowship and group editor */
+.church-import-modal aside [class*="bg-white"] {
+  background: var(--import-surface) !important;
+}
+
+.church-import-modal aside [class*="bg-[#f3f8f4]"] {
+  background: var(--import-success-bg) !important;
+}
+
+.church-import-modal aside [class*="border-[#dce8df]"] {
+  border-color: color-mix(in srgb, var(--import-success) 35%, transparent) !important;
+}
+
+.church-import-modal aside [class*="bg-red-50"] {
+  background: var(--import-danger-bg) !important;
+}
+
+/* Footer */
+.church-import-modal footer {
+  background: var(--import-surface) !important;
+  border-color: var(--import-border) !important;
+}
+
+.church-import-modal footer p {
+  color: var(--import-muted-text) !important;
+}
+
+/* Scrollbars */
+.church-import-modal * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.church-import-modal *::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.church-import-modal *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.church-import-modal *::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 20px;
+}
+
+.church-import-modal *::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Dark mode refinements */
+.dark .church-import-modal {
+  --import-danger-bg: rgba(220, 85, 85, 0.12);
+  --import-warning-bg: rgba(189, 133, 47, 0.12);
+  --import-success-bg: rgba(67, 139, 100, 0.13);
+}
+
+.dark .church-import-modal [class*="bg-red-50"],
+.dark .church-import-modal [class*="bg-red-100"] {
+  background: var(--import-danger-bg) !important;
+}
+
+.dark .church-import-modal [class*="bg-amber-100"] {
+  background: var(--import-warning-bg) !important;
+}
+
+.dark .church-import-modal [class*="bg-emerald-50"],
+.dark .church-import-modal [class*="bg-emerald-100"] {
+  background: var(--import-success-bg) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .church-import-modal {
+    padding: 6px;
+  }
+
+  .church-import-modal [role="dialog"] {
+    height: 98vh;
+    max-height: 98vh;
+    border-radius: 16px !important;
+  }
+
+  .church-import-modal header {
+    padding: 12px 14px;
+  }
+
+  .church-import-modal footer {
+    padding: 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .church-import-modal *,
+  .church-import-modal *::before,
+  .church-import-modal *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

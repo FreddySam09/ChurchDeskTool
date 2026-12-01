@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import {
@@ -53,8 +52,8 @@ function ActionButton({
       title={title}
       className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[15px] border px-4 py-2.5 text-[13px] font-semibold transition sm:px-5 ${
         primary
-          ? "border-[#191a1f] bg-[#191a1f] text-white hover:bg-black"
-          : "border-[#e9e9eb] bg-white text-[#131418] hover:bg-[#f8f8f9]"
+          ? "border-transparent bg-[var(--text-primary)] text-[var(--background)] hover:opacity-85"
+          : "border-[var(--border-soft)] bg-[var(--surface-raised)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
       } disabled:cursor-not-allowed disabled:opacity-50`}
     >
       {children}
@@ -127,28 +126,22 @@ function MembershipCard({ membership, onOpen }) {
         </div>
       )}
 
-      {/* Consistent dark lower gradient for readable text in both themes */}
       <div
         className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-b from-black/0 via-black/5 via-[38%] to-black/85"
         aria-hidden="true"
       />
 
-      {/* Subtle glass overlay */}
       <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-35 transition-opacity duration-300 group-hover:opacity-45" />
 
-      {/* Restrained shine effect */}
       <div className="pointer-events-none absolute -inset-y-full -left-1/2 z-20 w-1/2 rotate-[25deg] bg-gradient-to-r from-transparent via-white/12 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-[350%]" />
 
-      {/* Membership number */}
       <div className="absolute right-4 top-4 z-30">
         <span className="inline-flex h-10 min-w-8 items-center justify-center rounded-sm border border-white/30 bg-white/20 px-3 text-[20px] font-bold tracking-wide text-black shadow-sm backdrop-blur-xl">
           {displayNumber}
         </span>
       </div>
 
-      {/* Card content */}
       <div className="absolute inset-x-0 bottom-0 z-30 p-5 sm:p-6">
-        {/* Always visible name and location */}
         <div className="transition-all duration-300 ease-out group-hover:-translate-y-1">
           {isBranch && (
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm">
@@ -158,11 +151,11 @@ function MembershipCard({ membership, onOpen }) {
           )}
 
           <h2 className="!text-white line-clamp-2 max-w-[90%] text-[22px] font-bold leading-tight tracking-[-0.5px] drop-shadow-[0_2px_5px_rgba(0,0,0,0.75)] sm:text-[25px]">
-  {membership.card_head_name ||
-    membership.head_name ||
-    membership.head?.name ||
-    "Head not assigned"}
-</h2>
+            {membership.card_head_name ||
+              membership.head_name ||
+              membership.head?.name ||
+              "Head not assigned"}
+          </h2>
 
           <p className="mt-1 text-[12px] font-medium text-white/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
             {area || "Location not recorded"}
@@ -175,7 +168,6 @@ function MembershipCard({ membership, onOpen }) {
           )}
         </div>
 
-        {/* Details revealed on hover */}
         <div className="grid grid-rows-[0fr] opacity-0 blur-[2px] transition-all duration-300 ease-out group-hover:mt-4 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-hover:blur-0 motion-reduce:transition-none">
           <div className="overflow-hidden">
             <div className="border-t border-white/25 pt-3">
@@ -216,7 +208,6 @@ function MembershipCard({ membership, onOpen }) {
         </div>
       </div>
 
-      {/* Subtle card edge */}
       <div className="pointer-events-none absolute inset-0 z-20 rounded-[24px] border border-white/10 transition-colors duration-300 group-hover:border-white/30" />
     </article>
   );
@@ -249,14 +240,10 @@ export default function MembershipPage() {
     try {
       const result = await getMembershipDirectory();
 
-      if (Array.isArray(result)) {
-        setDirectory(result);
-        setActiveRegister(null);
-      } else {
-        setDirectory(result?.memberships ?? []);
-        setActiveRegister(result?.activeRegister ?? null);
-      }
+      setDirectory(result?.memberships ?? result?.data ?? []);
+      setActiveRegister(result?.activeRegister ?? null);
     } catch (err) {
+      console.error("Failed to load membership directory:", err);
       setError(err.message || "Unable to load memberships.");
     } finally {
       setLoading(false);
@@ -267,129 +254,81 @@ export default function MembershipPage() {
     loadDirectory();
   }, [loadDirectory]);
 
-  // Branches are displayed as cards but remain linked to their parent record.
   const displayCards = useMemo(() => {
-    return directory.flatMap((membership) => {
-      const mainCard = {
-        ...membership,
-        is_branch: false,
-        display_number: membership.membership_number,
-        card_head_name: membership.head_name,
-        member_count:
-          membership.main_member_count ?? membership.member_count ?? 0,
-      };
-
-      const branchCards = (membership.branches ?? []).map((branch) => ({
-        ...membership,
-        ...branch,
-
-        // Keep the parent's database ID for the route.
-        parent_membership_row_id: membership.id,
-
-        // Preserve the branch's real database ID separately.
-        branch_id: branch.id,
-
-        // A unique card ID for React.
-        id: `${membership.id}:${branch.id}`,
-
-        is_branch: true,
-
-        display_number:
-          branch.display_number ??
-          `${membership.membership_number ?? "—"}${branch.suffix ?? ""}`,
-
-        // Lettered branches retain their parent's membership number.
-        membership_number: membership.membership_number,
-
-        card_head_name: branch.head_name ?? branch.card_head_name ?? null,
-        member_count: branch.member_count ?? 0,
-
-        membership_status:
-          branch.branch_status ?? membership.membership_status,
-      }));
-
-      return [mainCard, ...branchCards];
-    });
+    return directory.map((membership) => ({
+      ...membership,
+      card_head_name:
+        membership.card_head_name ||
+        membership.head_name ||
+        membership.head?.name ||
+        "Head not assigned",
+    }));
   }, [directory]);
 
   const filteredMemberships = useMemo(() => {
     const query = (searchValue || "").trim().toLowerCase();
 
-    const filtered = displayCards.filter((membership) => {
-      const status = membership.membership_status;
+    return displayCards
+      .filter((membership) => {
+        if (
+          statusFilter !== "All" &&
+          membership.membership_status !== statusFilter
+        ) {
+          return false;
+        }
 
-      if (
-        statusFilter !== "All" &&
-        !(statusFilter === "Non-current"
-          ? status !== "Active"
-          : status === statusFilter)
-      ) {
-        return false;
-      }
+        if (!query) return true;
 
-      if (!query) return true;
+        const searchableValues = [
+          membership.membership_number,
+          membership.display_number,
+          membership.membership_id,
+          membership.card_head_name,
+          membership.area,
+          membership.city,
+          membership.primary_phone,
+          membership.alternate_phone,
+          membership.email,
+          ...(membership.members || []).map((member) => member.name),
+        ];
 
-      const searchable = [
-        membership.display_number,
-        membership.membership_number,
-        membership.annual_number,
-        membership.display_suffix,
-        membership.suffix,
-        membership.head_name,
-        membership.card_head_name,
-        membership.head_person_id,
-        membership.membership_id,
-        membership.area,
-        membership.city,
-        membership.door_number,
-        membership.street_name,
-        membership.pincode,
-        membership.primary_phone_number,
-        membership.alternate_phone_number,
-        membership.email,
-        membership.is_branch ? "branch" : "membership",
-      ]
-        .filter((value) => value !== null && value !== undefined)
-        .join(" ")
-        .toLowerCase();
-
-      return searchable.includes(query);
-    });
-
-    // Natural order: 1, 2, 3, 10, 17, 18.
-    // Lettered branches follow their parent: 17, 17A, 17B, 18.
-    return filtered.sort((a, b) => {
-      const numberA = String(a.membership_number ?? "").trim();
-      const numberB = String(b.membership_number ?? "").trim();
-
-      if (!numberA && numberB) return 1;
-      if (numberA && !numberB) return -1;
-
-      const numberComparison = membershipNumberCollator.compare(
-        numberA,
-        numberB,
-      );
-
-      if (numberComparison !== 0) {
-        return numberComparison;
-      }
-
-      if (a.is_branch !== b.is_branch) {
-        return a.is_branch ? 1 : -1;
-      }
-
-      if (a.is_branch && b.is_branch) {
-        return membershipNumberCollator.compare(
-          String(a.suffix ?? ""),
-          String(b.suffix ?? ""),
+        return searchableValues.some((value) =>
+          String(value ?? "").toLowerCase().includes(query),
         );
-      }
+      })
+      .sort((a, b) => {
+        const numberA = String(
+          a.membership_number ?? a.display_number ?? "",
+        );
+        const numberB = String(
+          b.membership_number ?? b.display_number ?? "",
+        );
 
-      return membershipNumberCollator.compare(
-        String(a.head_name ?? ""),
-        String(b.head_name ?? ""),
-      );
-    });
+        const numberComparison = membershipNumberCollator.compare(
+          numberA,
+          numberB,
+        );
+
+        if (numberComparison !== 0) {
+          return numberComparison;
+        }
+
+        if (a.is_branch !== b.is_branch) {
+          return a.is_branch ? 1 : -1;
+        }
+
+        if (a.is_branch && b.is_branch) {
+          return membershipNumberCollator.compare(
+            String(a.suffix ?? ""),
+            String(b.suffix ?? ""),
+          );
+        }
+
+        return membershipNumberCollator.compare(
+          String(a.head_name ?? ""),
+          String(b.head_name ?? ""),
+        );
+      });
   }, [displayCards, searchValue, statusFilter]);
 
   function openMembership(membership) {
@@ -458,19 +397,21 @@ export default function MembershipPage() {
 
   if (isFellowshipLeader) {
     return (
-      <section className="rounded-[16px] border border-[#ececed] bg-white p-6">
-        <h1 className="text-[20px] font-extrabold text-[#131418]">
+      <section className="rounded-[16px] border border-[var(--border-soft)] bg-[var(--surface)] p-6">
+        <h1 className="text-[20px] font-extrabold text-[var(--text-primary)]">
           Membership directory unavailable
         </h1>
-        <p className="mt-2 text-[13px] leading-6 text-[#777984]">
+
+        <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
           Fellowship Leaders can access members within their assigned
           fellowships through the Members directory. General household
           membership records are not available in this workspace.
         </p>
+
         <button
           type="button"
           onClick={() => navigate("/members")}
-          className="mt-4 rounded-xl bg-[#191a1f] px-4 py-3 text-[12px] font-semibold text-white"
+          className="mt-4 rounded-xl bg-[var(--accent)] px-4 py-3 text-[12px] font-semibold text-[#17181B] transition hover:brightness-95"
         >
           Open Members
         </button>
@@ -481,11 +422,11 @@ export default function MembershipPage() {
   return (
     <div className="mx-auto w-full max-w-[1500px]">
       <header className="mb-6">
-        <h1 className="text-[28px] font-extrabold tracking-[-0.8px] text-[#131418] sm:text-[34px]">
+        <h1 className="text-[28px] font-extrabold tracking-[-0.8px] text-[var(--text-primary)] sm:text-[34px]">
           Membership
         </h1>
 
-        <p className="mt-2 text-[14px] text-[#6b6d76] sm:text-[16px]">
+        <p className="mt-2 text-[14px] text-[var(--text-muted)] sm:text-[16px]">
           Manage church memberships and members · Current register:{" "}
           {activeRegister?.name ?? "No finalised register"}
         </p>
@@ -518,7 +459,7 @@ export default function MembershipPage() {
         <label className="relative min-w-0 flex-1">
           <Search
             size={18}
-            className="pointer-events-none absolute left-[18px] top-1/2 -translate-y-1/2 text-[#9b9da5]"
+            className="pointer-events-none absolute left-[18px] top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
           />
 
           <input
@@ -527,7 +468,7 @@ export default function MembershipPage() {
             onChange={(event) => setSearchValue(event.target.value)}
             placeholder="Search memberships, branches, members, phone numbers, address..."
             aria-label="Search memberships"
-            className="h-[54px] w-full rounded-full border border-[#e9e9eb] bg-transparent py-3 pl-[52px] pr-5 text-[13px] outline-none transition placeholder:text-[#92939b] focus:border-[#c8cce0] focus:bg-white"
+            className="h-[54px] w-full rounded-full border border-[var(--border-soft)] bg-[var(--surface-raised)] py-3 pl-[52px] pr-5 text-[13px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--accent)]/10"
           />
         </label>
 
@@ -539,8 +480,8 @@ export default function MembershipPage() {
               onClick={() => setStatusFilter(filter)}
               className={`rounded-full border px-5 py-3 text-[13px] font-medium transition ${
                 statusFilter === filter
-                  ? "border-[#191a1f] bg-[#191a1f] text-white"
-                  : "border-[#e9e9eb] bg-white text-[#53555e] hover:bg-[#f8f8f9]"
+                  ? "border-transparent bg-[var(--accent)] text-[#17181B]"
+                  : "border-[var(--border-soft)] bg-[var(--surface-raised)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
               }`}
             >
               {filter}
@@ -552,9 +493,10 @@ export default function MembershipPage() {
       {error && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="mb-5 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger)]"
         >
           {error}
+
           <button
             type="button"
             onClick={loadDirectory}
@@ -566,22 +508,24 @@ export default function MembershipPage() {
       )}
 
       {loading ? (
-        <div className="flex min-h-[280px] items-center justify-center rounded-[28px] border border-[#e9e9eb] bg-white">
-          <p className="text-sm text-[#777984]">Loading memberships...</p>
+        <div className="flex min-h-[280px] items-center justify-center rounded-[28px] border border-[var(--border-soft)] bg-[var(--surface)]">
+          <p className="text-sm text-[var(--text-muted)]">
+            Loading memberships...
+          </p>
         </div>
       ) : filteredMemberships.length === 0 ? (
-        <div className="flex min-h-[280px] flex-col items-center justify-center rounded-[28px] border border-[#e9e9eb] bg-white px-6 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eeeeef] text-[#53555e]">
+        <div className="flex min-h-[280px] flex-col items-center justify-center rounded-[28px] border border-[var(--border-soft)] bg-[var(--surface)] px-6 text-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-muted)] text-[var(--text-secondary)]">
             <Users size={24} />
           </div>
 
-          <h2 className="text-[16px] font-bold text-[#131418]">
+          <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
             {searchValue || statusFilter !== "All"
               ? "No matching memberships"
               : "No membership records yet"}
           </h2>
 
-          <p className="mt-2 max-w-[390px] text-[13px] leading-6 text-[#92939b]">
+          <p className="mt-2 max-w-[390px] text-[13px] leading-6 text-[var(--text-muted)]">
             {searchValue || statusFilter !== "All"
               ? "Try a different search or status filter."
               : "Memberships created in Church Desk will appear here."}
@@ -593,7 +537,7 @@ export default function MembershipPage() {
               <button
                 type="button"
                 onClick={() => setAddModalOpen(true)}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#191a1f] px-4 py-3 text-[12px] font-semibold text-white hover:bg-black"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-3 text-[12px] font-semibold text-[var(--background)] transition hover:opacity-85"
               >
                 <CirclePlus size={15} />
                 Add New Membership
@@ -603,7 +547,7 @@ export default function MembershipPage() {
       ) : (
         <>
           <div className="mb-4 flex items-center justify-between gap-3">
-            <p className="text-[12px] text-[#92939b]">
+            <p className="text-[12px] text-[var(--text-muted)]">
               {filteredMemberships.length}{" "}
               {filteredMemberships.length === 1 ? "record" : "records"}
               {" · Includes lettered branches"}
@@ -613,7 +557,7 @@ export default function MembershipPage() {
               type="button"
               onClick={loadDirectory}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold text-[#53555e] transition hover:bg-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-soft)] bg-[var(--surface-raised)] px-3 py-2 text-[12px] font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)] disabled:opacity-50"
             >
               <RefreshCw size={14} />
               Refresh
@@ -632,7 +576,7 @@ export default function MembershipPage() {
         </>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#92939b]">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
         <p>
           Branch cards are linked to their parent membership. Permanent IDs do
           not change when membership numbers change.

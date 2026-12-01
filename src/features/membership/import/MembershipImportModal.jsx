@@ -12,6 +12,8 @@ import {
   X,
 } from "lucide-react";
 
+import "./MembershipImportModal.css";
+
 import {
   createEmptyRow,
   DATE_HEADERS,
@@ -954,7 +956,7 @@ export default function MembershipImportModal({ onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111218]/60 p-2 backdrop-blur-sm sm:p-4"
+      className="church-import-modal fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) onClose();
       }}
