@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { BellRing, Cake, MessageSquareText } from "lucide-react";
 import AnnouncementsTab from "./AnnouncementsTab";
 import SpecialDaysTab from "./SpecialDaysTab";
@@ -10,7 +11,14 @@ const TABS = [
 ];
 
 export default function CommunicationsPage() {
-  const [activeTab, setActiveTab] = useState("announcements");
+  const [searchParams] = useSearchParams();
+
+  const requestedTab = searchParams.get("tab");
+  const initialTab = TABS.some((tab) => tab.id === requestedTab)
+    ? requestedTab
+    : "announcements";
+
+  const [activeTab, setActiveTab] = useState(initialTab);
 
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-6">

@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowDownToLine,
   ChevronRight,
@@ -50,8 +50,24 @@ function StatusBadge({ status }) {
   );
 }
 
+function getSearchFromParams(params) {
+  // These facets use the directory's existing multi-field search.
+  // Gender and group have their own dedicated filters.
+  return [
+    params.get("area"),
+    params.get("occupation"),
+    params.get("phone"),
+    params.get("email"),
+    params.get("q"),
+  ]
+    .map((value) => value?.trim())
+    .filter(Boolean)
+    .join(" ");
+}
+
 export default function MemberList() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const {
     role,
@@ -70,11 +86,30 @@ export default function MemberList() {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
-  const [membershipFilter, setMembershipFilter] = useState("All");
-  const [genderFilter, setGenderFilter] = useState("All");
-  const [groupFilter, setGroupFilter] = useState("All");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [search, setSearch] = useState(() =>
+    getSearchFromParams(searchParams),
+  );
+  const [membershipFilter, setMembershipFilter] = useState(
+    () => searchParams.get("membership") || "All",
+  );
+  const [genderFilter, setGenderFilter] = useState(
+    () => searchParams.get("gender") || "All",
+  );
+  const [groupFilter, setGroupFilter] = useState(
+    () => searchParams.get("group") || "All",
+  );
+  const [statusFilter, setStatusFilter] = useState(
+    () => searchParams.get("status") || "All",
+  );
+
+  // Apply search filters whenever navigation supplies new URL parameters.
+  useEffect(() => {
+    setSearch(getSearchFromParams(searchParams));
+    setMembershipFilter(searchParams.get("membership") || "All");
+    setGenderFilter(searchParams.get("gender") || "All");
+    setGroupFilter(searchParams.get("group") || "All");
+    setStatusFilter(searchParams.get("status") || "All");
+  }, [searchParams]);
 
   const loadMembers = useCallback(async () => {
     setLoading(true);
@@ -153,125 +188,123 @@ export default function MemberList() {
     return [...names].sort((a, b) => a.localeCompare(b));
   }, [scopedMembers, isFellowshipLeader, assignedIdSet]);
 
-  
-const filteredMembers = useMemo(() => {
-  // Split the search into individual terms.
-  // Every term must match somewhere in the member's information.
-  const searchTerms = search
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  const filteredMembers = useMemo(() => {
+    // Split the search into individual terms.
+    // Every term must match somewhere in the member's information.
+    const searchTerms = search
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
 
-  return scopedMembers
-    .filter((member) => {
-      if (
-        membershipFilter !== "All" &&
-        member.membership_row_id !== membershipFilter
-      ) {
-        return false;
-      }
+    return scopedMembers
+      .filter((member) => {
+        if (
+          membershipFilter !== "All" &&
+          member.membership_row_id !== membershipFilter
+        ) {
+          return false;
+        }
 
-      if (genderFilter !== "All" && member.gender !== genderFilter) {
-        return false;
-      }
+        if (genderFilter !== "All" && member.gender !== genderFilter) {
+          return false;
+        }
 
-      if (
-        groupFilter !== "All" &&
-        !(member.groups ?? []).some(
+        if (
+          groupFilter !== "All" &&
+          !(member.groups ?? []).some(
+            (group) =>
+              group.name === groupFilter &&
+              (!isFellowshipLeader ||
+                assignedIdSet.has(String(group.id))),
+          )
+        ) {
+          return false;
+        }
+
+        if (statusFilter !== "All" && member.status !== statusFilter) {
+          return false;
+        }
+
+        if (searchTerms.length === 0) return true;
+
+        const visibleGroups = (member.groups ?? []).filter(
           (group) =>
-            group.name === groupFilter &&
-            (!isFellowshipLeader ||
-              assignedIdSet.has(String(group.id))),
-        )
-      ) {
-        return false;
-      }
+            !isFellowshipLeader ||
+            assignedIdSet.has(String(group.id)),
+        );
 
-      if (statusFilter !== "All" && member.status !== statusFilter) {
-        return false;
-      }
+        // Search across personal, membership, location and ministry details.
+        const searchableFields = [
+          member.name,
+          member.person_id,
+          member.membership_id,
+          member.membership_number,
+          member.display_membership_number,
+          member.relationship_to_head,
+          member.gender,
+          member.date_of_birth,
+          member.marital_status,
+          member.baptism_status,
+          member.date_of_baptism,
 
-      if (searchTerms.length === 0) return true;
+          // Occupation / education
+          member.occupation_or_studying,
 
-      const visibleGroups = (member.groups ?? []).filter(
-        (group) =>
-          !isFellowshipLeader ||
-          assignedIdSet.has(String(group.id)),
-      );
+          // Contact information
+          member.phone_number,
+          member.email,
 
-      // Search across personal, membership, location and ministry details.
-      const searchableFields = [
-        member.name,
-        member.person_id,
-        member.membership_id,
-        member.membership_number,
-        member.display_membership_number,
-        member.relationship_to_head,
-        member.gender,
-        member.date_of_birth,
-        member.marital_status,
-        member.baptism_status,
-        member.date_of_baptism,
+          // Membership location
+          member.membership_area,
+          member.membership_city,
 
-        // Occupation / education
-        member.occupation_or_studying,
+          // Membership details
+          member.membership_status,
 
-        // Contact information
-        member.phone_number,
-        member.email,
+          // Fellowship and ministry names and roles
+          ...visibleGroups.flatMap((group) => [
+            group.name,
+            group.role,
+          ]),
+        ];
 
-        // Membership location
-        member.membership_area,
-        member.membership_city,
+        const searchableText = searchableFields
+          .filter((value) => value !== null && value !== undefined)
+          .map((value) => String(value).toLowerCase())
+          .join(" ");
 
-        // Membership details
-        member.membership_status,
+        // All terms must match, regardless of which field contains them.
+        return searchTerms.every((term) =>
+          searchableText.includes(term),
+        );
+      })
+      .sort((a, b) => {
+        const aInactive = a.status !== "Active";
+        const bInactive = b.status !== "Active";
 
-        // Fellowship and ministry names and roles
-        ...visibleGroups.flatMap((group) => [
-          group.name,
-          group.role,
-        ]),
-      ];
+        if (aInactive !== bInactive) {
+          return aInactive ? 1 : -1;
+        }
 
-      const searchableText = searchableFields
-        .filter((value) => value !== null && value !== undefined)
-        .map((value) => String(value).toLowerCase())
-        .join(" ");
-
-      // All terms must match, regardless of which field contains them.
-      return searchTerms.every((term) =>
-        searchableText.includes(term),
-      );
-    })
-    .sort((a, b) => {
-      const aInactive = a.status !== "Active";
-      const bInactive = b.status !== "Active";
-
-      if (aInactive !== bInactive) {
-        return aInactive ? 1 : -1;
-      }
-
-      return (
-        String(a.display_membership_number ?? "").localeCompare(
-          String(b.display_membership_number ?? ""),
-          undefined,
-          { numeric: true },
-        ) || String(a.name ?? "").localeCompare(String(b.name ?? ""))
-      );
-    });
-}, [
-  scopedMembers,
-  search,
-  membershipFilter,
-  genderFilter,
-  groupFilter,
-  statusFilter,
-  isFellowshipLeader,
-  assignedIdSet,
-]);
-
+        return (
+          String(a.display_membership_number ?? "").localeCompare(
+            String(b.display_membership_number ?? ""),
+            undefined,
+            { numeric: true },
+          ) || String(a.name ?? "").localeCompare(String(b.name ?? ""))
+        );
+      });
+  }, [
+    scopedMembers,
+    search,
+    membershipFilter,
+    genderFilter,
+    groupFilter,
+    statusFilter,
+    isFellowshipLeader,
+    assignedIdSet,
+  ]);
 
   function exportCsv() {
     if (!canExport) return;

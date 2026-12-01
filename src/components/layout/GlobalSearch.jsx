@@ -11,6 +11,12 @@ import {
   Search,
   Users,
   X,
+  MapPin,
+  BriefcaseBusiness,
+  VenusAndMars,
+  Phone,
+  Mail,
+  UsersRound,
 } from "lucide-react";
 
 import { useAuth } from "../../features/auth/AuthContext";
@@ -19,21 +25,6 @@ import {
   getMembershipDirectory,
 } from "../../services/membershipService";
 import { listAnnualRegisters } from "../../features/membership/annual-register/annualRegisterService";
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
 
 const PAGE_ITEMS = [
   { title: "Dashboard", path: "/", keywords: "home overview" },
@@ -65,7 +56,7 @@ const PAGE_ITEMS = [
     title: "Communications",
     path: "/communications",
     workspace: "communications",
-    keywords: "announcements messages",
+    keywords: "announcements messages special days birthdays wedding anniversaries",
   },
   {
     title: "Church Calendar",
@@ -106,30 +97,18 @@ const PAGE_ITEMS = [
 ];
 
 const MONTH_ALIASES = {
-  jan: 0,
-  january: 0,
-  feb: 1,
-  february: 1,
-  mar: 2,
-  march: 2,
-  apr: 3,
-  april: 3,
+  jan: 0, january: 0,
+  feb: 1, february: 1,
+  mar: 2, march: 2,
+  apr: 3, april: 3,
   may: 4,
-  jun: 5,
-  june: 5,
-  jul: 6,
-  july: 6,
-  aug: 7,
-  august: 7,
-  sep: 8,
-  sept: 8,
-  september: 8,
-  oct: 9,
-  october: 9,
-  nov: 10,
-  november: 10,
-  dec: 11,
-  december: 11,
+  jun: 5, june: 5,
+  jul: 6, july: 6,
+  aug: 7, august: 7,
+  sep: 8, sept: 8, september: 8,
+  oct: 9, october: 9,
+  nov: 10, november: 10,
+  dec: 11, december: 11,
 };
 
 function normalize(value) {
@@ -175,6 +154,48 @@ function getBirthdayMonth(query) {
   }
 
   return null;
+}
+
+function getBirthdayRange(query) {
+  const normalized = normalize(query);
+
+  const isBirthdaySearch =
+    normalized.includes("birthday") ||
+    normalized.includes("birthdays");
+
+  if (!isBirthdaySearch) return null;
+
+  const match = normalized.match(
+    /(\d{1,2})[-/.](\d{1,2})\s+(?:to|until|through|and)\s+(\d{1,2})[-/.](\d{1,2})/,
+  );
+
+  if (!match) return null;
+
+  const [, startDay, startMonth, endDay, endMonth] = match;
+
+  const validDate = (day, month) => {
+    const d = Number(day);
+    const m = Number(month);
+
+    return (
+      m >= 1 &&
+      m <= 12 &&
+      d >= 1 &&
+      d <= new Date(2000, m, 0).getDate()
+    );
+  };
+
+  if (
+    !validDate(startDay, startMonth) ||
+    !validDate(endDay, endMonth)
+  ) {
+    return null;
+  }
+
+  return {
+    from: `${String(startMonth).padStart(2, "0")}-${String(startDay).padStart(2, "0")}`,
+    to: `${String(endMonth).padStart(2, "0")}-${String(endDay).padStart(2, "0")}`,
+  };
 }
 
 function getMemberSearchText(member) {
@@ -464,10 +485,12 @@ export default function GlobalSearch() {
         memberships: [],
         registers: [],
         birthdays: [],
+        facets: [],
       };
     }
 
     const birthdayMonth = getBirthdayMonth(term);
+    const birthdayRange = getBirthdayRange(term);
 
     const pageResults = availablePages
       .filter((page) =>
@@ -520,12 +543,126 @@ export default function GlobalSearch() {
             .slice(0, 8)
         : [];
 
+    const facetMap = new Map();
+
+    const addFacet = (type, value, icon, count) => {
+      if (!value) return;
+
+      const key = `${type}:${normalize(value)}`;
+
+      if (!facetMap.has(key)) {
+        facetMap.set(key, {
+          type,
+          value: String(value),
+          icon,
+          count: count ?? 0,
+        });
+      }
+    };
+
+    const matchingMembers = visibleMembers.filter((member) =>
+      matches(getMemberSearchText(member), term),
+    );
+
+    // Area facets
+    const areas = new Map();
+
+    visibleMembers.forEach((member) => {
+      const area = member.membership_area;
+
+      if (!area || !matches(area, term)) return;
+
+      areas.set(area, (areas.get(area) ?? 0) + 1);
+    });
+
+    areas.forEach((count, value) =>
+      addFacet("area", value, MapPin, count),
+    );
+
+    // Occupation / education facets
+    const occupations = new Map();
+
+    visibleMembers.forEach((member) => {
+      const occupation = member.occupation_or_studying;
+
+      if (!occupation || !matches(occupation, term)) return;
+
+      occupations.set(
+        occupation,
+        (occupations.get(occupation) ?? 0) + 1,
+      );
+    });
+
+    occupations.forEach((count, value) =>
+      addFacet("occupation", value, BriefcaseBusiness, count),
+    );
+
+    // Gender facets
+    const genders = new Map();
+
+    visibleMembers.forEach((member) => {
+      const gender = member.gender;
+
+      if (!gender || !matches(gender, term)) return;
+
+      genders.set(gender, (genders.get(gender) ?? 0) + 1);
+    });
+
+    genders.forEach((count, value) =>
+      addFacet("gender", value, VenusAndMars, count),
+    );
+
+    // Phone facets
+    visibleMembers.forEach((member) => {
+      if (
+        member.phone_number &&
+        matches(member.phone_number, term)
+      ) {
+        addFacet(
+          "phone",
+          member.phone_number,
+          Phone,
+          1,
+        );
+      }
+    });
+
+    // Email facets
+    visibleMembers.forEach((member) => {
+      if (member.email && matches(member.email, term)) {
+        addFacet("email", member.email, Mail, 1);
+      }
+    });
+
+    // Fellowship and group facets
+    const groups = new Map();
+
+    visibleMembers.forEach((member) => {
+      (member.groups ?? []).forEach((group) => {
+        if (!group.name || !matches(group.name, term)) return;
+
+        groups.set(
+          group.name,
+          (groups.get(group.name) ?? 0) + 1,
+        );
+      });
+    });
+
+    groups.forEach((count, value) =>
+      addFacet("group", value, UsersRound, count),
+    );
+
+    const facets = [...facetMap.values()].slice(0, 12);
+
     return {
       pages: pageResults,
       members: memberResults,
       memberships: membershipResults,
       registers: registerResults,
       birthdays: birthdayResults,
+      birthdayRange,
+      facets,
+      matchingMembers,
     };
   }, [
     query,
@@ -557,6 +694,18 @@ export default function GlobalSearch() {
       type: "birthday",
       path: `/members/${item.id}`,
     })),
+    ...(results.facets ?? []).map((item) => ({
+      type: "facet",
+      path: `/members?${new URLSearchParams({
+        [item.type]: item.value,
+      }).toString()}`,
+    })),
+    ...(results.birthdayRange
+      ? [{
+          type: "birthday-range",
+          path: `/communications?tab=special-days&from=${encodeURIComponent(results.birthdayRange.from)}&to=${encodeURIComponent(results.birthdayRange.to)}`,
+        }]
+      : []),
   ], [results]);
 
   function openResult(path) {
@@ -589,17 +738,27 @@ export default function GlobalSearch() {
     results.members.length +
     results.memberships.length +
     results.registers.length +
-    results.birthdays.length;
+    results.birthdays.length +
+    (results.facets?.length ?? 0) +
+    (results.birthdayRange ? 1 : 0);
 
   let keyboardIndex = 0;
 
-  function renderResults(items, type, icon, getTitle, getDescription, getMeta, getPath) {
+  function renderResults(
+    items,
+    type,
+    icon,
+    getTitle,
+    getDescription,
+    getMeta,
+    getPath,
+  ) {
     return items.map((item) => {
       const index = keyboardIndex++;
 
       return (
         <ResultItem
-          key={`${type}-${item.id ?? item.path ?? item.name}`}
+          key={`${type}-${item.id ?? item.path ?? item.name ?? item.value}`}
           icon={icon}
           title={getTitle(item)}
           description={getDescription(item)}
@@ -613,7 +772,10 @@ export default function GlobalSearch() {
   }
 
   return (
-    <div ref={containerRef} className="relative ml-1 min-w-0 max-w-[560px] flex-1 sm:ml-3">
+    <div
+      ref={containerRef}
+      className="relative ml-1 min-w-0 max-w-[560px] flex-1 sm:ml-3"
+    >
       <div className="relative">
         <Search
           size={18}
@@ -682,7 +844,7 @@ export default function GlobalSearch() {
                   Search Church Desk
                 </p>
                 <p className="mt-1 text-[10px] text-[var(--text-muted)]">
-                  Find people, memberships, registers, pages and birthdays.
+                  Find people, memberships, registers, pages and member details.
                 </p>
 
                 <div className="mt-4 space-y-1">
@@ -810,6 +972,47 @@ export default function GlobalSearch() {
                     (item) => `/members/${item.id}`,
                   )}
                 </Section>
+
+                <Section title="Member filters" count={results.facets?.length ?? 0}>
+                  {renderResults(
+                    results.facets ?? [],
+                    "facet",
+                    UsersRound,
+                    (item) => item.value,
+                    (item) => {
+                      const labels = {
+                        area: "Membership area",
+                        occupation: "Occupation / education",
+                        gender: "Gender",
+                        phone: "Phone number",
+                        email: "Email address",
+                        group: "Fellowship / group",
+                      };
+
+                      return labels[item.type] ?? "Member filter";
+                    },
+                    (item) => `${item.count} matching`,
+                    (item) => `/members?${new URLSearchParams({
+                      [item.type]: item.value,
+                    }).toString()}`,
+                  )}
+                </Section>
+
+                {results.birthdayRange && (
+                  <Section title="Birthday date range" count={1}>
+                    {renderResults(
+                      [{
+                        value: `${results.birthdayRange.from} to ${results.birthdayRange.to}`,
+                      }],
+                      "birthday-range",
+                      CalendarDays,
+                      (item) => item.value,
+                      () => "Open Special Days with this date range",
+                      null,
+                      () => `/communications?tab=special-days&from=${encodeURIComponent(results.birthdayRange.from)}&to=${encodeURIComponent(results.birthdayRange.to)}`,
+                    )}
+                  </Section>
+                )}
 
                 {totalResults > 0 && (
                   <div className="mt-2 flex items-center justify-between border-t border-[var(--border-soft)] px-3 pt-3 pb-1">

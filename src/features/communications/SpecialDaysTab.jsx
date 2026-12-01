@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Cake,
   CalendarDays,
@@ -66,6 +67,49 @@ function getWeekMonthDays(offset = 0) {
     from: toMonthDay(sunday),
     to: toMonthDay(saturday),
   };
+}
+
+function parseMonthDayParameter(value) {
+  if (!value) return null;
+
+  // Accept MM-DD and YYYY-MM-DD. The year is intentionally ignored.
+  const match = String(value)
+    .trim()
+    .match(/^(?:\d{4}-)?(\d{2})-(\d{2})$/);
+
+  if (!match) return null;
+
+  const [, month, day] = match;
+  const monthConfig = MONTHS.find((item) => item.value === month);
+
+  if (!monthConfig) return null;
+
+  const numericDay = Number(day);
+
+  if (
+    !Number.isInteger(numericDay) ||
+    numericDay < 1 ||
+    numericDay > monthConfig.days
+  ) {
+    return null;
+  }
+
+  return {
+    month,
+    day,
+  };
+}
+
+function getRequestedRange(searchParams) {
+  const from = parseMonthDayParameter(searchParams.get("from"));
+  const to = parseMonthDayParameter(searchParams.get("to"));
+
+  // Only use the requested range when both dates are valid.
+  if (from && to) {
+    return { from, to };
+  }
+
+  return getWeekMonthDays(0);
 }
 
 function formatMonthDay(value) {
@@ -255,9 +299,22 @@ function SpecialDaysTable({ type, rows }) {
 }
 
 export default function SpecialDaysTab() {
-  const [activeWeek, setActiveWeek] = useState("this");
-  const [fromDate, setFromDate] = useState(() => getWeekMonthDays(0).from);
-  const [toDate, setToDate] = useState(() => getWeekMonthDays(0).to);
+  const [searchParams] = useSearchParams();
+
+  const [initialRange] = useState(() =>
+    getRequestedRange(searchParams),
+  );
+
+  const [activeWeek, setActiveWeek] = useState(() => {
+    const isCurrentWeek =
+      formatRange(initialRange.from, initialRange.to) ===
+      formatRange(getWeekMonthDays(0).from, getWeekMonthDays(0).to);
+
+    return isCurrentWeek ? "this" : "";
+  });
+
+  const [fromDate, setFromDate] = useState(initialRange.from);
+  const [toDate, setToDate] = useState(initialRange.to);
 
   const [data, setData] = useState({
     birthdays: [],
@@ -295,13 +352,8 @@ export default function SpecialDaysTab() {
   }, []);
 
   useEffect(() => {
-    const thisWeek = getWeekMonthDays(0);
-
-    setActiveWeek("this");
-    setFromDate(thisWeek.from);
-    setToDate(thisWeek.to);
-    fetchDays(thisWeek.from, thisWeek.to);
-  }, [fetchDays]);
+    fetchDays(initialRange.from, initialRange.to);
+  }, [fetchDays, initialRange]);
 
   function chooseWeek(option) {
     const range = getWeekMonthDays(option.offset);
