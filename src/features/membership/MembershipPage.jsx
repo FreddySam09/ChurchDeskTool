@@ -52,7 +52,7 @@ function ActionButton({
       title={title}
       className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[15px] border px-4 py-2.5 text-[13px] font-semibold transition sm:px-5 ${
         primary
-          ? "border-transparent bg-[var(--text-primary)] text-[var(--background)] hover:opacity-85"
+          ? "border-transparent bg-[var(--text-primary)] text-[var(--background)] hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
           : "border-[var(--border-soft)] bg-[var(--surface-raised)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
       } disabled:cursor-not-allowed disabled:opacity-50`}
     >
@@ -537,7 +537,7 @@ export default function MembershipPage() {
               <button
                 type="button"
                 onClick={() => setAddModalOpen(true)}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-3 text-[12px] font-semibold text-[var(--background)] transition hover:opacity-85"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-3 text-[12px] font-semibold text-[var(--background)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
               >
                 <CirclePlus size={15} />
                 Add New Membership

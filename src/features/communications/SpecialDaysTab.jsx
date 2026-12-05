@@ -494,7 +494,7 @@ export default function SpecialDaysTab() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 text-sm font-semibold text-[var(--background)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 text-sm font-semibold text-[var(--background)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? (
                   <LoaderCircle size={16} className="animate-spin" />

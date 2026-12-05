@@ -433,7 +433,7 @@ export default function CarolMembershipPickerModal({
               type="button"
               onClick={onAssign}
               disabled={assigning || selectedIds.length === 0}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--background)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--background)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Users size={15} />
               {assigning ? "Assigning..." : "Assign selected"}

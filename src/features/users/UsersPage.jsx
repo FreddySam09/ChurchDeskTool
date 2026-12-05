@@ -392,7 +392,7 @@ export default function UsersPage() {
           <button
             type="button"
             onClick={openCreateUser}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#191a1f] px-4 text-[12px] font-semibold text-white transition hover:bg-black"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-transparent bg-[var(--text-primary)] px-4 text-[12px] font-semibold text-[var(--background)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
           >
             <UserPlus size={15} />
             Add user

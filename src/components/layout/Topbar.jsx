@@ -1,5 +1,5 @@
+
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
 import {
   Bell,
   Check,
@@ -8,27 +8,12 @@ import {
   Menu,
   Moon,
   Palette,
-  Search,
   ShieldCheck,
   Sun,
   X,
 } from "lucide-react";
 import GlobalSearch from "./GlobalSearch";
 import { useTheme } from "../../context/ThemeContext";
-
-const PAGE_NAMES = [
-  ["/membership", "Memberships"],
-  ["/members", "Members"],
-  ["/annual-register", "Annual Register"],
-  ["/groups", "Fellowships & Groups"],
-  ["/leadership", "Leadership"],
-  ["/events/church-calendar", "Church Calendar"],
-  ["/events/christmas-carols", "Christmas Carols"],
-  ["/events/special-events", "Special Events"],
-  ["/communications", "Communications"],
-  ["/reports", "Reports"],
-  ["/users", "User Management"],
-];
 
 export default function Topbar({
   searchValue,
@@ -37,8 +22,6 @@ export default function Topbar({
   user,
   onSignOut,
 }) {
-  const location = useLocation();
-
   const {
     theme,
     themes,
@@ -62,10 +45,6 @@ export default function Topbar({
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase())
       .join("") || "U";
-
-  const currentPage =
-    PAGE_NAMES.find(([path]) => location.pathname.startsWith(path))?.[1] ||
-    (location.pathname === "/" ? "Dashboard" : "Church Desk");
 
   const role =
     user?.role ||
@@ -125,27 +104,6 @@ export default function Topbar({
         >
           <Menu size={20} />
         </button>
-
-        {/* Page title */}
-        <div className="hidden min-w-[145px] shrink-0 sm:block lg:min-w-[175px]">
-          <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-            ECI St. Stephen&apos;s Church
-          </p>
-
-          <h1 className="mt-1 text-[21px] font-extrabold leading-tight tracking-[-1px] text-[var(--text-primary)] lg:text-[23px]">
-            {currentPage}
-          </h1>
-        </div>
-
-        {/* Mobile page label */}
-        <div className="min-w-0 shrink sm:hidden">
-          <p className="truncate text-[8px] font-extrabold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            ECI St. Stephen&apos;s
-          </p>
-          <p className="truncate text-[15px] font-extrabold tracking-[-0.5px] text-[var(--text-primary)]">
-            {currentPage}
-          </p>
-        </div>
 
         {/* Global Search */}
         <GlobalSearch />

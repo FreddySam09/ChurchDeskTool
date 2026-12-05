@@ -55,7 +55,7 @@ export default function RegisterSidebar({
             type="button"
             onClick={onCreate}
             disabled={working}
-            className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#19181d] px-4 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:shadow-md disabled:opacity-50 dark:bg-white dark:text-[#19181d] dark:hover:bg-[#e9e6ef]"
+            className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-transparent bg-[var(--text-primary)] px-4 text-sm font-bold text-[var(--background)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus size={16} />
             Create new register

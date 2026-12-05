@@ -369,7 +369,7 @@ export default function CarolOfferingPanel({ visit }) {
                         inline-flex items-center gap-2 rounded-lg
                         bg-[var(--text-primary)] px-4 py-2.5
                         text-sm font-medium text-[var(--background)]
-                        transition hover:opacity-85
+                        transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white
                         disabled:cursor-not-allowed disabled:opacity-50
                       "
                     >

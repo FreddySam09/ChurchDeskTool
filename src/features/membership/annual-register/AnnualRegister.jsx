@@ -257,7 +257,7 @@ export default function AnnualRegister() {
         <button
           type="button"
           onClick={() => navigate("/groups")}
-          className="mt-4 rounded-xl bg-[#1e1e1e] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-85 dark:bg-white dark:text-[#1e1e1e]"
+          className="mt-4 rounded-xl bg-[#1e1e1e] px-4 py-2.5 text-sm font-semibold text-white transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white dark:bg-white dark:text-[#1e1e1e]"
         >
           Open Groups
         </button>

@@ -378,7 +378,7 @@ export default function AnnouncementsTab() {
             setNotice("");
             setComposerOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-3 text-sm font-semibold text-[var(--background)] transition hover:opacity-85"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-3 text-sm font-semibold text-[var(--background)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
         >
           <Plus size={17} />
           New Announcement
@@ -965,7 +965,7 @@ export default function AnnouncementsTab() {
                 type="button"
                 disabled={saving}
                 onClick={saveAnnouncement}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--background)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--background)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send size={15} />
                 {saving ? "Saving..." : "Save Announcement"}

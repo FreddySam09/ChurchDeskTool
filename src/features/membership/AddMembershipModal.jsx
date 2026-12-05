@@ -49,7 +49,7 @@ const labelClass =
   "block text-[12px] font-semibold text-[var(--text-secondary)]";
 
 const primaryButtonClass =
-  "rounded-[10px] bg-[var(--text-primary)] px-5 py-2.5 text-[12px] font-semibold text-[var(--background)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-[10px] bg-[var(--text-primary)] px-5 py-2.5 text-[12px] font-semibold text-[var(--background)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-50";
 
 const secondaryButtonClass =
   "rounded-[10px] border border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2.5 text-[12px] font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-50";

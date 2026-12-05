@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowDownToLine,
   ChevronRight,
@@ -13,7 +13,7 @@ import { useAuth } from "../auth/AuthContext";
 const STATUS_OPTIONS = ["Active", "Inactive"];
 
 const inputClass =
-  "min-h-[44px] w-full rounded-xl border border-[#E7E6E0] bg-white px-3.5 py-2.5 text-[12px] text-[#292A26] outline-none transition placeholder:text-[#A09F98] hover:border-[#D3D1C8] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 dark:border-transparent dark:bg-[#252525] dark:text-[#F1F1EC] dark:hover:bg-[#2B2B2B] dark:focus:border-[var(--accent)]";
+  "min-h-[44px] w-full min-w-0 rounded-xl border border-[#E7E6E0] bg-white px-3.5 py-2.5 text-[12px] text-[#292A26] outline-none transition placeholder:text-[#A09F98] hover:border-[#D3D1C8] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 dark:border-transparent dark:bg-[#252525] dark:text-[#F1F1EC] dark:hover:bg-[#2B2B2B] dark:focus:border-[var(--accent)]";
 
 function displayValue(value) {
   return value === null || value === undefined || value === ""
@@ -50,24 +50,8 @@ function StatusBadge({ status }) {
   );
 }
 
-function getSearchFromParams(params) {
-  // These facets use the directory's existing multi-field search.
-  // Gender and group have their own dedicated filters.
-  return [
-    params.get("area"),
-    params.get("occupation"),
-    params.get("phone"),
-    params.get("email"),
-    params.get("q"),
-  ]
-    .map((value) => value?.trim())
-    .filter(Boolean)
-    .join(" ");
-}
-
 export default function MemberList() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
 
   const {
     role,
@@ -86,30 +70,10 @@ export default function MemberList() {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [search, setSearch] = useState(() =>
-    getSearchFromParams(searchParams),
-  );
-  const [membershipFilter, setMembershipFilter] = useState(
-    () => searchParams.get("membership") || "All",
-  );
-  const [genderFilter, setGenderFilter] = useState(
-    () => searchParams.get("gender") || "All",
-  );
-  const [groupFilter, setGroupFilter] = useState(
-    () => searchParams.get("group") || "All",
-  );
-  const [statusFilter, setStatusFilter] = useState(
-    () => searchParams.get("status") || "All",
-  );
-
-  // Apply search filters whenever navigation supplies new URL parameters.
-  useEffect(() => {
-    setSearch(getSearchFromParams(searchParams));
-    setMembershipFilter(searchParams.get("membership") || "All");
-    setGenderFilter(searchParams.get("gender") || "All");
-    setGroupFilter(searchParams.get("group") || "All");
-    setStatusFilter(searchParams.get("status") || "All");
-  }, [searchParams]);
+  const [search, setSearch] = useState("");
+  const [genderFilter, setGenderFilter] = useState("All");
+  const [groupFilter, setGroupFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
 
   const loadMembers = useCallback(async () => {
     setLoading(true);
@@ -133,11 +97,7 @@ export default function MemberList() {
    * Fellowship Leaders must only see members who have an
    * assignment to at least one of their assigned fellowships.
    *
-   * The member directory returns member.groups. We use the
-   * group IDs from that returned data and compare them with
-   * assignedFellowshipIds from AuthContext.
-   *
-   * If the assignment IDs are unavailable, do not fall back
+   * If assignment IDs are unavailable, do not fall back
    * to showing the entire directory.
    */
   const scopedMembers = useMemo(() => {
@@ -151,25 +111,6 @@ export default function MemberList() {
       ),
     );
   }, [members, isFellowshipLeader, assignedIdSet]);
-
-  const membershipOptions = useMemo(() => {
-    const options = new Map();
-
-    scopedMembers.forEach((member) => {
-      if (member.membership_row_id) {
-        options.set(member.membership_row_id, {
-          id: member.membership_row_id,
-          number: member.display_membership_number,
-        });
-      }
-    });
-
-    return [...options.values()].sort((a, b) =>
-      String(a.number).localeCompare(String(b.number), undefined, {
-        numeric: true,
-      }),
-    );
-  }, [scopedMembers]);
 
   const groupOptions = useMemo(() => {
     const names = new Set();
@@ -189,8 +130,6 @@ export default function MemberList() {
   }, [scopedMembers, isFellowshipLeader, assignedIdSet]);
 
   const filteredMembers = useMemo(() => {
-    // Split the search into individual terms.
-    // Every term must match somewhere in the member's information.
     const searchTerms = search
       .trim()
       .toLowerCase()
@@ -199,13 +138,6 @@ export default function MemberList() {
 
     return scopedMembers
       .filter((member) => {
-        if (
-          membershipFilter !== "All" &&
-          member.membership_row_id !== membershipFilter
-        ) {
-          return false;
-        }
-
         if (genderFilter !== "All" && member.gender !== genderFilter) {
           return false;
         }
@@ -234,7 +166,6 @@ export default function MemberList() {
             assignedIdSet.has(String(group.id)),
         );
 
-        // Search across personal, membership, location and ministry details.
         const searchableFields = [
           member.name,
           member.person_id,
@@ -247,22 +178,12 @@ export default function MemberList() {
           member.marital_status,
           member.baptism_status,
           member.date_of_baptism,
-
-          // Occupation / education
           member.occupation_or_studying,
-
-          // Contact information
           member.phone_number,
           member.email,
-
-          // Membership location
           member.membership_area,
           member.membership_city,
-
-          // Membership details
           member.membership_status,
-
-          // Fellowship and ministry names and roles
           ...visibleGroups.flatMap((group) => [
             group.name,
             group.role,
@@ -274,7 +195,6 @@ export default function MemberList() {
           .map((value) => String(value).toLowerCase())
           .join(" ");
 
-        // All terms must match, regardless of which field contains them.
         return searchTerms.every((term) =>
           searchableText.includes(term),
         );
@@ -298,7 +218,6 @@ export default function MemberList() {
   }, [
     scopedMembers,
     search,
-    membershipFilter,
     genderFilter,
     groupFilter,
     statusFilter,
@@ -368,14 +287,13 @@ export default function MemberList() {
 
   function clearFilters() {
     setSearch("");
-    setMembershipFilter("All");
     setGenderFilter("All");
     setGroupFilter("All");
     setStatusFilter("All");
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-[25px] font-semibold tracking-[-0.8px] text-[#292A26] dark:text-[#F1F1EC]">
@@ -398,7 +316,14 @@ export default function MemberList() {
             type="button"
             onClick={exportCsv}
             disabled={loading || filteredMembers.length === 0}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#292A26] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#41423D] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#E9E7E0] dark:text-[#25251F] dark:hover:bg-white"
+            className="
+              inline-flex min-h-[42px] items-center gap-2 rounded-xl
+              bg-[#292A26] px-4 py-2.5 text-[12px] font-semibold text-white
+              transition hover:bg-[var(--accent)] hover:text-white
+              disabled:cursor-not-allowed disabled:opacity-40
+              dark:bg-[#E9E7E0] dark:text-[#25251F]
+              dark:hover:bg-[var(--accent)] dark:hover:text-white
+            "
           >
             <ArrowDownToLine size={15} />
             Export CSV
@@ -416,9 +341,9 @@ export default function MemberList() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-[#E7E6E0] bg-white p-4 dark:border-transparent dark:bg-[#1C1C1C] sm:p-5">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <label>
+      <section className="min-w-0 rounded-2xl border border-[#E7E6E0] bg-white p-4 dark:border-transparent dark:bg-[#1C1C1C] sm:p-5">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <label className="min-w-0">
             <span className="sr-only">Search members</span>
             <input
               value={search}
@@ -427,19 +352,6 @@ export default function MemberList() {
               className={inputClass}
             />
           </label>
-
-          <select
-            value={membershipFilter}
-            onChange={(event) => setMembershipFilter(event.target.value)}
-            className={inputClass}
-          >
-            <option value="All">All Memberships</option>
-            {membershipOptions.map((item) => (
-              <option key={item.id} value={item.id}>
-                Membership {item.number}
-              </option>
-            ))}
-          </select>
 
           <select
             value={genderFilter}
@@ -528,7 +440,7 @@ export default function MemberList() {
         </section>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-[#E7E6E0] bg-white dark:border-transparent dark:bg-[#1C1C1C]">
+      <section className="min-w-0 overflow-hidden rounded-2xl border border-[#E7E6E0] bg-white dark:border-transparent dark:bg-[#1C1C1C]">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEAE4] px-5 py-4 dark:border-[#303030]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1F0EC] text-[#77766F] dark:bg-[#303030] dark:text-[#C2C2BA]">
@@ -567,25 +479,34 @@ export default function MemberList() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1300px] border-collapse text-left">
+          <div className="w-full min-w-0">
+            <table className="w-full table-fixed border-collapse text-left">
+              <colgroup>
+                <col className="w-[18%]" />
+                <col className="w-[11%]" />
+                <col className="w-[7%]" />
+                <col className="w-[10%]" />
+                <col className="w-[12%]" />
+                <col className="w-[17%]" />
+                <col className="w-[15%]" />
+                <col className="w-[3%]" />
+              </colgroup>
+
               <thead>
                 <tr className="bg-[#F7F6F2] dark:bg-[#242424]">
                   {[
                     "Member",
                     "Membership No.",
-                    "Relationship",
                     "Gender",
                     "DOB",
                     "Phone",
                     "Email",
                     "Fellowships",
-                    "Status",
                     "",
-                  ].map((heading) => (
+                  ].map((heading, index) => (
                     <th
-                      key={heading}
-                      className="whitespace-nowrap border-b border-[#EAE8E1] px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.04em] text-[#77766F] dark:border-[#333] dark:text-[#B5B5AE]"
+                      key={`${heading}-${index}`}
+                      className="border-b border-[#EAE8E1] px-2 py-3 text-[9px] font-semibold uppercase tracking-[0.03em] text-[#77766F] dark:border-[#333] dark:text-[#B5B5AE] sm:px-3 sm:text-[10px]"
                     >
                       {heading}
                     </th>
@@ -613,50 +534,42 @@ export default function MemberList() {
                       }}
                       className="cursor-pointer border-b border-[#F0EFEA] transition-colors last:border-0 hover:bg-[#FAF9F6] focus-visible:bg-[#FAF9F6] focus-visible:outline-none dark:border-[#2D2D2D] dark:hover:bg-[#252525] dark:focus-visible:bg-[#252525]"
                     >
-                      <td className="px-4 py-3.5">
-                        <p className="whitespace-nowrap text-[11.5px] font-semibold text-[#292A26] dark:text-[#F0F0EA]">
+                      <td className="min-w-0 px-2 py-3 sm:px-3 sm:py-3.5">
+                        <p className="truncate text-[11px] font-semibold text-[#292A26] dark:text-[#F0F0EA] sm:text-[11.5px]">
                           {member.name}
                         </p>
-                        <p className="mt-1 font-mono text-[10px] text-[#929189] dark:text-[#999990]">
+                        <p className="mt-1 truncate font-mono text-[9px] text-[#929189] dark:text-[#999990] sm:text-[10px]">
                           {member.person_id || "No Person ID"}
                         </p>
                       </td>
 
-                      <td className="px-4 py-3.5 text-[11.5px] font-semibold tabular-nums text-[#292A26] dark:text-[#E5E5DE]">
+                      <td className="truncate px-2 py-3 text-[10px] font-semibold tabular-nums text-[#292A26] dark:text-[#E5E5DE] sm:px-3 sm:py-3.5 sm:text-[11.5px]">
                         {displayValue(member.display_membership_number)}
                       </td>
 
-                      <td className="px-4 py-3.5 text-[11.5px] text-[#66675F] dark:text-[#C1C1B9]">
-                        {displayValue(member.relationship_to_head)}
-                      </td>
-
-                      <td className="px-4 py-3.5 text-[11.5px] text-[#66675F] dark:text-[#C1C1B9]">
+                      <td className="truncate px-2 py-3 text-[10px] text-[#66675F] dark:text-[#C1C1B9] sm:px-3 sm:py-3.5 sm:text-[11.5px]">
                         {displayValue(member.gender)}
                       </td>
 
-                      <td className="px-4 py-3.5 text-[11.5px] tabular-nums text-[#66675F] dark:text-[#C1C1B9]">
+                      <td className="truncate px-2 py-3 text-[10px] tabular-nums text-[#66675F] dark:text-[#C1C1B9] sm:px-3 sm:py-3.5 sm:text-[11.5px]">
                         {displayValue(member.date_of_birth)}
                       </td>
 
-                      <td className="px-4 py-3.5 text-[11.5px] tabular-nums text-[#66675F] dark:text-[#C1C1B9]">
+                      <td className="truncate px-2 py-3 text-[10px] tabular-nums text-[#66675F] dark:text-[#C1C1B9] sm:px-3 sm:py-3.5 sm:text-[11.5px]">
                         {displayValue(member.phone_number)}
                       </td>
 
-                      <td className="max-w-[190px] truncate px-4 py-3.5 text-[11.5px] text-[#66675F] dark:text-[#C1C1B9]">
+                      <td className="truncate px-2 py-3 text-[10px] text-[#66675F] dark:text-[#C1C1B9] sm:px-3 sm:py-3.5 sm:text-[11.5px]" title={member.email || ""}>
                         {displayValue(member.email)}
                       </td>
 
-                      <td className="max-w-[230px] whitespace-normal px-4 py-3.5 text-[11px] leading-5 text-[#66675F] dark:text-[#C1C1B9]">
+                      <td className="truncate px-2 py-3 text-[10px] leading-5 text-[#66675F] dark:text-[#C1C1B9] sm:px-3 sm:py-3.5 sm:text-[11px]" title={visibleGroups.map((group) => group.name).join(", ")}>
                         {visibleGroups.map((group) => group.name).join(", ") ||
                           "Not Recorded"}
                       </td>
 
-                      <td className="px-4 py-3.5">
-                        <StatusBadge status={member.status} />
-                      </td>
-
-                      <td className="px-4 py-3.5 text-[#A5A49B] dark:text-[#77776F]">
-                        <ChevronRight size={15} />
+                      <td className="px-1 py-3 text-right text-[#A5A49B] dark:text-[#77776F] sm:px-2 sm:py-3.5">
+                        <ChevronRight size={15} className="ml-auto" />
                       </td>
                     </tr>
                   );

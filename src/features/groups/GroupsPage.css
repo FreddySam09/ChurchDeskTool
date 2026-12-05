@@ -63,9 +63,35 @@
   border: 1px solid var(--text-primary) !important;
 }
 
-.church-groups-page button.bg-\[\#191a1f\]:hover,
-.church-groups-page button[class*="bg-[#191a1f]"]:hover {
-  opacity: 0.84;
+.church-groups-page button.bg-\[\#191a1f\]:hover:not(:disabled),
+.church-groups-page button[class*="bg-[#191a1f]"]:hover:not(:disabled) {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+  opacity: 1;
+}
+
+/* Primary CTA buttons */
+.church-groups-page .church-primary-button {
+  background: var(--text-primary) !important;
+  color: var(--background) !important;
+  border: 1px solid var(--text-primary) !important;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.church-groups-page .church-primary-button:hover:not(:disabled) {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+.church-groups-page .church-primary-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Secondary actions */
