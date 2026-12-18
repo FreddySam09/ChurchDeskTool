@@ -23,6 +23,7 @@ import LeadershipPage from "../features/leadership/LeadershipPage";
 import ReportsPage from "../features/reports/ReportsPage";
 import UsersPage from "../features/users/UsersPage";
 import DashboardPage from "../features/dashboard/DashboardPage";
+import MediaManagementPage from "../features/media/MediaManagementPage";
 
 function AccessDeniedPage() {
   return (
@@ -185,6 +186,7 @@ function AppRoutes() {
             />
           </Route>
 
+          <Route element={<ProtectedRoute workspace="media" />}><Route path="/media-management" element={<MediaManagementPage />} /></Route>
           {/* Reports */}
           <Route
             element={

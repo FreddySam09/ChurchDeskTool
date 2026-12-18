@@ -1,4 +1,3 @@
-
 export const ROLES = {
   SUPER_ADMIN: "Super Admin",
   ADMIN: "Admin",
@@ -10,6 +9,7 @@ export const ROLES = {
 };
 
 export const WORKSPACES = {
+  MEDIA: "media",
   MEMBERSHIP: "membership",
   GROUPS: "groups",
   LEADERSHIP: "leadership",
@@ -100,6 +100,7 @@ const ROLE_PERMISSIONS = {
 };
 
 export function getWorkspaceAccess(role, workspace) {
+  if (workspace === "media") return role ? ([ROLES.SUPER_ADMIN, ROLES.ADMIN].includes(role) ? "full" : "read") : "none";
   return ROLE_PERMISSIONS[role]?.[workspace] ?? "none";
 }
 

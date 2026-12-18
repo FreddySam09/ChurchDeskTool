@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -27,6 +26,7 @@ import {
 import { listAnnualRegisters } from "../../features/membership/annual-register/annualRegisterService";
 
 const PAGE_ITEMS = [
+  { title: "Media Management", path: "/media-management", workspace: "media", keywords: "photos videos archive ministry" },
   { title: "Dashboard", path: "/", keywords: "home overview" },
   {
     title: "Members",
@@ -925,7 +925,7 @@ export default function GlobalSearch() {
                       item.person_id,
                       item.phone_number,
                       item.email,
-                    ].filter(Boolean).join(" · "),
+                    ].filter(Boolean).join(" Â· "),
                     (item) => item.display_membership_number || "",
                     (item) => `/members/${item.id}`,
                   )}
@@ -943,7 +943,7 @@ export default function GlobalSearch() {
                         item.head_name,
                         item.area,
                         item.city,
-                      ].filter(Boolean).join(" · "),
+                      ].filter(Boolean).join(" Â· "),
                     (item) => `${item.member_count ?? 0} members`,
                     (item) => `/memberships/${item.id}`,
                   )}
@@ -967,7 +967,7 @@ export default function GlobalSearch() {
                     "birthday",
                     Cake,
                     (item) => item.name,
-                    (item) => `Birthday · ${formatDate(item.date_of_birth)}`,
+                    (item) => `Birthday Â· ${formatDate(item.date_of_birth)}`,
                     (item) => item.person_id,
                     (item) => `/members/${item.id}`,
                   )}
@@ -1017,7 +1017,7 @@ export default function GlobalSearch() {
                 {totalResults > 0 && (
                   <div className="mt-2 flex items-center justify-between border-t border-[var(--border-soft)] px-3 pt-3 pb-1">
                     <span className="text-[9px] text-[var(--text-muted)]">
-                      Use ↑ ↓ to navigate · Enter to open · Esc to close
+                      Use â†‘ â†“ to navigate Â· Enter to open Â· Esc to close
                     </span>
                     <span className="text-[9px] text-[var(--text-muted)]">
                       {totalResults} results

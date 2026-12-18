@@ -13,6 +13,7 @@ import {
   Network,
   UsersRound,
   LayoutDashboard,
+  Images,
 } from "lucide-react";
 
 import { useAuth } from "../../features/auth/AuthContext";
@@ -327,6 +328,7 @@ export default function Sidebar({
             end
           />
 
+          {canSee("media") && <NavItem to="/media-management" icon={Images} label="Media Management" />}
           {/* Membership */}
           {(canSeeFullMembership || canSeeAssignedMembers) && (
             <div>
